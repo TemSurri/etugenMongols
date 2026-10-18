@@ -1,17 +1,19 @@
 import Footer from "../../../components/navigation/SiteFooter";
 import Header from "../../../components/navigation/SiteHeader";
+import ContentAvailabilityNotice from "../../../components/ContentAvailabilityNotice";
 import { useLanguage } from "../../../context/useLanguage";
-import OurImpactMain from "../OurImpactMain";
+import StoryMain from "./OurStoryMain";
 
-export default function OurImpactPage() {
+export default function StoryPage() {
   const { lang, setLang } = useLanguage();
 
   return (
     <>
       <Header lang={lang} setLang={setLang} />
+      <ContentAvailabilityNotice kind="story" lang={lang} />
 
       <main className="relative z-10">
-        <OurImpactMain lang={lang} />
+        <StoryMain lang={lang} />
       </main>
 
       <Footer />

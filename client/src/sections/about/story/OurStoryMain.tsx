@@ -1,43 +1,21 @@
-import { COPY, type Lang } from "./content/OurStoryMainContent";
+import { StoryRow } from "./components/StoryRow";
+import { rowMotion } from "./animations";
+import { STORY_ROW_CONFIG } from "./data/storyLayout";
+import { storyContent, type Lang } from "./data/storyContent";
 
-import { cubicBezier, motion, type Variants } from "framer-motion";
+import { motion } from "framer-motion";
 import { memo } from "react";
 import { Link } from "react-router-dom";
-import { mediaReveal } from "./animations";
-import { aboutMedia } from "./media";
+import { mediaReveal } from "../shared/animations";
+import { aboutMedia } from "../shared/media/aboutMedia";
+import "./styles/storyOrnaments.css";
 
 type OurStoryMainProps = {
   lang: Lang;
 };
 
-type StoryRowProps = {
-  body: string;
-  image: string;
-  reverse?: boolean;
-  tone?: "cream" | "green";
-  imageLarge?: boolean;
-};
-
-const STORY_ROW_CONFIG = [
-  { reverse: false, tone: "cream", imageLarge: false },
-  { reverse: true, tone: "green", imageLarge: false },
-  { reverse: false, tone: "cream", imageLarge: true },
-  { reverse: true, tone: "cream", imageLarge: false },
-] as const;
-
-const easeOut = cubicBezier(0.22, 1, 0.36, 1);
-
-const rowMotion: Variants = {
-  hidden: { opacity: 0, y: 34 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.8, ease: easeOut },
-  },
-};
-
 function OurStoryMain({ lang }: OurStoryMainProps) {
-  const copy = COPY[lang];
+  const copy = storyContent[lang];
   const mainStoryRows = copy.story.slice(0, 4);
   const finalStoryRow = copy.story[4];
 
@@ -46,7 +24,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
       id="story"
       className="scroll-mt-20 overflow-hidden bg-[#fffaf0] text-[#27301d]"
     >
-      <section className="bg-white px-6 pb-12 pt-32 text-center md:px-10 md:pt-36">
+      <section className="story-ornament-section story-ornament--hero bg-white px-6 pb-12 pt-32 text-center md:px-10 md:pt-36">
         <motion.div
           variants={rowMotion}
           initial="hidden"
@@ -70,6 +48,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
             reverse={config.reverse}
             tone={config.tone}
             imageLarge={config.imageLarge}
+            ornament={config.ornament}
           />
         );
       })}
@@ -109,7 +88,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
         </motion.article>
       </section>
 
-      <section className="bg-[#fffaf0] px-6 py-20 text-center md:px-10">
+      <section className="story-ornament-section story-ornament--closing bg-[#fffaf0] px-6 py-20 text-center md:px-10">
         <motion.div
           variants={rowMotion}
           initial="hidden"
@@ -137,64 +116,5 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
     </main>
   );
 }
-
-const StoryRow = memo(function StoryRow({
-  body,
-  image,
-  reverse = false,
-  tone = "cream",
-  imageLarge = false,
-}: StoryRowProps) {
-  const isGreen = tone === "green";
-
-  return (
-    <section className={isGreen ? "bg-[#27301d]" : "bg-[#fffaf0]"}>
-      <motion.article
-        variants={rowMotion}
-        initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, amount: 0.24 }}
-        className={`mx-auto grid max-w-6xl items-center lg:grid-cols-2 ${
-          imageLarge ? "lg:min-h-[39rem]" : "lg:min-h-[32rem]"
-        }`}
-      >
-        <div
-          className={`flex h-full items-center px-6 py-14 md:px-10 lg:px-12 lg:py-16 ${
-            reverse ? "lg:order-2" : "lg:order-1"
-          }`}
-        >
-          <p
-            className={`max-w-lg text-[15px] leading-8 sm:text-base sm:leading-8 ${
-              isGreen ? "text-[#f3ead2]" : "text-[#4e593c]"
-            }`}
-          >
-            {body}
-          </p>
-        </div>
-
-        <motion.div
-          variants={mediaReveal}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.2 }}
-          className={`relative h-[22rem] overflow-hidden sm:h-[28rem] lg:h-full ${
-            reverse ? "lg:order-1" : "lg:order-2"
-          }`}
-        >
-          <img
-            src={image}
-            alt=""
-            width={1200}
-            height={800}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-[#27301d]/10" />
-        </motion.div>
-      </motion.article>
-    </section>
-  );
-});
 
 export default memo(OurStoryMain);

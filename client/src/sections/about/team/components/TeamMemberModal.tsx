@@ -1,4 +1,5 @@
-import { teamDisplayName } from "../data/teamDisplayName";
+import { teamContent } from "../data/teamContent";
+import { teamDisplayName } from "../utils/teamDisplayName";
 import { X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,6 +14,7 @@ export function TeamMemberModal({ member, lang, onClose }: {
   const pointerStartedOutside = useRef(false);
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const image = [member.images.hover, member.images.default].find((src) => !failedImages.includes(src));
+  const copy = teamContent[lang];
   const name = teamDisplayName(member.name, lang);
   const biography = member.biography[lang];
   function outside(clientX: number, clientY: number) {
@@ -29,7 +31,7 @@ export function TeamMemberModal({ member, lang, onClose }: {
       }}>
       <div className="team-modal-toolbar">
         <button type="button" className="team-modal-close" autoFocus onClick={close}
-          aria-label={lang === "en" ? "Close profile" : "Танилцуулгыг хаах"}>
+          aria-label={copy.closeProfile}>
           <X size={20} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
@@ -42,9 +44,7 @@ export function TeamMemberModal({ member, lang, onClose }: {
         <div className="team-modal-details" tabIndex={0} role="region" aria-labelledby={titleId}>
         <h2 id={titleId} lang={lang}>{name}</h2>
         <p className="team-modal-role" lang={lang}>{member.role[lang]}</p>
-        <h3 className="team-modal-section-title">{lang === "en" ? "Role Description" : "Үүрэг хариуцлага"}</h3>
-        <p className="team-modal-summary">{member.roleDescription[lang]}</p>
-        <h3 className="team-modal-section-title">{lang === "en" ? "Biography" : "Намтар"}</h3>
+        <h3 className="team-modal-section-title">{copy.biographyTitle}</h3>
         <p className="team-modal-biography">{biography}</p>
         </div>
       </div>

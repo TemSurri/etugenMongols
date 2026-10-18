@@ -1,8 +1,8 @@
-import type { Lang } from "../../../context/language";
-import { aboutMedia } from "../media";
-export type { Lang } from "../../../context/language";
+import type { LocalizedContent } from "../../shared/content";
+import { aboutMedia } from "../../shared/media/aboutMedia";
+export type { Lang } from "../../../../context/language";
 
-export type Copy = {
+export type StoryContent = {
   brand: string;
   storyTitle: string;
   viewEvents: string;
@@ -20,7 +20,7 @@ export type StoryItem = {
 
 export type StoryImageKey = keyof typeof aboutMedia.story;
 
-export const COPY = {
+export const storyContent = {
   en: {
     brand: "Etugen Mongols",
     storyTitle: "Our Story",
@@ -85,4 +85,4 @@ export const COPY = {
       },
     ],
   },
-} as const satisfies Record<Lang, Copy>;
+} as const satisfies LocalizedContent<StoryContent>;

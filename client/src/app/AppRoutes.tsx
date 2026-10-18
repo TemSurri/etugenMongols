@@ -7,11 +7,11 @@ import DonatePage from "../sections/involvement/pages/DonatePage";
 import VolunteerPage from "../sections/involvement/pages/VolunteerPage";
 import GalleryDetailPage from "../sections/gallery/pages/GalleryDetailPage";
 
-const MeetTeamPage = lazy(() => import("../sections/about/pages/MeetTeamPage"));
+const MeetTeamPage = lazy(() => import("../sections/about/team/MeetTeamPage"));
 const OurImpactPage = lazy(
-  () => import("../sections/about/pages/OurImpactPage"),
+  () => import("../sections/about/impact/OurImpactPage"),
 );
-const StoryPage = lazy(() => import("../sections/about/pages/StoryPage"));
+const StoryPage = lazy(() => import("../sections/about/story/StoryPage"));
 const AccountPage = lazy(() => import("../sections/account/pages/AccountPage"));
 const RegistrationsPage = lazy(
   () => import("../sections/account/pages/RegistrationsPage"),

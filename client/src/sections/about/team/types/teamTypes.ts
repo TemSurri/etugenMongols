@@ -7,9 +7,9 @@ export interface TeamMember {
     givenName: string;
     familyName: string | null;
     mn: string;
+    fullName?: Partial<Record<Lang, string>>;
   };
   role: Record<Lang, string>;
-  roleDescription: Record<Lang, string>;
   biography: Record<Lang, string>;
   images: {
     default: string;

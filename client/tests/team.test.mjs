@@ -13,7 +13,6 @@ test("team has thirteen unique slots with localized fields and portrait director
       assert.equal(typeof member.name.givenName, "string");
       assert.ok(member.name.mn.length > 0);
       assert.ok(/^[\x20-\x7E]+$/.test(member.name.givenName));
-      assert.ok(member.roleDescription[lang].length > 0);
       assert.ok(member.biography[lang].length > 0);
       assert.equal(typeof member.role[lang], "string");
       assert.ok(member.role[lang].length > 0);

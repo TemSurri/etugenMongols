@@ -15,7 +15,7 @@
   /* Keep the ornaments outside the content column, even on smaller laptops. */
   width: max(16px, calc((100% - 1280px) / 2 + 12px));
   height: auto;
-  background-image: url("./ornament.svg"), url("./ornament.svg");
+  background-image: url("../../shared/assets/ornaments/ornament.svg"), url("../../shared/assets/ornaments/ornament.svg");
   background-repeat: no-repeat;
   background-size: 380px 380px, 220px 220px;
   opacity: .11;
@@ -29,23 +29,10 @@
 }
 
 .team-background::after {
-  right: 0;
-  top: 64px;
-  bottom: 64px;
-  background-position: left 0 bottom 0, left 20px top 22%;
+  display: none;
 }
 
 @media (max-width: 767px) {
   /* A single cropped ornament stays in the empty space above the heading. */
   .team-background::before { display: none; }
-  .team-background::after {
-    top: 0;
-    bottom: auto;
-    width: 120px;
-    height: 64px;
-    background-image: url("./ornament.svg");
-    background-size: 140px 140px;
-    background-position: left 20px bottom 0;
-    opacity: .09;
-  }
 }

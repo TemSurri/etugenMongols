@@ -1,9 +1,9 @@
-import { TeamSection } from "./team/components/TeamSection";
+import { TeamSection } from "./components/TeamSection";
 import {
-  COPY,
-  type Copy,
+  teamContent,
+  type TeamContent,
   type Lang,
-} from "./content/MeetTeamMainContent";
+} from "./data/teamContent";
 
 import { cubicBezier, motion, type Variants } from "framer-motion";
 import { memo } from "react";
@@ -31,10 +31,10 @@ const fadeUp: Variants = {
 };
 
 function MeetTeamMain({ lang }: MeetTeamMainProps) {
-  const copy = COPY[lang];
+  const copy = teamContent[lang];
 
   return (
-    <main className="overflow-hidden bg-white text-[#27301d]">
+    <main className="team-page-main bg-white text-[#27301d]">
       <TeamSection lang={lang} />
 
       <ImpactSection copy={copy} lang={lang} />
@@ -42,7 +42,7 @@ function MeetTeamMain({ lang }: MeetTeamMainProps) {
   );
 }
 
-function ImpactSection({ copy, lang }: { copy: Copy; lang: Lang }) {
+function ImpactSection({ copy, lang }: { copy: TeamContent; lang: Lang }) {
   return (
     <section className="team-mission" aria-label={copy.impactButton} lang={lang}>
       <motion.div

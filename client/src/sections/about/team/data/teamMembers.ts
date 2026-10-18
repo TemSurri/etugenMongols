@@ -3,7 +3,8 @@ import type { TeamMember } from "../types/teamTypes";
 // Canonical profiles in display order. Keep stable IDs and portrait paths.
 // Name components and Cyrillic spellings come from the project and supplied profiles.
 // Achitmaa's family name and fuller Cyrillic forms for Amar/Naraa await confirmation.
-// Keep role summaries short; personal details belong in biographies.
+// Bracketed placeholders identify missing content; do not infer or translate it.
+// Keep finalized role titles and biographies unchanged.
 export const FOUNDERS: TeamMember[] = [
   {
     "id": "board-1",
@@ -15,10 +16,6 @@ export const FOUNDERS: TeamMember[] = [
     "role": {
       "en": "President",
       "mn": "Ерөнхийлөгч"
-    },
-    "roleDescription": {
-      "en": "Guides the organization’s direction.",
-      "mn": "Байгууллагын чиглэлийг тодорхойлно."
     },
     "biography": {
       "en": "Ari is a mother of two teenagers and a Team Lead in the technology industry. Before immigrating to Canada in 2009, she studied traditional medicine and worked with international organizations.\n\nHer early years in Calgary involved adjusting to a new culture and working hard to build a family life. Raising children without a strong cultural support system showed her how easily language and traditions can slip away, a personal experience that inspired her commitment to community building.\n\nAs a co-founder of Etugen Mongols NFP, she gives her time, energy, and experience to helping children, youth, and newly settled families remain connected to Mongolian culture and language as they build their lives in Canada. Her guiding belief is that “your roots are your wings.”",
@@ -41,10 +38,6 @@ export const FOUNDERS: TeamMember[] = [
       "en": "Treasurer",
       "mn": "Санхүү хариуцсан гишүүн"
     },
-    "roleDescription": {
-      "en": "Oversees budgets and financial records.",
-      "mn": "Төсөв, санхүүгийн бүртгэлийг хянана."
-    },
     "biography": {
       "en": "Personal biography pending — background and personal introduction have not yet been provided.",
       "mn": "Хувийн намтар хүлээгдэж байна — амьдралын түүх, хувийн танилцуулгыг хараахан ирүүлээгүй байна."
@@ -63,12 +56,8 @@ export const FOUNDERS: TeamMember[] = [
       "mn": "Болор Гэрэл"
     },
     "role": {
-      "en": "Secretary – Communication",
+      "en": "Communications Secretary",
       "mn": "Харилцаа холбоо хариуцсан нарийн бичгийн дарга"
-    },
-    "roleDescription": {
-      "en": "Coordinates organizational communications.",
-      "mn": "Байгууллагын харилцаа холбоог зохицуулна."
     },
     "biography": {
       "en": "Co-Founder and volunteer Board Member of ETUGEN Mongols NFP. Originally from Mongolia, she has proudly called Alberta home for over 20 years. A former teacher, Bolor is passionate about preserving Mongolian culture, strengthening community connections, and giving back through volunteer service. She works at the Tuscany Residents Association and is committed to fostering inclusion, cultural understanding, and community engagement.",
@@ -85,15 +74,12 @@ export const FOUNDERS: TeamMember[] = [
     "name": {
       "givenName": "Oyunchimeg",
       "familyName": "Sanjsuren",
-      "mn": "Оюунчимэг Санжсүрэн"
+      "mn": "Оюунчимэг Санжсүрэн",
+      "fullName": { "en": "Chimgee Sansjuren" }
     },
     "role": {
-      "en": "Secretary – Corporate",
+      "en": "Corporate Secretary",
       "mn": "Байгууллагын хэрэг хариуцсан нарийн бичгийн дарга"
-    },
-    "roleDescription": {
-      "en": "Maintains records and governance documents.",
-      "mn": "Бүртгэл, засаглалын баримт бичгийг хөтөлнө."
     },
     "biography": {
       "en": "Chimgee moved to Canada with her family in 2006. Navigating the challenges of settling in a new country deepened her commitment to preserving her native language, culture, and traditions for future generations. She has initiated and supported Mongolian community programs and co-founded Etugen Mongols NFP with like-minded peers who share that commitment.\n\nShe graduated from the Mongolian University of Science and Technology and the Institute of Finance and Accounting. She also studied and worked as a corporate paralegal in Canada and now works as an accountant. Her connection to Etugen grows from a wish to keep Mongolian heritage alive and share it with those who come after her.",
@@ -113,12 +99,8 @@ export const FOUNDERS: TeamMember[] = [
       "mn": "Лхагваа Пүрэвдорж"
     },
     "role": {
-      "en": "Secretary – Programs & Operations",
-      "mn": "Хөтөлбөр, үйл ажиллагаа хариуцсан нарийн бичгийн дарга"
-    },
-    "roleDescription": {
-      "en": "Coordinates programs and operations.",
-      "mn": "Хөтөлбөр, үйл ажиллагааг зохицуулна."
+      "en": "International Relations Secretary",
+      "mn": "Гадаад харилцаа хариуцсан нарийн бичгийн дарга"
     },
     "biography": {
       "en": "Leah moved to Canada in 2013 and has called Calgary home ever since. Before moving, she gained professional experience in both government organizations and private businesses in Mongolia.\n\nAs a mother, she wanted her children to know and appreciate their Mongolian language, traditions, culture, and the stories passed down through generations. She began teaching and sharing these with friends and their children. That small beginning grew into a vision of a welcoming community where Mongolians could learn, celebrate their heritage, and support one another, inspiring her to help establish Etugen Mongols NFP.\n\nLeah is also passionate about supporting and empowering Mongolian women, especially those building lives in a new country. She hopes to create opportunities for women to share experiences and talents, encourage one another, and grow through meaningful connections.\n\nThrough Etugen Mongols, she wants children, youth, women, and families to learn, connect, and grow together while honouring their roots and creating new possibilities. As she puts it: “Our roots connect us, our community strengthens us, and together we can create a future our children will be proud to inherit.”",
@@ -138,15 +120,12 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
     "name": {
       "givenName": "Amarjargal",
       "familyName": "Erdenetuya",
-      "mn": "Амар Эрдэнэтуяа"
+      "mn": "Амаржаргал Эрдэнэтуяа",
+      "fullName": { "en": "Amar Erdenetuya", "mn": "Амаржаргал Эрдэнэтуяа" }
     },
     "role": {
-      "en": "General Operations Manager",
-      "mn": "Үйл ажиллагааны ерөнхий менежер"
-    },
-    "roleDescription": {
-      "en": "Oversees daily operations and teams.",
-      "mn": "Өдөр тутмын ажил, багуудыг удирдана."
+      "en": "Project Manager",
+      "mn": "Төслийн менежер"
     },
     "biography": {
       "en": "Originally from Mongolia, Amaja moved to Canada in 2015. Learning to navigate unfamiliar systems, searching for work, and finding her own path in a new country shaped her desire to make that journey easier for others.\n\nShe works in Registrar Services and Enrolment at Bow Valley College. Through Etugen Mongols, she values sharing practical information and experiences that can help newcomers settle, develop their language skills, and explore education and employment opportunities.\n\nAmaja wants newcomers to know they do not have to figure everything out alone. She hopes to help people move forward with confidence, connection, and a sense of belonging while remaining proud of their Mongolian roots.",
@@ -163,15 +142,12 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
     "name": {
       "givenName": "Amarjargal",
       "familyName": "Tumenbayar",
-      "mn": "Амаржаргал Түмэнбаяр"
+      "mn": "Амаржаргал Түмэнбаяр",
+      "fullName": { "en": "Amara Tumenbayar", "mn": "Амаржаргал Түмэнбаяр" }
     },
     "role": {
       "en": "Events & Programs Coordinator",
       "mn": "Арга хэмжээ, хөтөлбөрийн зохицуулагч"
-    },
-    "roleDescription": {
-      "en": "Organizes events and community programs.",
-      "mn": "Арга хэмжээ, хөтөлбөр зохион байгуулна."
     },
     "biography": {
       "en": "Amara has lived in Calgary with her family since 2018. She graduated from the National University of Mongolia in 2012 with a degree in Accounting and has worked in the accounting field. She is studying English at SAIT while continuing to pursue her professional goals in Canada.\n\nShe wants Mongolian children and families to stay connected to their cultural roots and identity, with meaningful friendships and connections within the community. Through Etugen Mongols, she hopes to help pass Mongolian culture, traditions, values, and language on to future generations.\n\nAmara looks forward to contributing her time and skills, connecting with other Mongolian families, and supporting initiatives that bring people together and keep their cultural heritage alive.",
@@ -194,10 +170,6 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
       "en": "Project Coordinator — Logistics",
       "mn": "Төслийн зохицуулагч — Логистик"
     },
-    "roleDescription": {
-      "en": "Coordinates project resources and logistics.",
-      "mn": "Төслийн нөөц, логистикийг зохицуулна."
-    },
     "biography": {
       "en": "Naraa moved to Canada in 2013 and works as a Purchasing Coordinator at Mark’s, part of Canadian Tire Corporation. A mother of three, she is passionate about preserving the Mongolian language, traditions, and cultural heritage for future generations.\n\nShe wants Mongolian children and youth to stay connected to their roots, build meaningful friendships within the community, and develop a strong sense of cultural identity. Through Etugen Mongols, she hopes to connect Mongolian families and support initiatives that bring people together, helping create a welcoming, connected, and culturally vibrant community in Canada.",
       "mn": "Naraa 2013 онд Канадад нүүж ирсэн бөгөөд Canadian Tire Corporation-ийн харьяа Mark’s компанид худалдан авалтын зохицуулагчаар ажилладаг. Гурван хүүхдийн ээж тэрээр монгол хэл, уламжлал, соёлын өвийг хойч үедээ өвлүүлэн үлдээхийг эрхэмлэдэг.\n\nТэрээр монгол хүүхэд, залуусыг язгуур үндэстэйгээ холбоотой байж, хамт олныхоо дунд утга учиртай нөхөрлөл бий болгон, соёлын онцлогоо гүн мэдэрч өсөхийг хүсдэг. Этүгэн Монголчуудаар дамжуулан монгол гэр бүлүүдийг холбож, хүмүүсийг нэгтгэх санаачилгуудыг дэмжсэнээр Канадад халуун дотно, нягт холбоотой, соёлын баялаг амьдралтай хамт олныг бүрдүүлэхэд хувь нэмэр оруулахыг зорьдог."
@@ -219,10 +191,6 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
       "en": "Volunteer Coordinator",
       "mn": "Сайн дурын ажилтны зохицуулагч"
     },
-    "roleDescription": {
-      "en": "Recruits and coordinates volunteers.",
-      "mn": "Сайн дурынхныг элсүүлж, зохицуулна."
-    },
     "biography": {
       "en": "Mandaa, also known as Oyuna, moved to Calgary in 2014, bringing her Mongolian roots and experiences of living in Europe. Those experiences deepened her appreciation of different cultures and the importance of community and belonging.\n\nShe enjoys creating spaces where people can come together to learn about and celebrate Mongolian heritage and traditions. Through Etugen Mongols, she hopes to build an inclusive, welcoming community where culture is shared and passed down to future generations. She welcomes people who want to volunteer, explore Mongolian culture, or simply connect with others.",
       "mn": "Oyuna нэрээр мөн танигддаг Mandaa 2014 онд Калгарид нүүж ирсэн бөгөөд монгол язгуур үндэс болон Европт амьдарсан туршлагаа тээж иржээ. Эдгээр туршлага нь өөр өөр соёлыг хүндэтгэх, хамт олон болон харьяалагдах мэдрэмжийн үнэ цэнийг ойлгоход нөлөөлсөн.\n\nТэрээр хүмүүс хамтдаа монгол өв соёл, уламжлалтай танилцаж, тэмдэглэн өнгөрүүлэх орчин бүрдүүлэх дуртай. Этүгэн Монголчуудаар дамжуулан соёлоо хуваалцаж, хойч үедээ өвлүүлдэг, хүн бүрийг хүлээн авсан халуун дотно хамт олныг бий болгохыг хүсдэг. Сайн дурын ажил хийх, монгол соёлтой танилцах эсвэл бусадтай холбоо тогтоохыг хүссэн хүн бүрийг баяртайгаар хүлээн авдаг."
@@ -238,15 +206,12 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
     "name": {
       "givenName": "Sara",
       "familyName": "Baatar",
-      "mn": "Сарангэрэл Баатар"
+      "mn": "Сарангэрэл Баатар",
+      "fullName": { "en": "Sarah Baatar" }
     },
     "role": {
       "en": "Social Media Coordinator",
       "mn": "Сошиал медиа зохицуулагч"
-    },
-    "roleDescription": {
-      "en": "Manages social content and engagement.",
-      "mn": "Сошиал контент, оролцоог хариуцна."
     },
     "biography": {
       "en": "Sara came to Canada in 2021 and moved to Calgary in 2025, where her family chose to settle. Starting a new life in Canada deepened her appreciation of belonging, staying connected to her roots, and having a community around her.\n\nAs a mother of two, she wants her children to know where they come from and feel proud of their Mongolian heritage. Etugen Mongols’ vision reflects these personal values and gives her a meaningful way to give back.\n\nShe enjoys the prospect of working with others, exploring new ideas, and creating opportunities for Mongolians in Calgary to connect, participate, and feel at home. She hopes to contribute to a strong, welcoming, and vibrant community.",
@@ -269,10 +234,6 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
       "en": "Project Coordinator — Community Engagement",
       "mn": "Төслийн зохицуулагч — Олон нийтийн оролцоо"
     },
-    "roleDescription": {
-      "en": "Connects families, newcomers, and partners.",
-      "mn": "Гэр бүл, шинээр ирэгсэд, түншүүдийг холбоно."
-    },
     "biography": {
       "en": "Tugsoo moved to Canada in 2000. Leaving familiar routines behind meant adapting to new social norms and different academic expectations while learning an unfamiliar language. She graduated from Western Canada High School and later from the University of Calgary in 2015.\n\nThrough Etugen Mongols, she hopes to pass Mongolian culture, traditions, values, and language on to future generations so they know their cultural roots and identity. Her own experience of adjustment informs her belief in the importance of coming together as a community to preserve and share that heritage.",
       "mn": "Tugsoo 2000 онд Канадад нүүж иржээ. Дассан амьдралаа орхин шинэ орчинд ирэхэд танил бус хэл сурахын зэрэгцээ нийгмийн шинэ хэм хэмжээ, сургалтын өөр шаардлагад дасан зохицох хэрэгтэй болсон. Тэрээр Western Canada High School-ийг, дараа нь 2015 онд University of Calgary-г төгссөн.\n\nЭтүгэн Монголчуудаар дамжуулан монгол соёл, уламжлал, үнэт зүйлс, хэлээ хойч үедээ өвлүүлж, тэднийг өөрсдийн язгуур үндэс, соёлын онцлогоо мэддэг байгаасай гэж хүсдэг. Шинэ орчинд дасан зохицсон өөрийн туршлагаасаа үүдэн өв соёлоо хадгалж, түгээн дэлгэрүүлэхэд хамт олон нэгдэн ажиллах нь чухал гэдэгт итгэдэг."
@@ -288,15 +249,12 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
     "name": {
       "givenName": "Oyuuntulga",
       "familyName": "Otgon",
-      "mn": "Оюунтулга Отгон"
+      "mn": "Оюунтулга Отгон",
+      "fullName": { "en": "Tutka Otgon" }
     },
     "role": {
       "en": "Fundraising & Sponsorship Coordinator",
       "mn": "Хандив, ивээн тэтгэлэг хариуцсан зохицуулагч"
-    },
-    "roleDescription": {
-      "en": "Coordinates fundraising and sponsorships.",
-      "mn": "Хандив, ивээн тэтгэлгийг зохицуулна."
     },
     "biography": {
       "en": "A first-generation Mongolian immigrant and parent living in Calgary, Tutka carries a deep appreciation for the traditions that shaped her upbringing. Resilience, adaptability, hospitality, and respect for nature remain important values in her life. Living far from Mongolia has strengthened her awareness of how culture creates identity and belonging, especially for children growing up between two worlds.\n\nThrough Etugen Mongols, she hopes to share Mongolian stories, music, traditions, and values in ways that help younger generations see their heritage as a living part of who they are.\n\nShe believes every culture holds knowledge shaped by generations of experience. By sharing Mongolia’s nomadic heritage, she hopes to preserve those traditions and give people from all backgrounds opportunities to learn from its resilience, adaptability, and strong sense of community.",
@@ -318,10 +276,6 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
     "role": {
       "en": "Project Coordinator — Cultural Programs",
       "mn": "Төслийн зохицуулагч — Соёлын хөтөлбөрүүд"
-    },
-    "roleDescription": {
-      "en": "Coordinates Mongolian cultural programs.",
-      "mn": "Монгол соёлын хөтөлбөрүүдийг зохицуулна."
     },
     "biography": {
       "en": "Zulaa moved to Canada in 2014 and lives in Cochrane, just west of Calgary. In her personal introduction, she describes raising two children, aged 18 and 13 at the time of writing, with Mongolian culture firmly rooted in their daily lives, including language, food, and cultural beliefs.\n\nShe wants future generations growing up in Canada to know and practise the everyday traditions of Mongolian life. Joining Etugen Mongols offers her a way to connect with other Mongolian families locally and share that way of life.\n\nZulaa looks forward to building lasting relationships and giving her time and skills to help young Canadians of Mongolian heritage stay familiar with their roots.",

@@ -1,4 +1,4 @@
-import { teamDisplayName } from "../data/teamDisplayName";
+import { teamDisplayName } from "../utils/teamDisplayName";
 import { useState } from "react";
 import type { Lang, TeamMember } from "../types/teamTypes";
 

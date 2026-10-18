@@ -1,3 +1,6 @@
+.team-page-shell { display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; overflow-x: clip; background: #fff; }
+.team-page-main { flex: 1 0 auto; overflow-x: clip; }
+html:has(.team-page-shell), body:has(.team-page-shell) { background-color: #fff; }
 .team-section, .team-impact-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
 .team-section { padding-block: 8rem clamp(8rem, 12vw, 12rem); }
 .team-group + .team-group { margin-top: 6rem; }
@@ -48,7 +51,6 @@
 .team-modal-content h2 { margin: 28px 0 8px; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.2; font-weight: 500; letter-spacing: -.025em; }
 .team-modal-role { color: #68705c; font-size: .9rem; line-height: 1.6; }
 .team-modal-section-title { margin-top: 28px; font-size: 1rem; font-weight: 500; }
-.team-modal-summary { margin-top: 8px; font-size: .9rem; line-height: 1.6; text-wrap: pretty; }
 .team-modal-biography { margin-top: 8px; white-space: pre-line; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.85; }
 @media (max-width: 767px) {
   /* A shared viewport-sized shell keeps short and long profiles identical. */
@@ -88,5 +90,5 @@
 .team-mission { position: relative; isolation: isolate; overflow: hidden; background: #27301d; color: #faf8f3; padding-block: clamp(64px, 7vw, 104px); }
 
 /* Reuse the existing Ulzii-inspired ornament: one main motif and one smaller echo. */
-.team-mission::after { content: ""; position: absolute; right: max(24px, calc((100% - 1280px) / 2)); top: 0; bottom: 0; width: 300px; background-image: url("./ornament.svg"), url("./ornament.svg"); background-repeat: no-repeat; background-size: 240px 240px, 120px 120px; background-position: right top 16px, left bottom 16px; opacity: .18; pointer-events: none; }
+.team-mission::after { content: ""; position: absolute; right: max(24px, calc((100% - 1280px) / 2)); top: 0; bottom: 0; width: 300px; background-image: url("../../shared/assets/ornaments/ornament.svg"), url("../../shared/assets/ornaments/ornament.svg"); background-repeat: no-repeat; background-size: 240px 240px, 120px 120px; background-position: right top 16px, left bottom 16px; opacity: .18; pointer-events: none; }
 @media (max-width: 1100px) { .team-mission::after { right: -60px; opacity: .07; } }

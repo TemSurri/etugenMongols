@@ -1,16 +1,16 @@
-import { COPY } from "../../content/MeetTeamMainContent";
+import { teamContent } from "../data/teamContent";
 import { FOUNDERS, EXECUTIVE_TEAM } from "../data/teamMembers";
 import type { Lang } from "../types/teamTypes";
 import { TeamGrid } from "./TeamGrid";
-import "../team.css";
-import "../teamBackground.css";
+import "../styles/team.css";
+import "../styles/teamBackground.css";
 
 export function TeamSection({ lang }: { lang: Lang }) {
-  const copy = COPY[lang];
+  const copy = teamContent[lang];
   return (
     <div className="team-background">
       <div className="team-section">
-        <h1 className="sr-only">{lang === "en" ? "Meet the Team" : "Манай баг"}</h1>
+        <h1 className="sr-only">{copy.title}</h1>
         <TeamGrid title={copy.foundersTitle} members={FOUNDERS} lang={lang} layout="board" />
         <TeamGrid title={copy.executiveTitle} members={EXECUTIVE_TEAM} lang={lang} layout="creative" />
       </div>
