@@ -207,7 +207,7 @@ export const EXECUTIVE_TEAM: TeamMember[] = [
       "givenName": "Sara",
       "familyName": "Baatar",
       "mn": "Сарангэрэл Баатар",
-      "fullName": { "en": "Sarah Baatar" }
+      "fullName": { "en": "Sara Baatar" }
     },
     "role": {
       "en": "Social Media Coordinator",
