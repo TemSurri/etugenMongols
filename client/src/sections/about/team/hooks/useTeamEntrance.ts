@@ -9,24 +9,25 @@ export function useTeamEntrance() {
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
 
-    const cards = section.querySelectorAll<HTMLElement>(".team-card");
-    cards.forEach((card, index) => {
-      card.style.setProperty("--team-entrance-delay", `${Math.min(index * 50, 350)}ms`);
-    });
+    const elements = section.querySelectorAll<HTMLElement>("h2, .team-card");
 
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        section.dataset.entrance = "visible";
-        observer.disconnect();
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          (entry.target as HTMLElement).dataset.entrance = "visible";
+          observer.unobserve(entry.target);
+        }
       }
-    }, { threshold: 0 });
+    }, { threshold: 0.1 });
 
-    // Only hide content after the browser's enhancement support is confirmed.
-    section.dataset.entrance = "pending";
-    observer.observe(section);
+    // Reveal each heading and card once, including cards below the mobile fold.
+    elements.forEach((element) => {
+      element.dataset.entrance = "pending";
+      observer.observe(element);
+    });
 
     function revealImmediately() {
-      delete section!.dataset.entrance;
+      elements.forEach((element) => delete element.dataset.entrance);
       observer.disconnect();
     }
     // Keyboard users must never land on an invisible card. A preference change
@@ -37,8 +38,7 @@ export function useTeamEntrance() {
       observer.disconnect();
       section.removeEventListener("focusin", revealImmediately);
       motion.removeEventListener("change", revealImmediately);
-      delete section.dataset.entrance;
-      cards.forEach((card) => card.style.removeProperty("--team-entrance-delay"));
+      elements.forEach((element) => delete element.dataset.entrance);
     };
   }, []);
 

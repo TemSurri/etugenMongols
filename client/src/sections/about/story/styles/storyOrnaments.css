@@ -1,3 +1,8 @@
+/* Match Impact's serif titles with the existing site body font. */
+#story h1, #story h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; text-wrap: pretty; }
+#story h1 { letter-spacing: -.035em; }
+#story h2 { line-height: 1.18; }
+
 /* Reuse the Team page's knot artwork in the Story page's outer whitespace. */
 @media (min-width: 1101px) {
   .story-ornament-section {

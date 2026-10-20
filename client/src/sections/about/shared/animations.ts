@@ -1,13 +1,12 @@
-import { cubicBezier, type Variants } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 
-const mediaEase = cubicBezier(0.22, 1, 0.36, 1);
-
-/** One lightweight entrance per complete media block; no scale or child stagger. */
-export const mediaReveal: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: mediaEase },
-  },
-};
+/** Match Impact's default ease-out, 16px lift and one-time viewport reveal. */
+export function useAboutReveal() {
+  const reducedMotion = useReducedMotion();
+  return {
+    initial: { opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 16 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.1 },
+    transition: { duration: reducedMotion ? 0 : 0.6 },
+  };
+}

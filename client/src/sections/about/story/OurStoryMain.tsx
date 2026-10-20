@@ -1,12 +1,11 @@
 import { StoryRow } from "./components/StoryRow";
-import { rowMotion } from "./animations";
 import { STORY_ROW_CONFIG } from "./data/storyLayout";
 import { storyContent, type Lang } from "./data/storyContent";
 
 import { motion } from "framer-motion";
 import { memo } from "react";
 import { Link } from "react-router-dom";
-import { mediaReveal } from "../shared/animations";
+import { useAboutReveal } from "../shared/animations";
 import { aboutMedia } from "../shared/media/aboutMedia";
 import "./styles/storyOrnaments.css";
 
@@ -15,6 +14,7 @@ type OurStoryMainProps = {
 };
 
 function OurStoryMain({ lang }: OurStoryMainProps) {
+  const reveal = useAboutReveal();
   const copy = storyContent[lang];
   const mainStoryRows = copy.story.slice(0, 4);
   const finalStoryRow = copy.story[4];
@@ -26,12 +26,10 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
     >
       <section className="story-ornament-section story-ornament--hero bg-white px-6 pb-12 pt-32 text-center md:px-10 md:pt-36">
         <motion.div
-          variants={rowMotion}
-          initial="hidden"
-          animate="show"
+          {...reveal}
           className="mx-auto max-w-4xl"
         >
-          <h1 className="text-4xl font-semibold leading-tight text-[#27301d] md:text-6xl">
+          <h1 className="text-4xl font-normal leading-tight text-[#27301d] md:text-6xl">
             {copy.storyTitle}
           </h1>
         </motion.div>
@@ -55,10 +53,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
 
       <section className="bg-[#efefec]">
         <motion.article
-          variants={rowMotion}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.24 }}
+          {...reveal}
           className="mx-auto grid max-w-6xl items-center lg:min-h-[34rem] lg:grid-cols-2"
         >
           <div className="flex h-full items-center px-6 py-14 text-center md:px-10 lg:px-12 lg:py-18">
@@ -67,13 +62,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
             </p>
           </div>
 
-          <motion.div
-            variants={mediaReveal}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.2 }}
-            className="relative h-[22rem] overflow-hidden sm:h-[28rem] lg:h-full"
-          >
+          <div className="relative h-[22rem] overflow-hidden sm:h-[28rem] lg:h-full">
             <img
               src={aboutMedia.story[finalStoryRow.imageKey]}
               alt=""
@@ -84,19 +73,16 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
               className="absolute inset-0 h-full w-full object-cover"
             />
             <div className="absolute inset-0 bg-[#27301d]/10" />
-          </motion.div>
+          </div>
         </motion.article>
       </section>
 
       <section className="story-ornament-section story-ornament--closing bg-[#fffaf0] px-6 py-20 text-center md:px-10">
         <motion.div
-          variants={rowMotion}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.35 }}
+          {...reveal}
           className="mx-auto max-w-4xl"
         >
-          <h2 className="text-3xl font-semibold leading-tight text-[#27301d] md:text-5xl">
+          <h2 className="text-3xl font-normal leading-tight text-[#27301d] md:text-5xl">
             {copy.purposeTitle}
           </h2>
           <p className="mx-auto mt-6 max-w-3xl text-xl leading-relaxed text-[#59604d] md:text-2xl">

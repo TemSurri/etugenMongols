@@ -32,10 +32,10 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
   return (
     <main className="impact-gallery" lang={lang}>
       <section className="impact-exhibition" aria-label={copy.title}>
-        <motion.div className="impact-hero" {...reveal}>
+        <div className="impact-hero">
           <div className="impact-hero-background" aria-hidden="true"><GalleryPhoto src={aboutMedia.impactHero.src} alt="" priority /></div>
-          <div className="impact-hero-intro"><h1>{copy.title}</h1><p>{copy.intro}</p></div>
-        </motion.div>
+          <motion.div className="impact-hero-intro" {...reveal}><h1>{copy.title}</h1><p>{copy.intro}</p></motion.div>
+        </div>
       </section>
       <div className="impact-chapters">
         <section ref={heritageRef} className={`impact-chapter impact-chapter--heritage${!ornamentSettled && !reducedMotion ? " impact-chapter--inviting" : ""}`} aria-labelledby="impact-heritage-title">

@@ -38,11 +38,15 @@ export function CategoryDialog({ category, copy, lang, trigger, onClose }: {
       </header>
       <div className="impact-detail-sections">
         {category.exhibits.map((exhibit, index) => <ImpactDetailRow key={exhibit.id} section={exhibit} index={index} titleId={titleId} lang={lang} viewMore={copy.viewMore} onNavigate={() => dialogRef.current?.close()} />)}
+        {category.impact && <aside className="impact-detail-outcome">
+          <h3>{lang === "en" ? "The impact" : "Үр нөлөө"}</h3>
+          <p>{category.impact}</p>
+        </aside>}
       </div>
-      <footer className="impact-detail-gallery">
+      {category.id !== "dance-music" && <footer className="impact-detail-gallery">
         <p>{copy.galleryPrompt}</p>
         <Link to="/gallery" onClick={() => dialogRef.current?.close()}>{copy.galleryLink} <span aria-hidden="true">↗</span></Link>
-      </footer>
+      </footer>}
     </dialog>, document.body,
   );
 }

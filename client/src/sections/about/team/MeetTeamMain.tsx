@@ -5,29 +5,13 @@ import {
   type Lang,
 } from "./data/teamContent";
 
-import { cubicBezier, motion, type Variants } from "framer-motion";
+import { motion } from "framer-motion";
+import { useAboutReveal } from "../shared/animations";
 import { memo } from "react";
 import { Link } from "react-router-dom";
 
 type MeetTeamMainProps = {
   lang: Lang;
-};
-
-const smoothEase = cubicBezier(0.22, 1, 0.36, 1);
-
-const fadeUp: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
-      ease: smoothEase,
-    },
-  },
 };
 
 function MeetTeamMain({ lang }: MeetTeamMainProps) {
@@ -43,16 +27,14 @@ function MeetTeamMain({ lang }: MeetTeamMainProps) {
 }
 
 function ImpactSection({ copy, lang }: { copy: TeamContent; lang: Lang }) {
+  const reveal = useAboutReveal();
   return (
     <section className="team-mission" aria-label={copy.impactButton} lang={lang}>
       <motion.div
         className="team-impact-container relative z-10"
-        variants={fadeUp}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.25 }}
+        {...reveal}
       >
-        <p className="mb-8 text-xl leading-relaxed text-[#e0e4d8] md:text-2xl lg:whitespace-nowrap">{copy.impactIntro}</p>
+        <p className="mb-8 text-xl leading-relaxed text-[#e0e4d8] md:text-2xl">{copy.impactIntro}</p>
         <Link
           to="/about/impact"
           className={[
