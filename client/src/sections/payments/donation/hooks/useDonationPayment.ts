@@ -1,11 +1,12 @@
-import { paymentFromCheckout, paymentFromResume } from "../../paymentMapping";
+import { canContinueDonation, canResumeDonation, type PaymentResult } from "../contracts/donationContracts";
 
 import { useCallback, useState, type FormEvent } from "react";
 
 import {
   cancelDonationPayment,
+  resumeDonationPayment,
   checkoutDonation,
-  continueDonationPayment,
+  donationRequestError,
   verifyDonationSession,
 } from "../api/donationApi";
 
@@ -13,8 +14,6 @@ import type {
   ActivePayment,
   DonationCheckoutRequest,
   DonationCopy,
-  PaymentIntentResult,
-  ResumePaymentResponse,
 } from "../types/donationTypes";
 import type { useDonationDetails } from "./useDonationDetails";
 type Options = ReturnType<typeof useDonationDetails> & {
@@ -42,56 +41,56 @@ export function useDonationPayment({
   const [submitting, setSubmitting] = useState(false);
 
   const [existingPayment, setExistingPayment] =
-    useState<ResumePaymentResponse | null>(null);
+    useState<PaymentResult | null>(null);
 
   const [activePayment, setActivePayment] = useState<ActivePayment | null>(
     null,
   );
 
   const continueDonationToStripe = useCallback(
-    (payment: PaymentIntentResult) => {
-      if (!payment.clientSecret) {
+    (payment: PaymentResult) => {
+      if (!canContinueDonation(payment)) {
         setError(copy.error);
-
         return;
       }
-
-      const active: ActivePayment = paymentFromCheckout(payment, "DONATION");
-
+      const active: ActivePayment = {
+        result: payment.result,
+        clientSecret: payment.clientSecret,
+        action: "DONATION",
+        // Donation context uses dollars; the existing payment UI formats cents.
+        amount: Math.round((payment.desc.amount as number) * 100),
+        currency: payment.desc.currency as string,
+        email: payment.desc.email as string,
+        actionPayload: payment.desc,
+      };
       setExistingPayment(null);
-
       setActivePayment(active);
     },
     [copy.error, setError],
   );
 
-  const continueResumedToStripe = useCallback(
-    (payment: ResumePaymentResponse) => {
-      if (!payment.client_secret) {
-        setError(copy.error);
-
-        return;
-      }
-
-      const active: ActivePayment = paymentFromResume(
-        payment,
-        "EXISTING_DUPLICATE",
-      );
-
-      setExistingPayment(null);
-
-      setActivePayment(active);
-    },
-    [copy.error, setError],
-  );
-
-  const handleContinueExistingPayment = useCallback(() => {
-    if (!existingPayment || submitting) {
+  const handleContinueExistingPayment = useCallback(async () => {
+    if (!existingPayment || submitting || !canResumeDonation(existingPayment)) {
       return;
     }
 
-    continueResumedToStripe(existingPayment);
-  }, [continueResumedToStripe, existingPayment, submitting]);
+    try {
+      setSubmitting(true);
+      setError(null);
+      const clientSecret = await resumeDonationPayment();
+      if (!clientSecret) {
+        setExistingPayment(null);
+        setError(copy.paymentInvalidDescription);
+        return;
+      }
+      continueDonationToStripe({ ...existingPayment, clientSecret });
+    } catch {
+      // Do not log an Axios response that could contain a client secret.
+      setError(copy.error);
+    } finally {
+      setSubmitting(false);
+    }
+  }, [continueDonationToStripe, existingPayment, submitting, setError, copy.error, copy.paymentInvalidDescription]);
 
   const handleCancelExistingPayment = useCallback(async () => {
     if (!existingPayment || submitting) {
@@ -207,15 +206,13 @@ export function useDonationPayment({
 
         email: cleanEmail,
 
-        firstName: cleanFirstName,
+        currency: "cad",
 
-        lastName: cleanLastName,
-
-        anonymous,
+        anon: anonymous,
       };
 
       if (cleanMessage) {
-        request.message = cleanMessage;
+        request.msg = cleanMessage;
       }
 
       const wasLoggedIn = localStorage.getItem("wasLoggedIn") === "true";
@@ -239,6 +236,8 @@ export function useDonationPayment({
 
         const result = await checkoutDonation(request);
 
+        if (!result) return;
+
         switch (result.result) {
           case "CREATED":
             continueDonationToStripe(result);
@@ -246,23 +245,13 @@ export function useDonationPayment({
             return;
 
           case "EXISTING_DUPLICATE":
-            continueDonationToStripe(result);
-
+          case "CONFIRM_EXISTING":
+            setExistingPayment(result);
             return;
 
-          case "CONFIRM_EXISTING": {
-            const resumedPayment = await continueDonationPayment();
-
-            if (!resumedPayment) {
-              setExistingPayment(null);
-
-              return;
-            }
-
-            setExistingPayment(resumedPayment);
-
+          case "FAILED":
+            setError(copy.error);
             return;
-          }
 
           default:
             setError(copy.error);
@@ -270,7 +259,7 @@ export function useDonationPayment({
       } catch (requestError) {
         console.error("Donation checkout failed:", requestError);
 
-        setError(copy.error);
+        setError(donationRequestError(requestError, copy.error));
       } finally {
         setSubmitting(false);
       }
@@ -307,7 +296,6 @@ export function useDonationPayment({
     activePayment,
     setActivePayment,
     continueDonationToStripe,
-    continueResumedToStripe,
     handleContinueExistingPayment,
     handleCancelExistingPayment,
     handleCancelActivePayment,

@@ -165,6 +165,7 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
                   copy={copy}
                   payment={existingPayment}
                   loading={submitting}
+                  error={error}
                   onContinue={handleContinueExistingPayment}
                   onCancel={handleCancelExistingPayment}
                 />

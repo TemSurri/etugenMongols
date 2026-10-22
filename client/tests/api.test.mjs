@@ -1,3 +1,4 @@
+import { canContinueDonation, canResumeDonation } from "../src/sections/payments/donation/contracts/donationContracts.ts";
 import { getActivityHistory } from "../src/sections/account/api/activityApi.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -62,9 +63,8 @@ test("explicit masked CSRF defaults survive the shared client request configurat
   } finally {if(previous===undefined)delete api.defaults.headers.common["X-XSRF-TOKEN"];else api.defaults.headers.common["X-XSRF-TOKEN"]=previous;}
 });
 
-test("donation checkout and registration checkout keep their distinct payloads and paths",async()=>{
+test("registration checkout retains its payload and path",async()=>{
   for(const [fn,url,payload] of [
-    [donation.checkoutDonation,"/payment/checkout-donate",{amount:25,email:"t@example.com",firstName:"A",lastName:"B",anonymous:false}],
     [registration.checkoutEventRegistration,"/payment/checkout-event",{eventId:"e",attendeeCount:1,price:2500,payer:{firstName:"A",lastName:"B",email:"t@example.com"},additionalPeople:[]}],
   ]) {
     const {config,result}=await capture(()=>fn(payload),{data:checkout});
@@ -73,20 +73,45 @@ test("donation checkout and registration checkout keep their distinct payloads a
   }
 });
 
-test("donation resume accepts 200, 204 and 205; empty statuses remain null",async()=>{
-  for(const status of [200,204,205]){
-    const {config,result}=await capture(donation.continueDonationPayment,{status,data:resumed});
-    assert.equal(config.url,"/payment/resume-donation");assert.equal(config.method,"post");
-    assert.deepEqual(result,status===200?resumed:null);
-    for(const allowed of [200,204,205])assert.equal(config.validateStatus(allowed),true);
-    assert.equal(config.validateStatus(401),false);
+test("donation uses the activity contract and preserves session cookies",async()=>{
+  const response={result:"CREATED",clientSecret:"test-secret",kind:"DONATION",desc:{amount:25,currency:"cad",email:"t@example.com",anon:false,message:""}};
+  for (const msg of [undefined,"Thanks"]) {
+    const payload={amount:25,currency:"cad",email:"t@example.com",anon:false,...(msg?{msg}:{})};
+    const {config,result}=await capture(()=>donation.checkoutDonation(payload),{data:response});
+    assert.equal(config.url,"/payment/donate");
+    assert.equal(config.method,"post");
+    assert.equal(config.withCredentials,true);
+    assert.deepEqual(payloadOf(config),payload);
+    assert.deepEqual(result,response);
+    await assert.rejects(capture(()=>donation.checkoutDonation(payload),{data:checkout}),/Invalid donation/);
+  }
+  for(const result of ["CONFIRM_EXISTING","EXISTING_DUPLICATE","FAILED"]) {
+    const existing={result,clientSecret:null,kind:"REGISTRATION",desc:{eventId:"old-event"}};
+    assert.deepEqual((await capture(()=>donation.checkoutDonation({}),{data:existing})).result,existing);
   }
 });
+
+test("donation cancellation accepts only handled or absent payments",async()=>{
+  for(const status of [204,404]) {
+    const {config}=await capture(donation.cancelDonationPayment,{status});
+    assert.equal(config.url,"/payment/cancel-payment");
+    assert.equal(config.withCredentials,true);
+    for(const code of [204,404]) assert.equal(config.validateStatus(code),true);
+    for(const code of [200,400,401,403,500]) assert.equal(config.validateStatus(code),false);
+  }
+});
+
+test("donation displays backend validation messages",()=>{
+  const error=new AxiosError("bad", "ERR_BAD_REQUEST",undefined,undefined,{status:400,data:{message:"must be a well-formed email address"}});
+  assert.equal(donation.donationRequestError(error,"fallback"),"must be a well-formed email address");
+  assert.equal(donation.donationRequestError(new Error("network"),"fallback"),"fallback");
+});
+
 test("registration resume retains its response and cancellation uses its own endpoint",async()=>{
   const response={...resumed,action:"EVENT_REGISTRATION"};
   const {config,result}=await capture(registration.resumeEventRegistrationPayment,{data:response});
   assert.equal(config.url,"/payment/resume-event-registration");assert.deepEqual(result,response);
-  for(const [fn,url] of [[donation.cancelDonationPayment,"/payment/cancel-donation"],[registration.cancelEventRegistrationPayment,"/payment/cancel-event-registration"]]){
+  for(const [fn,url] of [[donation.cancelDonationPayment,"/payment/cancel-payment"],[registration.cancelEventRegistrationPayment,"/payment/cancel-event-registration"]]){
     const output=await capture(fn);assert.equal(output.config.url,url);assert.equal(output.config.method,"post");assert.equal(output.result,undefined);
   }
 });
@@ -127,4 +152,60 @@ test("admin requests keep PATCH shapes, event response wrappers and registration
   const edit=await capture(()=>admin.updateAdminEvent("e","TITLE_EN","New"),{data:event});assert.equal(edit.config.url,"/events/e");assert.equal(edit.config.method,"patch");assert.deepEqual(payloadOf(edit.config),{type:"TITLE_EN",value:"New"});
   const reg=await capture(()=>admin.updateAdminRegistration("e",false,null),{data:event});assert.equal(reg.config.url,"/events/e/registration");assert.equal(reg.config.method,"patch");assert.deepEqual(payloadOf(reg.config),{registerable:false,registrationCost:null});
   const attendees=await capture(()=>admin.getAdminRegistrations("e"),{data:[]});assert.equal(attendees.config.url,"/event-registrations/admin/events/e");assert.deepEqual(attendees.result.data,[]);
+});
+
+test("Stripe continuation requires a donation, valid metadata and an allowed secret",()=>{
+  const payment={result:"CREATED",kind:"DONATION",clientSecret:"secret",desc:{amount:25,currency:"cad",email:"t@example.com"}};
+  assert.equal(canContinueDonation(payment),true);
+  for(const change of [{clientSecret:null},{clientSecret:" "},{result:"FAILED"},{kind:"REGISTRATION"},{desc:{}},{desc:{...payment.desc,amount:"25"}}]) {
+    assert.equal(canContinueDonation({...payment,...change}),false);
+  }
+});
+
+test("donation resume reads a plain-text secret with cookies and no new checkout",async()=>{
+  const secret="pi_existing123_secret_example123";
+  const {config,result}=await capture(donation.resumeDonationPayment,{data:secret});
+  assert.equal(config.url,"/payment/resume-payment");
+  assert.equal(config.method,"post");
+  assert.equal(config.responseType,"text");
+  assert.equal(config.withCredentials,true);
+  assert.equal(payloadOf(config),undefined);
+  assert.equal(result,secret);
+  for(const status of [200,404]) assert.equal(config.validateStatus(status),true);
+  for(const status of [204,401,403,500,502]) assert.equal(config.validateStatus(status),false);
+});
+
+test("donation resume handles missing payment and rejects unusable bodies",async()=>{
+  for(const response of [{status:404,data:""},{status:200,data:null},{status:200,data:""}]) {
+    assert.equal((await capture(donation.resumeDonationPayment,response)).result,null);
+  }
+  for(const data of ["<html>error</html>","null"," ",{}, {clientSecret:"pi_x_secret_y"},'"pi_x_secret_y"',"not-a-secret"]) {
+    await assert.rejects(capture(donation.resumeDonationPayment,{data}),/Invalid payment resume response/);
+  }
+});
+
+test("resume eligibility does not require a secret and does not invent another activity's schema",()=>{
+  const payment={result:"CONFIRM_EXISTING",kind:"DONATION",clientSecret:null,desc:{amount:25,currency:"cad",email:"old@example.com"}};
+  assert.equal(canResumeDonation(payment),true);
+  assert.equal(canContinueDonation(payment),false);
+  assert.equal(canResumeDonation({...payment,kind:"REGISTRATION"}),false);
+  assert.equal(canResumeDonation({...payment,desc:{}}),false);
+});
+
+test("explicit duplicate action response is ignored; unrelated malformed responses fail",async()=>{
+  const data={message:"This request is deemed as a duplicate action and should be ignored."};
+  assert.equal((await capture(()=>donation.checkoutDonation({}),{data})).result,null);
+  await assert.rejects(capture(()=>donation.checkoutDonation({}),{data:{message:"unexpected"}}),/Invalid donation response/);
+});
+
+test("resume and cancellation propagate provider and authentication failures",async()=>{
+  const original=api.defaults.adapter;
+  try {
+    for(const status of [401,403,502]) {
+      api.defaults.adapter=async config=>{throw new AxiosError("test","ERR_BAD_RESPONSE",config,undefined,{status,data:{message:"unavailable"},headers:{},statusText:"test",config});};
+      for(const invoke of [donation.resumeDonationPayment,donation.cancelDonationPayment]) {
+        await assert.rejects(invoke(),error=>error.response.status===status);
+      }
+    }
+  } finally {api.defaults.adapter=original;}
 });

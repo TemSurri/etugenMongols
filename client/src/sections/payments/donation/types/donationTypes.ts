@@ -1,12 +1,9 @@
 export type { Lang } from "../../../../context/language";
-export type {
-  PaymentAction,
-  PaymentIntentResult,
-  PaymentIntentResultType,
-  ResumePaymentResponse,
-} from "../../contracts/paymentContracts";
-export type { ActivePayment } from "../../paymentSession";
-export type { DonationCheckoutRequest } from "../contracts/donationContracts";
+export type { PaymentAction } from "../../contracts/paymentContracts";
+export type { DonationCheckoutRequest, PaymentResult } from "../contracts/donationContracts";
+export type ActivePayment = Omit<import("../../paymentSession").ActivePayment, "jobId" | "result"> & {
+  result: import("../contracts/donationContracts").PaymentResult["result"];
+};
 
 export type DonationCopy = {
   donationTitle: string;

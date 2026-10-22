@@ -1,21 +1,24 @@
 import { memo } from "react";
+import { canResumeDonation } from "../contracts/donationContracts";
 import { formatPaymentAmount } from "../../formatPaymentAmount";
 
 import type {
   DonationCopy,
-  ResumePaymentResponse,
+  PaymentResult,
 } from "../types/donationTypes";
 
 type DonationExistingPaymentProps = {
   copy: DonationCopy;
 
-  payment: ResumePaymentResponse;
+  payment: PaymentResult;
 
   onContinue: () => void;
 
   onCancel: () => void;
 
   loading: boolean;
+
+  error: string | null;
 };
 
 function DonationExistingPayment({
@@ -24,16 +27,22 @@ function DonationExistingPayment({
   onContinue,
   onCancel,
   loading,
+  error,
 }: DonationExistingPaymentProps) {
-  const formattedAmount = formatPaymentAmount(payment.amount, payment.currency);
+  const { amount, currency, email } = payment.desc;
+  const formattedAmount = typeof amount === "number" && typeof currency === "string" && /^[a-z]{3}$/i.test(currency)
+    ? payment.kind === "DONATION"
+      ? formatPaymentAmount(Math.round(amount * 100), currency)
+      : `${amount} ${currency.toUpperCase()}`
+    : "—";
 
-  const isEventRegistration = payment.action === "EVENT_REGISTRATION";
+  const isEventRegistration = payment.kind === "REGISTRATION";
 
   const payer =
     isEventRegistration &&
-    payment.actionPayload.payer &&
-    typeof payment.actionPayload.payer === "object"
-      ? (payment.actionPayload.payer as {
+    payment.desc.payer &&
+    typeof payment.desc.payer === "object"
+      ? (payment.desc.payer as {
           firstName?: unknown;
           lastName?: unknown;
         })
@@ -46,8 +55,8 @@ function DonationExistingPayment({
   const payerName = `${firstName} ${lastName}`.trim();
 
   const attendeeCount =
-    typeof payment.actionPayload.attendeeCount === "number"
-      ? payment.actionPayload.attendeeCount
+    typeof payment.desc.attendeeCount === "number"
+      ? payment.desc.attendeeCount
       : null;
 
   return (
@@ -100,7 +109,7 @@ function DonationExistingPayment({
         >
           {isEventRegistration
             ? copy.existingEventDescription
-            : copy.existingDonationDescription}
+            : payment.kind === "DONATION" ? copy.existingDonationDescription : copy.existingPaymentDescription}
         </p>
 
         <div
@@ -133,7 +142,7 @@ function DonationExistingPayment({
                 font-medium
               "
             >
-              {isEventRegistration ? copy.eventRegistration : copy.donation}
+              {isEventRegistration ? copy.eventRegistration : payment.kind === "DONATION" ? copy.donation : payment.kind}
             </span>
           </div>
 
@@ -189,7 +198,7 @@ function DonationExistingPayment({
                 font-medium
               "
             >
-              {payment.email}
+              {typeof email === "string" ? email : "—"}
             </span>
           </div>
 
@@ -252,6 +261,8 @@ function DonationExistingPayment({
           )}
         </div>
 
+        {error && <p role="alert">{error}</p>}
+
         <div
           className="
             mt-6
@@ -263,7 +274,7 @@ function DonationExistingPayment({
         >
           <button
             type="button"
-            disabled={loading}
+            disabled={loading || !canResumeDonation(payment)}
             onClick={onContinue}
             className="
               inline-flex
@@ -327,7 +338,7 @@ function DonationExistingPayment({
                         "
                 />
 
-                <span>{copy.cancellingPayment}</span>
+                <span>{copy.processing}</span>
               </>
             ) : (
               copy.cancelExisting
