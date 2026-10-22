@@ -1,0 +1,91 @@
+.team-page-shell { display: flex; min-height: 100vh; min-height: 100dvh; flex-direction: column; overflow-x: clip; background: #fff; }
+.team-page-main { flex: 1 0 auto; overflow-x: clip; }
+html:has(.team-page-shell), body:has(.team-page-shell) { background-color: #fff; }
+.team-section, .team-impact-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 24px; }
+.team-section { padding-block: 8rem clamp(8rem, 12vw, 12rem); }
+.team-group + .team-group { margin-top: 6rem; }
+.team-group h2 { margin-bottom: 2.5rem; font-size: clamp(1.6rem, 3vw, 2.5rem); font-family: Georgia, "Times New Roman", serif; font-weight: 400; line-height: 1.18; text-wrap: pretty; }
+.team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2rem; align-items: start; }
+@media (min-width: 1100px) {
+  .team-grid--board { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 1.5rem; }
+  .team-grid--creative { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.team-card { position: relative; min-width: 0; }
+.team-portrait { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: #f0efed; cursor: pointer; border: 0; padding: 0; }
+.team-portrait:focus-visible { outline: 2px solid #68705c; outline-offset: 5px; }
+.team-placeholder { display: grid; place-items: center; height: 100%; font-size: 2.5rem; color: #969b90; font-weight: 300; }
+.team-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 240ms ease; }
+.team-hover-image { opacity: 0; }
+.team-caption { padding-top: .9rem; }
+.team-caption h3 { font-family: inherit; font-size: 1.05rem; line-height: 1.5; font-weight: 400; }
+.team-caption p { font-size: .8rem; line-height: 1.6; color: #68705c; }
+@media (max-width: 767px) {
+  .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.25rem; }
+  .team-section { padding-top: 6rem; }
+}
+@media (max-width: 479px) { .team-grid { grid-template-columns: minmax(0, 1fr); } }
+.team-card-button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.team-card-button:focus-visible { outline: 2px solid #68705c; outline-offset: 5px; }
+.team-profile-hint { position: absolute; right: .75rem; bottom: .75rem; padding: .45rem .7rem; background: rgb(255 255 255 / 92%); color: #27301d; font-size: .75rem; opacity: 0; transform: translateY(4px); transition: opacity 240ms ease, transform 240ms ease; }
+.team-card-button:focus-visible .team-hover-image { opacity: 1; }
+.team-card-button:focus-visible .team-profile-hint { opacity: 1; transform: none; }
+@media (hover: hover) {
+  .team-card-button:hover .team-hover-image { opacity: 1; }
+  .team-card-button:hover .team-profile-hint { opacity: 1; transform: none; }
+}
+@media (hover: none) { .team-profile-hint { opacity: 1; transform: none; } }
+.team-modal { position: fixed; inset: 0; margin: auto; width: min(1040px, calc(100% - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 4px; overflow-y: auto; overscroll-behavior: contain; background: #fff; color: #27301d; animation: team-modal-enter 220ms ease both; }
+.team-modal::backdrop { background: rgb(24 30 20 / 48%); animation: team-backdrop-enter 220ms ease both; }
+.team-modal[data-closing="true"] { animation: team-modal-leave 180ms ease both; }
+.team-modal[data-closing="true"]::backdrop { animation: team-backdrop-leave 180ms ease both; }
+.team-modal-toolbar { position: sticky; top: 0; height: 0; z-index: 1; display: flex; justify-content: flex-end; padding-right: 12px; }
+.team-modal-close { display: grid; place-items: center; margin-top: 12px; width: 44px; height: 44px; border-radius: 6px; border: 0; padding: 0; flex: 0 0 44px; background: #f0efed; color: #27301d; line-height: 1; transition: background-color 180ms ease; cursor: pointer; }
+.team-modal-close:hover { background: #e5e4e0; }
+.team-modal-close svg { display: block; }
+.team-modal-close:focus-visible { outline: 2px solid #68705c; outline-offset: 3px; }
+.team-modal-content { padding: 64px clamp(24px, 4vw, 48px) 40px; }
+.team-modal-details { min-width: 0; }
+.team-modal-details:focus-visible { outline: 2px solid #68705c; outline-offset: 4px; }
+.team-modal-portrait { display: grid; place-items: center; min-height: 180px; }
+.team-modal-portrait img { display: block; width: 100%; height: min(52dvh, 520px); object-fit: contain; }
+.team-modal-content h2 { font-family: inherit; margin: 28px 0 8px; font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.2; font-weight: 400; letter-spacing: -.025em; }
+.team-modal-role { color: #68705c; font-size: .9rem; line-height: 1.6; }
+.team-modal-section-title { margin-top: 28px; font-size: 1rem; font-weight: 500; }
+.team-modal-biography { margin-top: 8px; white-space: pre-line; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.85; }
+@media (max-width: 767px) {
+  /* A shared viewport-sized shell keeps short and long profiles identical. */
+  .team-modal { height: calc(100dvh - 32px); }
+  .team-modal-content { min-width: 0; }
+  .team-modal-details { overflow-wrap: anywhere; }
+}
+@media (min-width: 768px) {
+  .team-modal { overflow: hidden; }
+  .team-modal-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(24px, 4vw, 48px); height: min(760px, calc(100dvh - 32px)); }
+  .team-modal-portrait { min-height: 0; min-width: 0; height: 100%; }
+  .team-modal-portrait img { height: 100%; min-height: 0; }
+  .team-modal-details { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; padding: 4px 12px 4px 4px; }
+  .team-modal-content h2 { margin-top: 0; }
+}
+@keyframes team-modal-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes team-modal-leave { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px); } }
+@keyframes team-backdrop-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes team-backdrop-leave { from { opacity: 1; } to { opacity: 0; } }
+@keyframes team-section-enter {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-group [data-entrance="pending"] { opacity: 0; transform: translateY(16px); }
+  .team-group [data-entrance="visible"] { animation: team-section-enter 600ms cubic-bezier(0, 0, .58, 1) backwards; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-portrait img, .team-profile-hint, .team-modal-close { transition: none; }
+  .team-modal, .team-modal::backdrop { animation: none !important; }
+}
+
+/* A single mission section, aligned with the team directory. */
+.team-mission { position: relative; isolation: isolate; overflow: hidden; background: #27301d; color: #faf8f3; padding-block: clamp(64px, 7vw, 104px); }
+
+/* Reuse the existing Ulzii-inspired ornament: one main motif and one smaller echo. */
+.team-mission::after { content: ""; position: absolute; right: max(24px, calc((100% - 1280px) / 2)); top: 0; bottom: 0; width: 300px; background-image: url("../../shared/assets/ornaments/ornament.svg"), url("../../shared/assets/ornaments/ornament.svg"); background-repeat: no-repeat; background-size: 240px 240px, 120px 120px; background-position: right top 16px, left bottom 16px; opacity: .18; pointer-events: none; }
+@media (max-width: 1100px) { .team-mission::after { right: -60px; opacity: .07; } }
