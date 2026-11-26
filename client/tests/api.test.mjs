@@ -8,14 +8,13 @@ import { api } from "../src/api/client.ts";
 import * as auth from "../src/sections/auth/api/authApi.ts";
 import * as account from "../src/sections/account/api/accountApi.ts";
 import * as donation from "../src/sections/payments/donation/api/donationApi.ts";
-import * as registration from "../src/sections/payments/event-registration/api/eventRegistrationApi.ts";
-import * as admin from "../src/sections/admin/api/adminApi.ts";
+import * as registration from "../src/sections/registrations/api.ts";
+import * as admin from "../src/sections/initiatives/api.ts";
 import { getPublicEvents } from "../src/sections/events/api/eventsApi.ts";
 import { getUserRegistrations } from "../src/sections/account/registrations/api/registrationsApi.ts";
 
-const event={id:"e",slug:"s",titleEn:"Title",titleMn:"Гарчиг",descriptionEn:"Description",descriptionMn:"Тайлбар",startsAt:"2026-01-01",endsAt:null,location:"Calgary",published:true,registerable:true,registrationCost:2500,coverImage:null,coverImageAltEn:null,coverImageAltMn:null,contactEmail:null,contactPhone:null,createdAt:"2026-01-01"};
+const event={id:"e",slug:"s",titleEn:"Title",titleMn:"Гарчиг",descriptionEn:"Description",descriptionMn:"Тайлбар",type:"EVENT",dates:["2026-01-01"],startTime:"10:00:00",endTime:"12:00:00",availableSpots:null,location:"Calgary",published:true,registerable:true,registrationCost:2500,coverImage:null,coverImageAltEn:null,coverImageAltMn:null,contactEmail:null,contactPhone:null,createdAt:"2026-01-01"};
 const checkout={jobId:"p",result:"CREATED",clientSecret:"masked-secret",amount:2500,currency:"cad",email:"test@example.com"};
-const resumed={jobId:"p",client_secret:"resume-secret",amount:2500,currency:"cad",email:"test@example.com",action:"DONATION",actionPayload:{}};
 
 async function capture(invoke, {data={},status=200}={}) {
   const original=api.defaults.adapter;let config;
@@ -63,16 +62,6 @@ test("explicit masked CSRF defaults survive the shared client request configurat
   } finally {if(previous===undefined)delete api.defaults.headers.common["X-XSRF-TOKEN"];else api.defaults.headers.common["X-XSRF-TOKEN"]=previous;}
 });
 
-test("registration checkout retains its payload and path",async()=>{
-  for(const [fn,url,payload] of [
-    [registration.checkoutEventRegistration,"/payment/checkout-event",{eventId:"e",attendeeCount:1,price:2500,payer:{firstName:"A",lastName:"B",email:"t@example.com"},additionalPeople:[]}],
-  ]) {
-    const {config,result}=await capture(()=>fn(payload),{data:checkout});
-    assert.equal(config.method,"post");assert.equal(config.url,url);assert.deepEqual(payloadOf(config),payload);assert.deepEqual(result,checkout);
-    await assert.rejects(capture(()=>fn(payload),{data:"<html/>"}),/Invalid checkout/);
-  }
-});
-
 test("donation uses the activity contract and preserves session cookies",async()=>{
   const response={result:"CREATED",clientSecret:"test-secret",kind:"DONATION",desc:{amount:25,currency:"cad",email:"t@example.com",anon:false,message:""}};
   for (const msg of [undefined,"Thanks"]) {
@@ -92,12 +81,12 @@ test("donation uses the activity contract and preserves session cookies",async()
 });
 
 test("donation cancellation accepts only handled or absent payments",async()=>{
-  for(const status of [204,404]) {
+  for(const status of [204]) {
     const {config}=await capture(donation.cancelDonationPayment,{status});
     assert.equal(config.url,"/payment/cancel-payment");
     assert.equal(config.withCredentials,true);
-    for(const code of [204,404]) assert.equal(config.validateStatus(code),true);
-    for(const code of [200,400,401,403,500]) assert.equal(config.validateStatus(code),false);
+    for(const code of [204]) assert.equal(config.validateStatus(code),true);
+    for(const code of [200,400,401,403,404,500]) assert.equal(config.validateStatus(code),false);
   }
 });
 
@@ -107,14 +96,6 @@ test("donation displays backend validation messages",()=>{
   assert.equal(donation.donationRequestError(new Error("network"),"fallback"),"fallback");
 });
 
-test("registration resume retains its response and cancellation uses its own endpoint",async()=>{
-  const response={...resumed,action:"EVENT_REGISTRATION"};
-  const {config,result}=await capture(registration.resumeEventRegistrationPayment,{data:response});
-  assert.equal(config.url,"/payment/resume-event-registration");assert.deepEqual(result,response);
-  for(const [fn,url] of [[donation.cancelDonationPayment,"/payment/cancel-payment"],[registration.cancelEventRegistrationPayment,"/payment/cancel-event-registration"]]){
-    const output=await capture(fn);assert.equal(output.config.url,url);assert.equal(output.config.method,"post");assert.equal(output.result,undefined);
-  }
-});
 test("session verification returns false only for 401/403 and propagates infrastructure errors",async()=>{
   const original=api.defaults.adapter;
   try{
@@ -132,8 +113,8 @@ test("account mutation helpers retain their exact payloads",async()=>{
   ]){const {config,result}=await capture(()=>fn(payload));assert.equal(config.url,url);assert.equal(config.method,"post");assert.deepEqual(payloadOf(config),payload);assert.equal(result,undefined);}
 });
 test("public events, registrations and history keep reads and pagination parameters",async()=>{
-  const events=await capture(getPublicEvents,{data:[event]});assert.equal(events.config.url,"/events");assert.equal(events.config.method,"get");
-  const registrations=await capture(getUserRegistrations,{data:[]});assert.equal(registrations.config.url,"/event-registrations/user");assert.deepEqual(registrations.result,[]);
+  const events=await capture(getPublicEvents,{data:[event]});assert.equal(events.config.url,"/initiatives/events/published");assert.equal(events.config.method,"get");
+  const registrations=await capture(getUserRegistrations,{data:[]});assert.equal(registrations.config.url,"/user-registrations");assert.deepEqual(registrations.result,[]);
   const page={activities:[],nextCursorTime:null,nextCursorId:null};
   for (const category of ["account","participation"]) {
     const first=await capture(()=>getActivityHistory(category),{data:page});
@@ -146,12 +127,29 @@ test("public events, registrations and history keep reads and pagination paramet
     assert.deepEqual(next.config.params,cursor);
     assert.deepEqual(next.result,page);
   }});
-test("admin requests keep PATCH shapes, event response wrappers and registration read route",async()=>{
-  const list=await capture(admin.getAdminEvents,{data:[event]});assert.equal(list.config.url,"/events/admin");assert.deepEqual(list.result.data,[event]);
-  const create=await capture(()=>admin.createAdminEvent({slug:"new"}),{data:event});assert.equal(create.config.url,"/events");assert.equal(create.config.method,"post");assert.deepEqual(payloadOf(create.config),{slug:"new"});
-  const edit=await capture(()=>admin.updateAdminEvent("e","TITLE_EN","New"),{data:event});assert.equal(edit.config.url,"/events/e");assert.equal(edit.config.method,"patch");assert.deepEqual(payloadOf(edit.config),{type:"TITLE_EN",value:"New"});
-  const reg=await capture(()=>admin.updateAdminRegistration("e",false,null),{data:event});assert.equal(reg.config.url,"/events/e/registration");assert.equal(reg.config.method,"patch");assert.deepEqual(payloadOf(reg.config),{registerable:false,registrationCost:null});
-  const attendees=await capture(()=>admin.getAdminRegistrations("e"),{data:[]});assert.equal(attendees.config.url,"/event-registrations/admin/events/e");assert.deepEqual(attendees.result.data,[]);
+test("initiative requests use current routes and one typed update batch",async()=>{
+  const previous=globalThis.window;
+  globalThis.window={dispatchEvent:()=>true};
+  try {
+    const list=await capture(admin.getAdminInitiatives,{data:[event]});
+    assert.equal(list.config.url,"/initiatives/admin/events");assert.deepEqual(list.result,[event]);
+    const payload={slug:"new",type:"PROGRAM",dateList:[],startsAt:null,endsAt:null,registerable:false};
+    const create=await capture(()=>admin.createInitiative(payload),{data:event});
+    assert.equal(create.config.url,"/initiatives/admin/create");assert.equal(create.config.method,"post");assert.deepEqual(payloadOf(create.config),payload);
+    const changes=[{category:"TITLE_EN",stringVal:"New"},{category:"REGISTERABLE",booleanVal:false},{category:"AVAILABLE_SPOTS",integerVal:20}];
+    const edit=await capture(()=>admin.updateInitiative("e",changes),{data:event});
+    assert.equal(edit.config.url,"/initiatives/admin/edit/e");assert.equal(edit.config.method,"patch");assert.deepEqual(payloadOf(edit.config),changes);
+  } finally {globalThis.window=previous;}
+});
+
+test("admin registration requests preserve payee and participant separation",async()=>{
+  const row={id:"r",initiativeId:"e",registrantCount:1,userId:null,firstName:"Payee",lastName:"One",email:"p@example.com",registrants:[{firstName:"Participant",lastName:"Two",email:null}],status:"REGISTERED",createdAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z"};
+  const list=await capture(()=>registration.getInitiativeRegistrations("e"),{data:[row]});assert.equal(list.config.url,"/admin/registration/e");assert.deepEqual(list.result,[row]);
+  const payload={initiativeId:"e",payeeId:null,payeeFName:row.firstName,payeeLName:row.lastName,payeeEmail:row.email,registrants:row.registrants};
+  const create=await capture(()=>registration.createRegistration(payload),{data:row});assert.equal(create.config.url,"/admin/create-registration");assert.deepEqual(payloadOf(create.config),payload);
+  for(const changes of [{type:"UPDATE_STATUS",newStatus:"CANCELLED"},{type:"UPDATE_REGISTRANTS",newRegistrantList:row.registrants}]) {
+    const edit=await capture(()=>registration.updateRegistration("r",changes),{data:row});assert.equal(edit.config.url,"/admin/edit-registration/r");assert.equal(edit.config.method,"patch");assert.deepEqual(payloadOf(edit.config),changes);
+  }
 });
 
 test("Stripe continuation requires a donation, valid metadata and an allowed secret",()=>{

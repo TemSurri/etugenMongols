@@ -1,366 +1,91 @@
-import { registrationEventCardCopy } from "../../content/RegistrationEventCardCopy";
-// src/sections/users/registrations/components/RegistrationEventCard.tsx
+import { DropdownChevron } from "../../../../components/DropdownChevron";
+import { Link } from "react-router-dom";
+import { CalendarDays } from "lucide-react";
+import type { Lang } from "../../../../context/language";
+import type { Initiative } from "../../../initiatives/contracts";
+import { formatDates, formatSession, initiativeTitle } from "../../../initiatives/format";
+import type { Registration } from "../../../registrations/contracts";
 
-import { useState } from "react";
+export function RegistrationEventCard({ registrations, initiative, lang }: { registrations: Registration[]; initiative?: Initiative; lang: Lang }) {
+  const t = (en: string, mn: string) => lang === "mn" ? mn : en;
+  return <article className="overflow-hidden rounded-xl border border-[#27301d]/15 bg-white text-[#27301d]">
 
-import type { UserEventRegistration } from "../types/registrationTypes";
+    <div className="flex items-start gap-4 border-b border-[#27301d]/10 bg-[#f7f4eb] p-4 sm:p-5">
 
-interface RegistrationCopy {
-  attendees: string;
-  registration: string;
-  registrations: string;
-  registered: string;
-  cancelled: string;
-  eventDate: string;
-  location: string;
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eae3cf] text-[#9a7b26]">
+        {initiative?.coverImage ? <img src={initiative.coverImage} alt="" className="h-full w-full object-cover" loading="lazy" /> : <CalendarDays size={23} aria-hidden="true" />}
+      </div>
 
-  showMore?: string;
-  showLess?: string;
-}
+      <div className="min-w-0 flex-1">
+        <h3 className="text-base font-semibold">
+          {initiative ? initiativeTitle(initiative, lang) : t("Initiative registration", "Санаачилгын бүртгэл")}
+        </h3>
 
-interface RegistrationEventCardProps {
-  registrations: UserEventRegistration[];
-
-  copy: RegistrationCopy;
-
-  lang: "en" | "mn";
-}
-
-export function RegistrationEventCard({
-  registrations,
-  copy,
-  lang,
-}: RegistrationEventCardProps) {
-  const [descriptionOpen, setDescriptionOpen] = useState(false);
-
-  const event = registrations[0].event;
-
-  const eventTitle = lang === "mn" ? event.titleMn : event.titleEn;
-
-  const eventDescription =
-    lang === "mn" ? event.descriptionMn : event.descriptionEn;
-
-  const imageAlt =
-    lang === "mn"
-      ? (event.coverImageAltMn ?? eventTitle)
-      : (event.coverImageAltEn ?? eventTitle);
-
-  return (
-    <article
-      className="
-                overflow-hidden
-                rounded-xl
-                border
-                border-[#27301d]/10
-                bg-[#f7f6f1]
-            "
-    >
-      {event.coverImage && (
-        <div
-          className="
-                        h-48
-                        w-full
-                        overflow-hidden
-                        bg-[#27301d]/5
-                    "
-        >
-          <img
-            src={event.coverImage}
-            alt={imageAlt}
-            className="
-                            h-full
-                            w-full
-                            object-cover
-                        "
-          />
-        </div>
-      )}
-
-      <div
-        className="
-                    p-5
-                    sm:p-6
-                "
-      >
-        <div
-          className="
-                        flex
-                        flex-col
-                        gap-4
-                        sm:flex-row
-                        sm:items-start
-                        sm:justify-between
-                    "
-        >
-          <div
-            className="
-                            min-w-0
-                            flex-1
-                        "
-          >
-            <h3
-              className="
-                                text-xl
-                                font-semibold
-                                text-[#27301d]
-                            "
-            >
-              {eventTitle}
-            </h3>
-
-            {eventDescription && (
-              <div
-                className="
-                                    mt-2
-                                "
-              >
-                <p
-                  className={`
-                                        max-w-2xl
-                                        text-sm
-                                        leading-6
-                                        text-[#667056]
-
-                                        ${descriptionOpen ? "" : "line-clamp-2"}
-                                    `}
-                >
-                  {eventDescription}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => setDescriptionOpen((current) => !current)}
-                  className="
-                                        mt-1.5
-                                        text-xs
-                                        font-semibold
-                                        text-[#8a7127]
-                                        transition-colors
-                                        duration-150
-
-                                        hover:text-[#5f4d16]
-                                    "
-                >
-                  {descriptionOpen
-                    ? (copy.showLess ??
-                      registrationEventCardCopy[lang].showLess)
-                    : (copy.showMore ??
-                      registrationEventCardCopy[lang].showMore)}
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div
-            className="
-                            shrink-0
-                            rounded-lg
-                            border
-                            border-[#9a7b26]/20
-                            bg-[#9a7b26]/10
-                            px-3
-                            py-2
-                            text-xs
-                            font-semibold
-                            text-[#7c651f]
-                        "
-          >
-            {registrations.length}{" "}
-            {registrations.length === 1
-              ? copy.registration
-              : copy.registrations}
-          </div>
+        <div className="mt-1 min-h-12 text-xs leading-6 text-[#667056]">
+          {initiative ? <><p>
+            {formatDates(initiative.dates, lang)}
+          </p><p>
+              {[formatSession(initiative.startTime, initiative.endTime, lang), initiative.location].filter(Boolean).join(" · ")}
+            </p></> : <p>
+            {t("Initiative details are currently unavailable. Your registration is shown below.", "Санаачилгын мэдээлэл одоогоор харагдахгүй байна. Таны бүртгэл доор харагдана.")}
+          </p>}
         </div>
 
-        <div
-          className="
-                        mt-5
-                        grid
-                        gap-3
-                        border-t
-                        border-[#27301d]/10
-                        pt-5
-                        sm:grid-cols-2
-                    "
-        >
-          <div>
-            <p
-              className="
-                                text-xs
-                                font-semibold
-                                uppercase
-                                tracking-[0.12em]
-                                text-[#9a7b26]
-                            "
-            >
-              {copy.eventDate}
-            </p>
+        {initiative && <Link className="inline-block text-xs font-medium text-[#8b712e] underline underline-offset-4" to={`/events/${initiative.slug}`}>
+          {t("View event", "Арга хэмжээг харах")}
+        </Link>}
 
-            <p
-              className="
-                                mt-1
-                                text-sm
-                                font-medium
-                                text-[#27301d]
-                            "
-            >
-              {formatEventDate(event.startsAt, lang)}
-            </p>
+      </div>
+
+    </div>
+
+    <div className="divide-y divide-[#27301d]/10">
+      {registrations.map(record => <details key={record.id} className="group">
+
+        <summary className="flex cursor-pointer flex-wrap items-center gap-3 p-4 sm:p-5">
+
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">{record.firstName} {record.lastName}</p>
+            <p className="mt-1 text-xs text-[#667056]">{record.registrantCount} {t("participants", "оролцогч")} · {new Date(record.createdAt).toLocaleDateString(lang === "mn" ? "mn-MN" : "en-CA")}</p>
           </div>
 
-          <div>
-            <p
-              className="
-                                text-xs
-                                font-semibold
-                                uppercase
-                                tracking-[0.12em]
-                                text-[#9a7b26]
-                            "
-            >
-              {copy.location}
-            </p>
+          <span className={`rounded-full px-2.5 py-1 text-xs ${record.status === "REGISTERED" ? "bg-[#e7eddc] text-[#3b5128]" : "bg-[#eee8da] text-[#6b604a]"}`}>
+            {record.status === "REGISTERED" ? t("Registered", "Бүртгэлтэй") : t("Cancelled", "Цуцалсан")}
+          </span>
 
-            <p
-              className="
-                                mt-1
-                                text-sm
-                                font-medium
-                                text-[#27301d]
-                            "
-            >
-              {event.location}
-            </p>
-          </div>
-        </div>
+          <DropdownChevron className="text-[#667056] group-open:rotate-180" />
 
-        <div
-          className="
-                        mt-5
-                        border-t
-                        border-[#27301d]/10
-                        pt-5
-                    "
-        >
-          <p
-            className="
-                            text-xs
-                            font-semibold
-                            uppercase
-                            tracking-[0.12em]
-                            text-[#9a7b26]
-                        "
-          >
-            {copy.attendees}
+        </summary>
+
+        <div className="workspace-detail border-t border-[#27301d]/10 bg-[#fcfaf4] px-4 pb-5 pt-4 sm:px-5">
+
+          <p className="text-xs font-semibold text-[#9a7b26]">
+            {t("Payee", "Төлбөр төлөгч")}
+          </p>
+          <p className="mt-1 text-sm">{record.firstName} {record.lastName}</p>
+          <p className="break-all text-sm text-[#667056]">
+            {record.email}
           </p>
 
-          <div
-            className="
-                            mt-3
-                            divide-y
-                            divide-[#27301d]/10
-                        "
-          >
-            {registrations.map((registration) => (
-              <div
-                key={registration.id}
-                className="
-                                        flex
-                                        flex-col
-                                        gap-2
-                                        py-3
-                                        first:pt-0
-                                        last:pb-0
-                                        sm:flex-row
-                                        sm:items-center
-                                        sm:justify-between
-                                    "
-              >
-                <div
-                  className="
-                                            min-w-0
-                                        "
-                >
-                  <p
-                    className="
-                                                truncate
-                                                text-sm
-                                                font-semibold
-                                                text-[#27301d]
-                                            "
-                  >
-                    {registration.firstName} {registration.lastName}
-                  </p>
+          <p className="mt-4 text-xs font-semibold text-[#9a7b26]">
+            {t("Participants", "Оролцогчид")}
+          </p>
 
-                  <p
-                    className="
-                                                mt-0.5
-                                                truncate
-                                                text-xs
-                                                text-[#667056]
-                                            "
-                  >
-                    {registration.email}
-                  </p>
-                </div>
+          <ul className="mt-1 divide-y divide-[#27301d]/10">
+            {record.registrants.map((person, index) => <li key={index} className="flex flex-col justify-between gap-1 py-2 text-sm sm:flex-row">
+              <span>{person.firstName} {person.lastName}</span>
+              {person.email && <span className="break-all text-[#667056]">
+                {person.email}
+              </span>}
+            </li>)}
+          </ul>
 
-                <RegistrationStatus
-                  status={registration.status}
-                  registeredCopy={copy.registered}
-                  cancelledCopy={copy.cancelled}
-                />
-              </div>
-            ))}
-          </div>
+          <p className="mt-3 break-all font-mono text-[10px] text-[#667056]">{t("Registration", "Бүртгэл")}: {record.id}</p>
+
         </div>
-      </div>
-    </article>
-  );
-}
 
-function RegistrationStatus({
-  status,
-  registeredCopy,
-  cancelledCopy,
-}: {
-  status: "REGISTERED" | "CANCELLED";
+      </details>)}
+    </div>
 
-  registeredCopy: string;
-
-  cancelledCopy: string;
-}) {
-  const registered = status === "REGISTERED";
-
-  return (
-    <span
-      className={`
-                inline-flex
-                w-fit
-                shrink-0
-                rounded-md
-                px-2.5
-                py-1
-                text-[11px]
-                font-semibold
-
-                ${
-                  registered
-                    ? "bg-[#e7ecdf] text-[#556247]"
-                    : "bg-[#f2e4e1] text-[#8b4a42]"
-                }
-            `}
-    >
-      {registered ? registeredCopy : cancelledCopy}
-    </span>
-  );
-}
-
-function formatEventDate(value: string, lang: "en" | "mn") {
-  return new Intl.DateTimeFormat(registrationEventCardCopy[lang].enCa, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(value));
+  </article>;
 }

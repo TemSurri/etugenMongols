@@ -1,4 +1,2 @@
-import { api } from "../../../api/client";
-export function getPublicEvents() {
-  return api.get<unknown>("/events");
-}
+import { getPublishedEvents } from "../../initiatives/api";
+export async function getPublicEvents() { return { data: await getPublishedEvents() }; }

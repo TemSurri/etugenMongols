@@ -11,16 +11,6 @@ type Props = {
 };
 
 function UpcomingEventCard({ event, copy, index }: Props) {
-  const registrationText = event.registerable
-    ? event.registrationCost === 0
-      ? copy.freeRegistration
-      : event.registrationCost !== null
-        ? `${copy.registrationFrom} $${(event.registrationCost / 100).toFixed(
-            2,
-          )}`
-        : null
-    : null;
-
   return (
     <Link
       to={event.href}
@@ -65,11 +55,6 @@ function UpcomingEventCard({ event, copy, index }: Props) {
           </p>
         )}
 
-        {registrationText && (
-          <p className="mt-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#9a7b26]">
-            {registrationText}
-          </p>
-        )}
 
         <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.16em]">
           {copy.viewEvent}

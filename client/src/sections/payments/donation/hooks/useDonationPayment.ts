@@ -1,6 +1,6 @@
 import { canContinueDonation, canResumeDonation, type PaymentResult } from "../contracts/donationContracts";
 
-import { useCallback, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 
 import {
   cancelDonationPayment,
@@ -39,6 +39,7 @@ export function useDonationPayment({
   scrollToAmount,
 }: Options) {
   const [submitting, setSubmitting] = useState(false);
+  const pending = useRef(false);
 
   const [existingPayment, setExistingPayment] =
     useState<PaymentResult | null>(null);
@@ -70,11 +71,12 @@ export function useDonationPayment({
   );
 
   const handleContinueExistingPayment = useCallback(async () => {
-    if (!existingPayment || submitting || !canResumeDonation(existingPayment)) {
+    if (!existingPayment || pending.current || !canResumeDonation(existingPayment)) {
       return;
     }
 
     try {
+      pending.current = true;
       setSubmitting(true);
       setError(null);
       const clientSecret = await resumeDonationPayment();
@@ -88,16 +90,18 @@ export function useDonationPayment({
       // Do not log an Axios response that could contain a client secret.
       setError(copy.error);
     } finally {
+      pending.current = false;
       setSubmitting(false);
     }
   }, [continueDonationToStripe, existingPayment, submitting, setError, copy.error, copy.paymentInvalidDescription]);
 
   const handleCancelExistingPayment = useCallback(async () => {
-    if (!existingPayment || submitting) {
+    if (!existingPayment || pending.current) {
       return;
     }
 
     try {
+      pending.current = true;
       setSubmitting(true);
 
       setError(null);
@@ -110,6 +114,7 @@ export function useDonationPayment({
 
       setError(copy.paymentCancelError);
     } finally {
+      pending.current = false;
       setSubmitting(false);
     }
   }, [copy.paymentCancelError, existingPayment, submitting, setError]);
@@ -128,7 +133,7 @@ export function useDonationPayment({
     async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
 
-      if (submitting) {
+      if (pending.current || activePayment || existingPayment) {
         return;
       }
 
@@ -215,28 +220,31 @@ export function useDonationPayment({
         request.msg = cleanMessage;
       }
 
-      const wasLoggedIn = localStorage.getItem("wasLoggedIn") === "true";
-
-      if (wasLoggedIn) {
-        const sessionValid = await verifyDonationSession();
-
-        if (!sessionValid) {
-          alert(
-            "Sorry, your session has timed out. Please log in again before continuing.",
-          );
-
-          clearAuth();
-
-          return;
-        }
-      }
-
       try {
+        pending.current = true;
         setSubmitting(true);
+        const wasLoggedIn = localStorage.getItem("wasLoggedIn") === "true";
+
+        if (wasLoggedIn) {
+          const sessionValid = await verifyDonationSession();
+
+          if (!sessionValid) {
+            alert(
+              "Sorry, your session has timed out. Please log in again before continuing.",
+            );
+
+            clearAuth();
+
+            return;
+          }
+        }
 
         const result = await checkoutDonation(request);
 
-        if (!result) return;
+        if (!result) {
+          setError(copy.duplicateRequest);
+          return;
+        }
 
         switch (result.result) {
           case "CREATED":
@@ -257,14 +265,18 @@ export function useDonationPayment({
             setError(copy.error);
         }
       } catch (requestError) {
-        console.error("Donation checkout failed:", requestError);
+
 
         setError(donationRequestError(requestError, copy.error));
       } finally {
-        setSubmitting(false);
+        pending.current = false;
+      setSubmitting(false);
       }
     },
     [
+      activePayment,
+      existingPayment,
+      copy.duplicateRequest,
       amount,
       anonymous,
       clearAuth,

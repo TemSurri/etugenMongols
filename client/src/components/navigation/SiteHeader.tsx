@@ -26,7 +26,7 @@ function Header({ lang, setLang }: HeaderProps) {
 
   const [openMobileGroup, setOpenMobileGroup] = useState<string | null>(null);
 
-  const { user, isLoggedIn, loading, logout } = useAuth();
+  const { user, isLoggedIn, loading, logout, sessionError, refreshAuth } = useAuth();
 
   const isAdmin = user?.role === "ADMIN";
 
@@ -106,6 +106,8 @@ function Header({ lang, setLang }: HeaderProps) {
           {/* AUTH CONTROLS */}
 
           <DesktopAccountControls
+            sessionError={sessionError}
+            refreshAuth={refreshAuth}
             lang={lang}
             user={user}
             isLoggedIn={isLoggedIn}
@@ -133,6 +135,8 @@ function Header({ lang, setLang }: HeaderProps) {
 
       {menuOpen && (
         <MobileNavigation
+          sessionError={sessionError}
+          refreshAuth={refreshAuth}
           lang={lang}
           user={user}
           isLoggedIn={isLoggedIn}

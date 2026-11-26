@@ -5,6 +5,8 @@ type EventsContextValue = {
   events: ApiEvent[];
   loading: boolean;
   error: boolean;
+  refreshError: boolean;
+  reload: () => Promise<void>;
 };
 
 export const EventsContext = createContext<EventsContextValue | null>(null);

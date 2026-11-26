@@ -54,7 +54,8 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     required: "Please complete the required information.",
 
-    error: "We could not start your payment. Please try again.",
+    duplicateRequest: "This request is already being handled. No new payment was started. Please wait before trying again.",
+    error: "We could not check your payment. Please try again shortly.",
 
     loggedInAs: "Donating as",
 
@@ -207,7 +208,8 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     required: "Шаардлагатай мэдээллийг бөглөнө үү.",
 
-    error: "Төлбөрийг эхлүүлж чадсангүй. Дахин оролдоно уу.",
+    duplicateRequest: "Энэ хүсэлтийг боловсруулж байна. Шинэ төлбөр үүсгээгүй. Түр хүлээгээд дахин оролдоно уу.",
+    error: "Төлбөрийг шалгаж чадсангүй. Түр хүлээгээд дахин оролдоно уу.",
 
     loggedInAs: "Хандив өгч буй хэрэглэгч",
 
@@ -306,3 +308,4 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
     emailsDoNotMatch: "Имэйл хаягууд таарахгүй байна.",
   },
 };
+

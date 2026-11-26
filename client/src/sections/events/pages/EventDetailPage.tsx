@@ -17,7 +17,7 @@ export default function EventDetailPage() {
 
   const { lang, setLang } = useLanguage();
 
-  const { events, loading, error } = useEventsContext();
+  const { events, loading, error, reload, refreshError } = useEventsContext();
 
   const event = events.find((event) => event.slug === id);
 
@@ -42,8 +42,9 @@ export default function EventDetailPage() {
 
         <main className="min-h-screen bg-[#f6efdf] pt-28">
           <p className="text-center text-xl text-[#27301d]">
-            {eventDetailPageCopy[lang].eventNotFound}
+            {error ? (lang === "mn" ? "Мэдээллийг ачаалж чадсангүй." : "We could not load the event.") : eventDetailPageCopy[lang].eventNotFound}
           </p>
+          {error && <button className="mx-auto mt-5 block rounded-lg bg-[#303824] px-5 py-3 text-sm text-white" onClick={() => void reload()}>{lang === "mn" ? "Дахин оролдох" : "Try again"}</button>}
         </main>
       </>
     );
@@ -54,6 +55,7 @@ export default function EventDetailPage() {
       <Header lang={lang} setLang={setLang} />
 
       <EventView event={event} lang={lang} />
+      {refreshError && <p role="status" className="bg-[#f6efdf] px-6 py-3 text-center text-sm text-[#667056]">{lang === "mn" ? "Мэдээллийг шинэчилж чадсангүй. Өмнөх мэдээллийг харуулж байна." : "Couldn’t refresh. Showing the last loaded event details."}</p>}
     </>
   );
 }

@@ -1,92 +1,21 @@
 import { useMemo } from "react";
-import { usePublishedEventsCopy } from "../content/usePublishedEventsCopy";
-
 import { useEventsContext } from "./useEventsContext";
-
 import { EVENT_IMAGES } from "../constants";
-
-import type { ApiEvent, Lang, UpcomingEventItem } from "../types";
-
-function formatDate(value: string, lang: Lang): string {
-  return new Intl.DateTimeFormat(usePublishedEventsCopy[lang].enCa, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(value));
-}
-
-function formatTime(
-  startsAt: string,
-  endsAt: string | null,
-  lang: Lang,
-): string {
-  const formatter = new Intl.DateTimeFormat(usePublishedEventsCopy[lang].enCa, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-
-  const start = formatter.format(new Date(startsAt));
-
-  if (!endsAt) {
-    return start;
-  }
-
-  const end = formatter.format(new Date(endsAt));
-
-  return `${start} – ${end}`;
-}
-
-function mapEvent(event: ApiEvent, lang: Lang): UpcomingEventItem {
-  const title = lang === "mn" ? event.titleMn : event.titleEn;
-
-  const imageAlt =
-    lang === "mn" ? event.coverImageAltMn : event.coverImageAltEn;
-
-  return {
-    id: event.id,
-
-    slug: event.slug,
-
-    title,
-
-    imageSrc: event.coverImage ?? EVENT_IMAGES.fallback,
-
-    imageAlt: imageAlt ?? title,
-
-    date: formatDate(event.startsAt, lang),
-
-    time: formatTime(event.startsAt, event.endsAt, lang),
-
-    location: event.location,
-
-    registerable: event.registerable,
-
-    registrationCost: event.registrationCost,
-
-    href: `/events/${event.slug}`,
-  };
-}
+import { formatDates, formatSession, initiativeTitle } from "../../initiatives/format";
+import type { Lang, UpcomingEventItem } from "../types";
 
 export function usePublishedEvents(lang: Lang) {
   const { events, loading, error } = useEventsContext();
-
-  const publishedEvents = useMemo(
-    () =>
-      events
-        .filter((event) => event.published)
-        .sort(
-          (a, b) =>
-            new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime(),
-        )
-        .map((event) => mapEvent(event, lang)),
-    [events, lang],
-  );
-
-  return {
-    events: publishedEvents,
-
-    loading,
-
-    error,
-  };
+  const publishedEvents = useMemo<UpcomingEventItem[]>(() => events
+    .filter(item => item.published && item.type === "EVENT")
+    .slice().sort((a, b) => ([...a.dates].sort()[0] ?? "9999").localeCompare([...b.dates].sort()[0] ?? "9999"))
+    .map(item => ({
+      id: item.id, slug: item.slug, title: initiativeTitle(item, lang),
+      imageSrc: item.coverImage ?? EVENT_IMAGES.fallback,
+      imageAlt: (lang === "mn" ? item.coverImageAltMn : item.coverImageAltEn) ?? initiativeTitle(item, lang),
+      date: formatDates(item.dates, lang), time: formatSession(item.startTime, item.endTime, lang),
+      location: item.location ?? undefined, registerable: item.registerable, registrationCost: item.registrationCost,
+      href: `/events/${item.slug}`,
+    })), [events, lang]);
+  return { events: publishedEvents, loading, error };
 }

@@ -1,208 +1,48 @@
+import { DropdownChevron } from "../DropdownChevron";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import type { Lang } from "../../context/language";
 import type { useAuth } from "../../sections/auth/hooks/useAuth";
 import type { UserMenuItem } from "./navigationConfig";
-type Props = Pick<
-  ReturnType<typeof useAuth>,
-  "user" | "isLoggedIn" | "loading" | "logout"
-> & { lang: Lang; userMenuItems: UserMenuItem[] };
-export default function DesktopAccountControls({
-  lang,
-  user,
-  isLoggedIn,
-  loading,
-  logout,
-  userMenuItems,
-}: Props) {
-  return (
-    <>
-      {!loading && (
-        <>
-          {isLoggedIn && user ? (
-            /*
-             * Same general footprint as
-             * Login + Sign Up.
-             *
-             * Pure CSS hover dropdown:
-             * no extra React state or
-             * document event listeners.
-             */
-            <div className="group relative hidden xl:block">
-              <button
-                type="button"
-                className="
-                      inline-flex
-                      h-10
-                      min-w-[9rem]
-                      items-center
-                      justify-between
-                      gap-3
 
-                      border
-                      border-[#e6dcc3]
+type Props = Pick<ReturnType<typeof useAuth>, "user" | "isLoggedIn" | "loading" | "logout" | "sessionError" | "refreshAuth"> & { lang: Lang; userMenuItems: UserMenuItem[] };
+export default function DesktopAccountControls({ lang, user, isLoggedIn, loading, logout, userMenuItems, sessionError, refreshAuth }: Props) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  const [leaving, setLeaving] = useState(false);
+  const close = () => { if (menu.current) menu.current.open = false; };
+  return <div className="hidden h-11 w-[12rem] shrink-0 items-center justify-end xl:flex">
 
-                      bg-[#fffaf0]
+    {loading ? <div aria-label={lang === "mn" ? "Нэвтрэх мэдээлэл ачаалж байна" : "Checking session"} role="status" className="workspace-skeleton h-10 w-full" /> : sessionError && !user ? <button className="text-xs text-[#667056] underline" onClick={() => void refreshAuth()}>
+      {lang === "mn" ? "Нэвтрэх мэдээллийг дахин шалгах" : "Retry session check"}
+    </button> : isLoggedIn && user ? <details ref={menu} className="group relative w-full" onKeyDown={e => { if (e.key === "Escape") { close(); menu.current?.querySelector<HTMLElement>("summary")?.focus(); } }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
 
-                      px-3
+      <summary className="flex h-11 cursor-pointer list-none items-center justify-between gap-2 border border-[#e6dcc3] bg-[#fffaf0] px-3 text-xs font-bold uppercase tracking-[0.1em] transition-colors hover:border-[#d8caa5] hover:bg-white [&::-webkit-details-marker]:hidden">
+        <span className="truncate">{lang === "mn" ? "Сайн уу" : "Hi"}, {user.firstName}</span>
+        <DropdownChevron className="group-open:rotate-180" />
+      </summary>
 
-                      text-[12px]
-                      font-bold
-                      uppercase
-                      tracking-[0.12em]
-                      text-[#27301d]
+      <div className="workspace-reveal absolute right-0 top-full mt-2 w-60 rounded-xl border border-[#efe7d4] bg-white p-2 shadow-xl">
 
-                      transition-colors
+        {userMenuItems.map(item => <Link key={item.to} to={item.to} onClick={close} className="block rounded-lg px-4 py-3 text-sm text-[#27301d] hover:bg-[#f6efdf]">
+          {item.label}
+        </Link>)}
 
-                      hover:border-[#d8caa5]
-                      hover:bg-white
-                    "
-                aria-haspopup="true"
-              >
-                <span
-                  className="
-                        max-w-[7rem]
-                        truncate
-                      "
-                >
-                  {lang === "mn" ? "Сайн уу" : "Hi"}, {user.firstName}
-                </span>
+        <div className="my-1 border-t border-[#efe7d4]" />
 
-                <svg
-                  className="
-                        h-3.5
-                        w-3.5
-                        shrink-0
-                        transition-transform
-                        duration-200
+        <button disabled={leaving} className="w-full rounded-lg px-4 py-3 text-left text-sm text-[#667056] hover:bg-[#f6efdf] disabled:opacity-50" onClick={async () => { if (leaving) return; setLeaving(true); try { await logout(); close(); } finally { setLeaving(false); } }}>
+          {leaving ? (lang === "mn" ? "Гарч байна…" : "Signing out…") : lang === "mn" ? "Гарах" : "Sign out"}
+        </button>
 
-                        group-hover:rotate-180
-                        group-focus-within:rotate-180
-                      "
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
+      </div>
 
-              {/* USER DROPDOWN */}
+    </details> : <div className="flex w-full gap-2">
+      <Link to="/auth/login" className="flex h-11 flex-1 items-center justify-center border border-[#e6dcc3] bg-[#fffaf0] text-xs font-bold uppercase tracking-[0.1em] text-[#27301d] transition-colors hover:border-[#d8caa5] hover:bg-white">
+        {lang === "mn" ? "Нэвтрэх" : "Login"}
+      </Link>
+      <Link to="/auth/signup" className="flex h-11 flex-1 items-center justify-center bg-[#27301d] text-xs font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-[#9a7b26]">
+        {lang === "mn" ? "Бүртгүүлэх" : "Sign up"}
+      </Link>
+    </div>}
 
-              <div
-                className="
-                      invisible
-                      absolute
-                      right-0
-                      top-full
-                      z-50
-                      mt-5
-                      w-56
-
-                      border
-                      border-[#efe7d4]
-
-                      bg-white
-                      p-2
-
-                      opacity-0
-
-                      shadow-[0_20px_48px_rgba(39,48,29,0.12)]
-
-                      transition-all
-                      duration-150
-
-                      group-hover:visible
-                      group-hover:mt-4
-                      group-hover:opacity-100
-                      group-focus-within:visible
-                      group-focus-within:mt-4
-                      group-focus-within:opacity-100
-                    "
-              >
-                {/* Hover bridge */}
-                <div className="absolute -top-4 left-0 h-4 w-full" />
-
-                {userMenuItems.map((item) => (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className="
-                            block
-                            px-4
-                            py-3
-
-                            text-sm
-                            font-semibold
-                            text-[#27301d]/80
-
-                            no-underline
-
-                            transition-colors
-
-                            hover:bg-[#fffaf0]
-                            hover:text-[#27301d]
-                          "
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-
-                <div
-                  className="
-                        my-2
-                        border-t
-                        border-[#efe7d4]
-                      "
-                />
-
-                <button
-                  type="button"
-                  onClick={() => logout()}
-                  className="
-                        block
-                        w-full
-
-                        px-4
-                        py-3
-
-                        text-left
-                        text-sm
-                        font-semibold
-                        text-[#27301d]/80
-
-                        transition-colors
-
-                        hover:bg-[#fffaf0]
-                        hover:text-[#9a7b26]
-                      "
-                >
-                  {lang === "mn" ? "Гарах" : "Logout"}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div className="hidden items-center gap-2 xl:flex">
-              <Link
-                to="/auth/login"
-                className="inline-flex h-10 items-center justify-center border border-[#e6dcc3] bg-[#fffaf0] px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-[#27301d] no-underline transition-colors hover:border-[#d8caa5] hover:bg-white sm:h-11 sm:px-4 sm:text-[12px]"
-              >
-                {lang === "mn" ? "Нэвтрэх" : "Login"}
-              </Link>
-
-              <Link
-                to="/auth/signup"
-                className="inline-flex h-10 items-center justify-center bg-[#27301d] px-3 text-[11px] font-bold uppercase tracking-[0.1em] text-white no-underline transition-colors hover:bg-[#9a7b26] sm:h-11 sm:px-4 sm:text-[12px]"
-              >
-                {lang === "mn" ? "Бүртгүүлэх" : "Sign Up"}
-              </Link>
-            </div>
-          )}
-        </>
-      )}
-    </>
-  );
+  </div>;
 }

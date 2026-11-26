@@ -6,6 +6,9 @@ import EventsPage from "../sections/events/pages/EventsPage";
 import DonatePage from "../sections/involvement/pages/DonatePage";
 import VolunteerPage from "../sections/involvement/pages/VolunteerPage";
 import GalleryDetailPage from "../sections/gallery/pages/GalleryDetailPage";
+import Header from "../components/navigation/SiteHeader";
+import { useLanguage } from "../context/useLanguage";
+import { WorkspaceShell, WorkspaceSkeleton } from "../components/workspace/WorkspaceShell";
 
 const MeetTeamPage = lazy(() => import("../sections/about/team/MeetTeamPage"));
 const OurImpactPage = lazy(
@@ -94,6 +97,11 @@ export default function AppRoutes() {
 
 function RouteFallback() {
   const { pathname } = useLocation();
+  const { lang, setLang } = useLanguage();
+  if (pathname === "/admin" || pathname.startsWith("/account")) {
+    const title = pathname === "/admin" ? (lang === "mn" ? "Удирдлага" : "Administration") : pathname.includes("registrations") ? (lang === "mn" ? "Хөтөлбөр ба бүртгэл" : "Programs & Registrations") : (lang === "mn" ? "Миний бүртгэл" : "My Account");
+    return <><Header lang={lang} setLang={setLang} /><WorkspaceShell title={title} wide={pathname === "/admin"}><WorkspaceSkeleton /></WorkspaceShell></>;
+  }
   const usesLightBackground =
     pathname.startsWith("/about/") ||
     pathname === "/programs" ||

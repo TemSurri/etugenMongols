@@ -29,10 +29,16 @@ export function createHistoryCache(fetchHistory: FetchHistory, onError: (error: 
     state = { account: emptyState(), participation: emptyState() };
     publish();
   };
-  const load = async (category: HistoryCategory, index: number) => {
+  const load = async (category: HistoryCategory, index: number, refresh = false) => {
+    if (refresh && state[category].loading) {
+      requests.get(category)?.abort();
+      requests.delete(category);
+      update(category, { ...state[category], loading: false });
+    }
     const current = state[category];
+    const replacing = refresh || (current.error && current.failedPage === 0 && index === 0);
     if (current.loading || index < 0 || index > current.pages.length) return;
-    if (current.pages[index]) {
+    if (current.pages[index] && !replacing) {
       update(category, { ...current, currentPageIndex: index, error: false, failedPage: null });
       return;
     }
@@ -45,20 +51,26 @@ export function createHistoryCache(fetchHistory: FetchHistory, onError: (error: 
     update(category, { ...current, loading: true, error: false, failedPage: null });
     try {
       const page = await fetchHistory(category, cursor, controller.signal);
-      if (requestGeneration !== generation) return;
-      update(category, { pages: [...current.pages, page], currentPageIndex: index, loading: false, error: false, failedPage: null });
+      if (requestGeneration !== generation || requests.get(category) !== controller) return;
+      update(category, { pages: replacing ? [page] : [...current.pages, page], currentPageIndex: index, loading: false, error: false, failedPage: null });
     } catch (error) {
-      if (requestGeneration !== generation) return;
+      if (requestGeneration !== generation || requests.get(category) !== controller) return;
       update(category, { ...current, loading: false, error: true, failedPage: index });
       onError(error);
     } finally {
-      if (requestGeneration === generation) requests.delete(category);
+      if (requestGeneration === generation && requests.get(category) === controller) requests.delete(category);
     }
   };
   return {
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
     getSnapshot: () => state,
     load,
+    refresh: (category: HistoryCategory) => load(category, 0, true),
+    invalidate: (category: HistoryCategory) => {
+      requests.get(category)?.abort();
+      requests.delete(category);
+      update(category, emptyState());
+    },
     reset,
   };
 }

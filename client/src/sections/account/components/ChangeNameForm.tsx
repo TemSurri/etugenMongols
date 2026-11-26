@@ -57,7 +57,7 @@ export function ChangeNameForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+    <form onSubmit={handleSubmit} className="workspace-reveal mt-6 space-y-4">
       <NameInput
         label={copy.firstName}
         value={newFirstName}
@@ -72,7 +72,7 @@ export function ChangeNameForm({
         autoComplete="family-name"
       />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="rounded-lg bg-[#fff4ee] p-3 text-sm text-[#8b4a42]">{error}</p>}
 
       {success && <p className="text-sm text-green-700">{copy.nameSuccess}</p>}
 

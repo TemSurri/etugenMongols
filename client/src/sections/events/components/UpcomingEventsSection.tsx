@@ -9,6 +9,8 @@ import { getEventGridClass } from "../helpers";
 import type { EventsCopy, UpcomingEventItem } from "../types";
 
 import UpcomingEventCard from "./UpcomingEventCard";
+import { useEventsContext } from "../hooks/useEventsContext";
+import { useLanguage } from "../../../context/useLanguage";
 
 type Props = {
   events: UpcomingEventItem[];
@@ -18,6 +20,8 @@ type Props = {
 };
 
 function UpcomingEventsSection({ events, loading, error, copy }: Props) {
+  const { reload, refreshError } = useEventsContext();
+  const { lang } = useLanguage();
   return (
     <motion.section
       variants={sectionMotion}
@@ -33,12 +37,9 @@ function UpcomingEventsSection({ events, loading, error, copy }: Props) {
         </h1>
 
         {loading ? (
-          <div aria-live="polite" className="mt-8">
-            <div className="h-px w-10 animate-pulse bg-[#8a7a45]/50" />
-
-            <p className="mt-4 text-[14px] leading-7 text-[#59604d]">
-              {copy.loadingEvents}
-            </p>
+          <div role="status" className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <span className="sr-only">{copy.loadingEvents}</span>
+            {[0, 1].map(index => <div key={index} aria-hidden="true" className="overflow-hidden border border-[#303824]/15 bg-white"><div className="workspace-skeleton aspect-[16/10] !rounded-none" /><div className="space-y-4 p-5"><div className="workspace-skeleton h-3 w-2/3" /><div className="workspace-skeleton h-6 w-full" /><div className="workspace-skeleton h-3 w-1/2" /><div className="workspace-skeleton h-3 w-20" /></div></div>)}
           </div>
         ) : error ? (
           <div
@@ -48,6 +49,7 @@ function UpcomingEventsSection({ events, loading, error, copy }: Props) {
             <p className="text-[14px] leading-7 text-[#59604d]">
               {copy.eventsError}
             </p>
+            <button className="mt-3 text-sm underline" onClick={() => void reload()}>{lang === "mn" ? "Дахин оролдох" : "Try again"}</button>
           </div>
         ) : events.length > 0 ? (
           <div className={`mt-8 ${getEventGridClass(events.length)}`}>
@@ -75,6 +77,7 @@ function UpcomingEventsSection({ events, loading, error, copy }: Props) {
             {copy.noEvents}
           </p>
         )}
+        {refreshError && <p role="status" className="mt-4 text-xs text-[#667056]">{lang === "mn" ? "Мэдээллийг шинэчилж чадсангүй. Өмнөх мэдээллийг харуулж байна." : "Couldn’t refresh. Showing the last loaded events."}</p>}
       </div>
     </motion.section>
   );

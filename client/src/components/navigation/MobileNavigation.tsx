@@ -1,3 +1,4 @@
+import { DropdownChevron } from "../DropdownChevron";
 import { Link, NavLink } from "react-router-dom";
 import type { Lang } from "../../context/language";
 import type { useAuth } from "../../sections/auth/hooks/useAuth";
@@ -9,7 +10,7 @@ import {
 } from "./navigationConfig";
 type Props = Pick<
   ReturnType<typeof useAuth>,
-  "user" | "isLoggedIn" | "loading" | "logout"
+  "user" | "isLoggedIn" | "loading" | "logout" | "sessionError" | "refreshAuth"
 > & {
   lang: Lang;
   userMenuItems: UserMenuItem[];
@@ -24,6 +25,8 @@ export default function MobileNavigation({
   user,
   isLoggedIn,
   loading,
+  sessionError,
+  refreshAuth,
   logout,
   userMenuItems,
   currentPath,
@@ -83,20 +86,7 @@ export default function MobileNavigation({
               >
                 <span>{item.label}</span>
 
-                <svg
-                  className={`h-4 w-4 transition-transform duration-200 ${
-                    isOpen ? "rotate-180" : ""
-                  }`}
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+                <DropdownChevron className={isOpen ? "rotate-180" : ""} />
               </button>
 
               {isOpen && (
@@ -129,7 +119,9 @@ export default function MobileNavigation({
 
         {/* AUTH - MOBILE */}
 
-        {!loading && (
+        {loading && <div role="status" className="mt-4 space-y-3 border-t border-[#efe7d4] pt-4"><span className="sr-only">{lang === "mn" ? "Ачаалж байна…" : "Checking session…"}</span><div className="workspace-skeleton h-10 w-full" /><div className="workspace-skeleton h-10 w-2/3" /></div>}
+        {!loading && sessionError && !user && <button className="mt-4 py-3 text-left text-sm underline" onClick={() => void refreshAuth()}>{lang === "mn" ? "Нэвтрэх мэдээллийг дахин шалгах" : "Retry session check"}</button>}
+        {!loading && !(sessionError && !user) && (
           <div className="mt-4 border-t border-[#efe7d4] pt-4">
             {isLoggedIn && user ? (
               <div>

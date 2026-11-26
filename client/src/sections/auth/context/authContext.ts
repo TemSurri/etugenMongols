@@ -6,6 +6,7 @@ type AuthContextType = {
   user: AuthUser | null;
 
   loading: boolean;
+  sessionError: boolean;
 
   isLoggedIn: boolean;
 

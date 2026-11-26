@@ -1,19 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isAuthUser } from "../src/sections/auth/contracts/authGuards.ts";
-import { isApiEventList, isApiEvent } from "../src/sections/events/contracts/eventGuards.ts";
+import { isInitiative as isApiEvent, requireInitiatives } from "../src/sections/initiatives/contracts.ts";
 import { isPaymentIntentResult, isResumePaymentResponse } from "../src/sections/payments/contracts/paymentGuards.ts";
 import { paymentFromCheckout, paymentFromResume } from "../src/sections/payments/paymentMapping.ts";
-import { buildRegistrationRequest } from "../src/sections/payments/event-registration/utils/buildRegistrationRequest.ts";
-import { buildEventChanges } from "../src/sections/admin/model/buildEventChanges.ts";
+
+import { initiativeForm, initiativeChanges, createInitiativeBody } from "../src/sections/admin/model/initiativeEditor.ts";
+import { formatDates, formatSession } from "../src/sections/initiatives/format.ts";
 import { isValidPassword } from "../src/sections/account/utils/isValidPassword.ts";
 import { isActivityHistoryResponse } from "../src/sections/account/contracts/accountGuards.ts";
 import { getRecentGalleries } from "../src/sections/gallery/model/recentGalleries.ts";
 
 export const event = {
   id: "event-1", slug: "naadam", titleEn: "Naadam", titleMn: "Наадам",
-  descriptionEn: "Community", descriptionMn: "Хамт олон", startsAt: "2026-07-01T12:00:00.000Z",
-  endsAt: null, location: "Calgary", published: true, registerable: true,
+  descriptionEn: "Community", descriptionMn: "Хамт олон", type: "EVENT", dates: ["2026-07-01"], startTime: "12:00:00", endTime: "14:00:00", availableSpots: null, location: "Calgary", published: true, registerable: true,
   registrationCost: 2500, coverImage: null, coverImageAltEn: null, coverImageAltMn: null,
   contactEmail: null, contactPhone: null, createdAt: "2026-01-01T00:00:00Z",
 };
@@ -30,9 +30,9 @@ test("auth guard retains nullable verification timestamp and rejects incomplete/
 test("event boundary accepts nullable optional fields and checks each array item", () => {
   assert.equal(isApiEvent(event),true);
   assert.equal(isApiEvent({...event,registrationCost:0}),true);
-  assert.equal(isApiEventList([]),true);
-  assert.equal(isApiEventList([event,{}]),false);
-  assert.equal(isApiEventList("<html/>"),false);
+  assert.deepEqual(requireInitiatives([]),[]);
+  assert.throws(()=>requireInitiatives([event,{}]));
+  assert.throws(()=>requireInitiatives("<html/>"));
   assert.equal(isApiEvent({...event,published:"true"}),false);
 });
 
@@ -55,23 +55,20 @@ test("resume mapping preserves snake-case secret and the provider's actual payme
   assert.equal(isResumePaymentResponse({...input,actionPayload:null}),false);
 });
 
-test("registration serialization trims names, preserves cents, excludes UI person IDs", () => {
-  const input={eventId:event.id,attendeeCount:2,totalAmount:5000,firstName:" Payer ",lastName:" One ",normalizedEmail:"payer@example.com",additionalPeople:[{id:"ui-only",firstName:" Guest ",lastName:" Two "}]};
-  assert.deepEqual(buildRegistrationRequest(input),{eventId:"event-1",attendeeCount:2,price:5000,payer:{firstName:"Payer",lastName:"One",email:"payer@example.com"},additionalPeople:[{firstName:"Guest",lastName:"Two"}]});
-  assert.equal(input.additionalPeople[0].firstName," Guest ");
-  assert.deepEqual(buildRegistrationRequest({...input,attendeeCount:1,totalAmount:2500,additionalPeople:[]}).additionalPeople,[]);
+test("initiative editor preserves drafts, typed batches and local schedules",()=>{
+  const draft={...event,titleEn:null,titleMn:null,descriptionEn:null,descriptionMn:null,startTime:null,endTime:null,dates:[],location:null,published:false};
+  assert.equal(isApiEvent(draft),true);
+  assert.deepEqual(initiativeChanges(event,initiativeForm(event)),[]);
+  const form={...initiativeForm(event),startTime:"12:00",titleEn:" New ",dates:["2026-07-02","2026-07-01"],registerable:false,spots:"0",coverImage:""};
+  assert.deepEqual(initiativeChanges({...event,coverImage:"old.jpg"},form),[
+    {category:"TITLE_EN",stringVal:"New"},{category:"COVER_IMAGE",stringVal:""},{category:"DATES",datesVal:["2026-07-01","2026-07-02"]},{category:"REGISTERABLE",booleanVal:false},{category:"AVAILABLE_SPOTS",integerVal:0}
+  ]);
+  const body=createInitiativeBody(form);
+  assert.equal(body.registrationCost,2500);assert.equal(body.startsAt,"12:00");assert.deepEqual(body.dateList,["2026-07-01","2026-07-02"]);
+  assert.match(formatDates(["2026-07-01"],"en"),/Jul 1, 2026/);
+  assert.match(formatSession("12:00:00","14:00:00","en"),/12:00/);
 });
 
-const editValues = {titleEn:event.titleEn,titleMn:event.titleMn,descriptionEn:event.descriptionEn,descriptionMn:event.descriptionMn,location:event.location,startsAt:event.startsAt,endsAt:"",coverImage:"",coverImageAltEn:"",coverImageAltMn:"",contactEmail:"",contactPhone:""};
-test("admin no-op edits emit no PATCH fields after normalization", () => {
-  assert.deepEqual(buildEventChanges(event,{...editValues,titleEn:" Naadam ",contactEmail:"  "}),[]);
-});
-test("admin edits retain ordered field names, nullable clearing and ISO timestamps", () => {
-  assert.deepEqual(buildEventChanges({...event,coverImage:"old.jpg"},{...editValues,titleEn:" New ",endsAt:"2026-07-01T18:00:00Z",contactPhone:" 123 "}),[
-    {type:"TITLE_EN",value:"New"},{type:"ENDS_AT",value:"2026-07-01T18:00:00.000Z"},
-    {type:"COVER_IMAGE",value:null},{type:"CONTACT_PHONE",value:"123"},
-  ]);
-});
 test("account password policy remains distinct from reset policy", () => {
   assert.equal(isValidPassword("ABCDEFG!"),true); // Lowercase was never required here.
   assert.equal(isValidPassword("Abcdefg1"),true);

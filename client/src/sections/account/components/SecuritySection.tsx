@@ -50,16 +50,16 @@ export function SecuritySection({ email, copy }: SecuritySectionProps) {
   const [editingPassword, setEditingPassword] = useState(false);
 
   return (
-    <section className="rounded-2xl border border-[#27301d]/10 bg-white p-6 shadow-sm">
-      <h2 className="text-xl font-semibold text-[#27301d]">{copy.title}</h2>
+    <section className="workspace-panel p-5 sm:p-6">
+      <h2 className="text-lg font-semibold text-[#27301d]">{copy.title}</h2>
 
-      <div className="mt-6 divide-y divide-[#27301d]/10">
-        <div className="py-4">
+      <div className="mt-4 divide-y divide-[#27301d]/10">
+        <div className="py-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm font-medium text-[#667056]">{copy.email}</p>
 
-              <p className="mt-1 text-sm font-medium text-[#27301d]">{email}</p>
+              <p className="mt-1 break-all text-sm font-medium text-[#27301d]">{email}</p>
             </div>
 
             {!editingEmail && (
@@ -89,7 +89,7 @@ export function SecuritySection({ email, copy }: SecuritySectionProps) {
           </div>
 
           {editingEmail && (
-            <div className="mt-5">
+            <div className="workspace-reveal mt-5">
               <ChangeEmailForm
                 copy={copy}
                 onCancel={() => setEditingEmail(false)}
@@ -98,7 +98,7 @@ export function SecuritySection({ email, copy }: SecuritySectionProps) {
           )}
         </div>
 
-        <div className="py-4">
+        <div className="py-3">
           <div className="flex items-center justify-between gap-4">
             <p className="text-sm font-medium text-[#667056]">
               {copy.changePassword}

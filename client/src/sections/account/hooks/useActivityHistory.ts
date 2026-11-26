@@ -32,8 +32,8 @@ export function useActivityHistory() {
   }, [cache, category, userId]);
   useEffect(() => {
     const invalidate = () => {
-      cache.reset();
-      if (userId !== undefined) void cache.load(category, 0);
+      cache.invalidate(category === "account" ? "participation" : "account");
+      if (userId !== undefined) void cache.refresh(category);
     };
     window.addEventListener("activity-history-invalidated", invalidate);
     return () => window.removeEventListener("activity-history-invalidated", invalidate);
@@ -46,6 +46,6 @@ export function useActivityHistory() {
     previousPage: () => void cache.load(category, state.currentPageIndex - 1),
     nextPage: () => void cache.load(category, state.currentPageIndex + 1),
     retry: () => void cache.load(category, state.failedPage ?? state.currentPageIndex),
-    refresh: () => { cache.reset(); if (userId !== undefined) void cache.load(category, 0); },
+    refresh: () => { if (userId !== undefined) void cache.refresh(category); },
   };
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { getCurrentUser, logoutSession } from "../api/authApi";
 import type { AuthUser } from "../contracts/authContracts";
 import { isAuthUser } from "../contracts/authGuards";
@@ -12,22 +12,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   const [loading, setLoading] = useState(true);
+  const [sessionError, setSessionError] = useState(false);
+  const initializing = useRef<Promise<void> | null>(null);
+  const requestVersion = useRef(0);
+  const sessionResolved = useRef(false);
 
   const navigate = useNavigate();
 
   const refreshAuth = useCallback(async () => {
+    const version = ++requestVersion.current;
+    if (!sessionResolved.current) setLoading(true);
+    setSessionError(false);
     try {
       const response = await getCurrentUser();
+      if (version !== requestVersion.current) return;
 
       if (!isAuthUser(response.data)) {
-        setUser(null);
-        return;
+        throw new Error("Invalid session response");
       }
 
+      sessionResolved.current = true;
       setUser(response.data);
 
       localStorage.setItem("wasLoggedIn", "true");
     } catch (error) {
+      if (version !== requestVersion.current) return;
       const wasLoggedIn = localStorage.getItem("wasLoggedIn") === "true";
 
       if (
@@ -35,14 +44,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         (error.response?.status === 401 || error.response?.status === 403) &&
         wasLoggedIn
       ) {
-        alert("Sorry, your session has timed out. Please log in again.");
-
         localStorage.removeItem("wasLoggedIn");
       }
 
-      setUser(null);
+      if (axios.isAxiosError(error) && (error.response?.status === 401 || error.response?.status === 403)) {
+        sessionResolved.current = true;
+        setUser(null);
+      } else {
+        // A connection failure does not establish that the user signed out.
+        setSessionError(true);
+      }
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }, []);
 
@@ -50,7 +63,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await logoutSession();
     } finally {
+      requestVersion.current++;
       setUser(null);
+      setLoading(false);
+      sessionResolved.current = true;
+      setSessionError(false);
 
       localStorage.removeItem("wasLoggedIn");
 
@@ -72,7 +89,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await refreshAuth();
     };
 
-    initialize();
+    // React StrictMode runs effects twice during development; share initialization.
+    initializing.current ??= initialize();
   }, [refreshAuth]);
 
   return (
@@ -80,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         loading,
+        sessionError,
 
         isLoggedIn: user !== null,
 
@@ -93,7 +112,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   function clearAuth() {
+    requestVersion.current++;
     setUser(null);
+    setLoading(false);
+    sessionResolved.current = true;
+    setSessionError(false);
 
     localStorage.removeItem("wasLoggedIn");
   }

@@ -90,3 +90,25 @@ test("authentication errors reach the session handler",async()=>{
   assert.equal(seen,error);
   assert.equal(cache.getSnapshot().account.pages.length,0);
 });
+
+test("background refresh retains visible history through loading and failure, then replaces stale cursors",async()=>{
+  const pending=deferred();
+  let calls=0;
+  const cache=createHistoryCache(async()=>{
+    calls++;
+    if(calls===1)return page(["old"],"next");
+    if(calls===2)return pending.promise;
+    return page(["updated"]);
+  },()=>{});
+  await cache.load("account",0);
+  const refresh=cache.refresh("account");
+  assert.equal(cache.getSnapshot().account.loading,true);
+  assert.equal(cache.getSnapshot().account.pages[0].activities[0].id,"old");
+  pending.reject(new Error("offline"));await refresh;
+  assert.equal(cache.getSnapshot().account.pages[0].activities[0].id,"old");
+  assert.equal(cache.getSnapshot().account.error,true);
+  await cache.load("account",0);
+  assert.equal(calls,3);
+  assert.equal(cache.getSnapshot().account.pages[0].activities[0].id,"updated");
+  assert.equal(cache.getSnapshot().account.pages[0].nextCursorId,null);
+});

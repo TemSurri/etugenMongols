@@ -57,6 +57,7 @@ export type DonationCopy = {
   required: string;
 
   error: string;
+  duplicateRequest: string;
 
   loggedInAs: string;
 
@@ -153,3 +154,4 @@ export type DonationCopy = {
 
   paymentInvalidDescription: string;
 };
+

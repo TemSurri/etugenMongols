@@ -1,93 +1,47 @@
-import { isApiEventList } from "../contracts/eventGuards";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { EventsContext } from "../hooks/useEventsContext";
+import { getPublishedEvents, INITIATIVES_CHANGED } from "../../initiatives/api";
+import type { Initiative } from "../../initiatives/contracts";
 
-import { getPublicEvents } from "../api/eventsApi";
-
-import { useEffect, useState, type ReactNode } from "react";
-
-import type { ApiEvent } from "../types";
-
-type EventsProviderProps = {
-  children: ReactNode;
-};
-
-export function EventsProvider({ children }: EventsProviderProps) {
-  const [events, setEvents] = useState<ApiEvent[]>([]);
-
+export function EventsProvider({ children }: { children: ReactNode }) {
+  const [events, setEvents] = useState<Initiative[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    async function loadEvents() {
-      try {
-        setLoading(true);
-        setError(false);
-
-        /*
-         * Use unknown here intentionally.
-         *
-         * We do not trust an external API
-         * response until we verify its shape.
-         */
-        const response = await getPublicEvents();
-
-        if (!active) {
-          return;
-        }
-
-        /*
-         * A 200 response does not necessarily
-         * mean we received events.
-         *
-         * For example, if the API URL is
-         * misconfigured, the frontend host
-         * may return index.html with 200.
-         */
-        if (!isApiEventList(response.data)) {
-          console.error("Invalid events response. Expected an array.");
-
-          setEvents([]);
-          setError(true);
-
-          return;
-        }
-
-        setEvents(response.data);
-      } catch (requestError) {
-        if (!active) {
-          return;
-        }
-
-        console.error("Failed to load events:", requestError);
-
-        setEvents([]);
-        setError(true);
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+  const [refreshError, setRefreshError] = useState(false);
+  const sequence = useRef(0);
+  const ready = useRef(false);
+  const lastLoaded = useRef(0);
+  const pending = useRef<ReturnType<typeof getPublishedEvents> | null>(null);
+  const reload = useCallback(async () => {
+    const request = ++sequence.current;
+    if (!ready.current) setLoading(true);
+    setError(false); setRefreshError(false);
+    const promise = pending.current ?? getPublishedEvents();
+    pending.current = promise;
+    try {
+      const result = await promise;
+      if (request === sequence.current) { setEvents(result); ready.current = true; lastLoaded.current = Date.now(); }
+    } catch {
+      if (request === sequence.current) {
+        if (ready.current) setRefreshError(true); else setError(true);
       }
+    } finally {
+      if (pending.current === promise) pending.current = null;
+      if (request === sequence.current) setLoading(false);
     }
-
-    void loadEvents();
-
-    return () => {
-      active = false;
-    };
   }, []);
-
-  return (
-    <EventsContext.Provider
-      value={{
-        events,
-        loading,
-        error,
-      }}
-    >
-      {children}
-    </EventsContext.Provider>
-  );
+  const invalidateRequests = useCallback(() => { sequence.current++; }, []);
+  useEffect(() => {
+    void reload();
+    const refresh = () => { pending.current = null; void reload(); };
+    const onFocus = () => { if (Date.now() - lastLoaded.current > 30_000) void reload(); };
+    window.addEventListener(INITIATIVES_CHANGED, refresh);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      invalidateRequests();
+      window.removeEventListener(INITIATIVES_CHANGED, refresh);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [reload, invalidateRequests]);
+  return <EventsContext.Provider value={{ events, loading, error, refreshError, reload }}>{children}</EventsContext.Provider>;
 }

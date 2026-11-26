@@ -29,7 +29,7 @@ export async function resumeDonationPayment(): Promise<string | null> {
 
 export async function cancelDonationPayment(): Promise<void> {
   await api.post("/payment/cancel-payment", undefined, {
-    validateStatus: (status) => status === 204 || status === 404,
+    validateStatus: (status) => status === 204,
   });
 }
 
@@ -53,3 +53,4 @@ export async function verifyDonationSession(): Promise<boolean> {
     throw error;
   }
 }
+

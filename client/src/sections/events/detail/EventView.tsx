@@ -1,5 +1,5 @@
 import { COPY } from "../content/EventViewContent";
-import { eventViewCopy } from "../content/EventViewCopy";
+import { formatDates, formatSession, initiativeTitle } from "../../initiatives/format";
 
 import { memo, type ReactNode } from "react";
 
@@ -73,53 +73,20 @@ function getGoogleMapsUrl(location?: string | null) {
   );
 }
 
-function formatDate(value: string, lang: Lang) {
-  return new Intl.DateTimeFormat(eventViewCopy[lang].enCa, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(value));
-}
-
-function formatTime(startsAt: string, endsAt: string | null, lang: Lang) {
-  const formatter = new Intl.DateTimeFormat(eventViewCopy[lang].enCa, {
-    hour: "numeric",
-    minute: "2-digit",
-  });
-
-  const start = formatter.format(new Date(startsAt));
-
-  if (!endsAt) {
-    return start;
-  }
-
-  const end = formatter.format(new Date(endsAt));
-
-  return `${start} – ${end}`;
-}
-
 function EventView({ event, lang }: EventViewProps) {
   const copy = COPY[lang];
 
-  const title = lang === "mn" ? event.titleMn : event.titleEn;
+  const title = initiativeTitle(event, lang);
 
   const description = lang === "mn" ? event.descriptionMn : event.descriptionEn;
 
   const backgroundImage = event.coverImage ?? EVENT_IMAGES.fallback;
 
-  const date = formatDate(event.startsAt, lang);
+  const date = formatDates(event.dates, lang);
 
-  const time = formatTime(event.startsAt, event.endsAt, lang);
+  const time = formatSession(event.startTime, event.endTime, lang);
 
   const googleMapsUrl = getGoogleMapsUrl(event.location);
-
-  const registrationText = event.registerable
-    ? event.registrationCost === 0
-      ? copy.free
-      : event.registrationCost !== null
-        ? `$${(event.registrationCost / 100).toFixed(2)}`
-        : null
-    : null;
 
   return (
     <main
@@ -324,99 +291,9 @@ function EventView({ event, lang }: EventViewProps) {
                 </motion.div>
               )}
 
-              {event.registerable && registrationText ? (
-                <motion.div
-                  variants={softItemMotion}
-                  className="
-                    mt-7
-                    flex
-                    items-end
-                    justify-between
-                    gap-6
-                    border-t
-                    border-white/15
-                    pt-5
-                  "
-                >
-                  <div>
-                    <p
-                      className="
-                        text-[10px]
-                        font-semibold
-                        uppercase
-                        tracking-[0.16em]
-                        text-[#d8bd63]
-                      "
-                    >
-                      {copy.registration}
-                    </p>
-
-                    <p
-                      className="
-                        mt-1
-                        text-xl
-                        font-semibold
-                        text-white
-                      "
-                    >
-                      {registrationText}
-                    </p>
-                  </div>
-
-                  <motion.div
-                    whileHover={{
-                      y: -2,
-                    }}
-                    whileTap={{
-                      scale: 0.98,
-                    }}
-                    transition={{
-                      duration: 0.16,
-                    }}
-                  >
-                    <Link
-                      to={`/events/${event.slug}/register`}
-                      className="
-                        inline-flex
-                        shrink-0
-                        items-center
-                        justify-center
-                        bg-[#f7f7f4]
-                        px-7
-                        py-3.5
-                        text-sm
-                        font-medium
-                        text-[#27301d]
-                        transition-colors
-                        duration-150
-                        hover:bg-white
-                      "
-                    >
-                      {copy.register}
-                    </Link>
-                  </motion.div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  variants={softItemMotion}
-                  className="
-                    mt-7
-                    border-t
-                    border-white/15
-                    pt-5
-                  "
-                >
-                  <p
-                    className="
-                      text-sm
-                      leading-6
-                      text-white/70
-                    "
-                  >
-                    {copy.unavailable}
-                  </p>
-                </motion.div>
-              )}
+              <p className="mt-7 border-t border-white/15 pt-5 text-sm text-white/70">
+                {lang === "mn" ? "Цахим бүртгэл хараахан нээгдээгүй." : "Online registration is not available yet."}
+              </p>
             </motion.div>
           </div>
         </motion.div>

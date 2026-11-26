@@ -1,305 +1,108 @@
-// src/sections/users/registrations/components/RegistrationsSection.tsx
-
-import { useMemo } from "react";
-
+import { useMemo, useState } from "react";
+import { RefreshCw, Search } from "lucide-react";
 import { useLanguage } from "../../../../context/useLanguage";
-
+import { WorkspaceSkeleton } from "../../../../components/workspace/WorkspaceShell";
+import { useEventsContext } from "../../../events/hooks/useEventsContext";
+import { initiativeTitle } from "../../../initiatives/format";
 import { useUserRegistrations } from "../hooks/useUserRegistrations";
-
 import { RegistrationEventCard } from "./RegistrationEventCard";
 
 interface RegistrationsSectionCopy {
-  title: string;
-  description: string;
-
-  loading: string;
-
-  error: string;
-  retry: string;
-
-  emptyTitle: string;
-  emptyBody: string;
-
-  attendees: string;
-
-  registration: string;
-  registrations: string;
-
-  registered: string;
-  cancelled: string;
-
-  eventDate: string;
-  location: string;
+  title: string; description: string; loading: string; error: string; retry: string;
+  emptyTitle: string; emptyBody: string; attendees: string; registration: string;
+  registrations: string; registered: string; cancelled: string; eventDate: string; location: string;
 }
-
-interface RegistrationsSectionProps {
-  copy: RegistrationsSectionCopy;
-}
-
-export function RegistrationsSection({ copy }: RegistrationsSectionProps) {
+export function RegistrationsSection({ copy }: { copy: RegistrationsSectionCopy }) {
   const { lang } = useLanguage();
-
-  const { registrations, loading, error, reload } = useUserRegistrations();
-
-  const groupedRegistrations = useMemo(() => {
+  const { registrations, loading, loaded, error, reload } = useUserRegistrations();
+  const { events } = useEventsContext();
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("ALL");
+  const groups = useMemo(() => {
     const grouped = new Map<string, typeof registrations>();
-
-    for (const registration of registrations) {
-      const eventId = registration.event.id;
-
-      const existing = grouped.get(eventId);
-
-      if (existing) {
-        existing.push(registration);
-      } else {
-        grouped.set(eventId, [registration]);
-      }
+    const search = query.trim().toLocaleLowerCase();
+    for (const record of registrations) {
+      const initiative = events.find(item => item.id === record.initiativeId);
+      const searchable = [record.id, record.firstName, record.lastName, record.email, ...record.registrants.map(p => `${p.firstName} ${p.lastName}`), initiative ? initiativeTitle(initiative, lang) : ""].join(" ").toLocaleLowerCase();
+      if ((status !== "ALL" && record.status !== status) || !searchable.includes(search)) continue;
+      const group = grouped.get(record.initiativeId) ?? [];
+      group.push(record); grouped.set(record.initiativeId, group);
     }
+    return [...grouped.entries()];
+  }, [registrations, events, lang, query, status]);
+  return <section className="workspace-panel p-5 sm:p-7" aria-busy={loading}>
 
-    return Array.from(grouped.values());
-  }, [registrations]);
+    <div className="flex flex-wrap items-start justify-between gap-3">
 
-  return (
-    <section
-      className="
-                rounded-2xl
-                border
-                border-[#27301d]/10
-                bg-white
-                p-6
-                shadow-sm
-                sm:p-7
-            "
-    >
-      <div
-        className="
-                    flex
-                    flex-col
-                    gap-2
-                "
-      >
-        <h2
-          className="
-                        text-xl
-                        font-semibold
-                        text-[#27301d]
-                    "
-        >
+      <div>
+        <h2 className="text-lg font-semibold">
           {copy.title}
         </h2>
-
-        <p
-          className="
-                        max-w-2xl
-                        text-sm
-                        leading-6
-                        text-[#667056]
-                    "
-        >
+        <p className="mt-2 max-w-xl text-sm leading-6 text-[#667056]">
           {copy.description}
         </p>
       </div>
 
-      <div
-        className="
-                    mt-6
-                    border-t
-                    border-[#27301d]/10
-                    pt-6
-                "
-      >
-        {loading && <LoadingState text={copy.loading} />}
-
-        {!loading && error && (
-          <ErrorState
-            text={copy.error}
-            retryText={copy.retry}
-            onRetry={reload}
-          />
-        )}
-
-        {!loading && !error && groupedRegistrations.length === 0 && (
-          <EmptyState title={copy.emptyTitle} body={copy.emptyBody} />
-        )}
-
-        {!loading && !error && groupedRegistrations.length > 0 && (
-          <div
-            className="
-                                space-y-5
-                            "
-          >
-            {groupedRegistrations.map((group) => (
-              <RegistrationEventCard
-                key={group[0].event.id}
-                registrations={group}
-                copy={{
-                  attendees: copy.attendees,
-
-                  registration: copy.registration,
-
-                  registrations: copy.registrations,
-
-                  registered: copy.registered,
-
-                  cancelled: copy.cancelled,
-
-                  eventDate: copy.eventDate,
-
-                  location: copy.location,
-                }}
-                lang={lang}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
-
-function LoadingState({ text }: { text: string }) {
-  return (
-    <div
-      className="
-                rounded-xl
-                border
-                border-[#27301d]/10
-                bg-[#f7f6f1]
-                px-5
-                py-8
-            "
-    >
-      <p
-        className="
-                    text-sm
-                    text-[#667056]
-                "
-      >
-        {text}
-      </p>
-    </div>
-  );
-}
-
-function ErrorState({
-  text,
-  retryText,
-  onRetry,
-}: {
-  text: string;
-
-  retryText: string;
-
-  onRetry: () => void;
-}) {
-  return (
-    <div
-      className="
-                rounded-xl
-                border
-                border-[#27301d]/10
-                bg-[#f7f6f1]
-                px-5
-                py-7
-            "
-    >
-      <p
-        className="
-                    text-sm
-                    text-[#667056]
-                "
-      >
-        {text}
-      </p>
-
-      <button
-        type="button"
-        onClick={onRetry}
-        className="
-                    mt-4
-                    rounded-lg
-                    border
-                    border-[#27301d]/15
-                    bg-white
-                    px-4
-                    py-2
-                    text-sm
-                    font-semibold
-                    text-[#27301d]
-                    transition-colors
-                    duration-150
-
-                    hover:border-[#9a7b26]/30
-                    hover:bg-[#f3efe4]
-                "
-      >
-        {retryText}
+      <button className="workspace-button-secondary" disabled={loading} onClick={() => void reload()}>
+        <RefreshCw size={14} aria-hidden="true" className={loading ? "motion-safe:animate-spin" : ""} />
+        {lang === "mn" ? "Шинэчлэх" : "Refresh"}
       </button>
+
     </div>
-  );
-}
 
-function EmptyState({
-  title,
-  body,
-}: {
-  title: string;
+    <div className="mt-5 flex flex-col gap-3 sm:flex-row">
 
-  body: string;
-}) {
-  return (
-    <div
-      className="
-                relative
-                overflow-hidden
-                rounded-xl
-                border
-                border-[#27301d]/10
-                bg-[#f7f6f1]
-                px-5
-                py-7
-                sm:px-6
-                sm:py-8
-            "
-    >
-      <div
-        className="
-                    absolute
-                    left-0
-                    top-0
-                    h-full
-                    w-1
-                    bg-[#9a7b26]
-                "
-      />
+      <label className="relative block flex-1">
+        <span className="sr-only">
+          {lang === "mn" ? "Бүртгэл хайх" : "Search registrations"}
+        </span>
+        <Search size={15} className="absolute left-3 top-3 text-[#667056]" aria-hidden="true" />
+        <input className="w-full rounded-lg border border-[#27301d]/20 bg-white py-2.5 pl-9 pr-3 text-sm" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={lang === "mn" ? "Нэр эсвэл арга хэмжээгээр хайх" : "Search names or events"} />
+      </label>
 
-      <div
-        className="
-                    pl-2
-                "
-      >
-        <h3
-          className="
-                        text-lg
-                        font-semibold
-                        text-[#27301d]
-                    "
-        >
-          {title}
-        </h3>
+      <select className="rounded-lg border border-[#27301d]/20 bg-white px-3 py-2.5 text-sm" value={status} aria-label={lang === "mn" ? "Төлөв" : "Status"} onChange={e => setStatus(e.target.value)}>
+        <option value="ALL">
+          {lang === "mn" ? "Бүх төлөв" : "All statuses"}
+        </option>
+        <option value="REGISTERED">
+          {copy.registered}
+        </option>
+        <option value="CANCELLED">
+          {copy.cancelled}
+        </option>
+      </select>
 
-        <p
-          className="
-                        mt-3
-                        max-w-2xl
-                        text-sm
-                        leading-6
-                        text-[#667056]
-                    "
-        >
-          {body}
+    </div>
+
+    <p role="status" className="h-8 pt-2 text-xs text-[#667056]">
+      {loading && loaded ? copy.loading : ""}
+    </p>
+
+    <div className="min-h-64 space-y-4">
+
+      {error && <div role="alert" className="rounded-lg border border-[#8b4a42]/20 bg-[#fff4ee] p-4 text-sm text-[#8b4a42]">
+        <p>
+          {copy.error}
         </p>
-      </div>
+        <button className="mt-2 font-medium underline" disabled={loading} onClick={() => void reload()}>
+          {copy.retry}
+        </button>
+      </div>}
+
+      {!loaded && loading && <WorkspaceSkeleton rows={3} />}
+
+      {loaded && !groups.length && !error && <div className="py-12 text-center">
+        <h3 className="font-semibold">
+          {registrations.length ? (lang === "mn" ? "Тохирох бүртгэл алга" : "No matching registrations") : copy.emptyTitle}
+        </h3>
+        <p className="mt-2 text-sm text-[#667056]">
+          {registrations.length ? (lang === "mn" ? "Хайлтаа өөрчилнө үү." : "Try another search or status.") : copy.emptyBody}
+        </p>
+      </div>}
+
+      {groups.map(([id, records]) => <RegistrationEventCard key={id} registrations={records} initiative={events.find(item => item.id === id)} lang={lang} />)}
+
     </div>
-  );
+
+  </section>;
 }
