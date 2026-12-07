@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
+import { useLanguage } from "../../../context/useLanguage";
+import { useId, useState, type FormEvent } from "react";
 
 import { useChangeName } from "../hooks/useChangeName";
 
@@ -33,11 +35,13 @@ export function ChangeNameForm({
   onCancel,
   onSuccess,
 }: ChangeNameFormProps) {
+  const formId = useId();
+  const { lang } = useLanguage();
   const [newFirstName, setNewFirstName] = useState(firstName);
 
   const [newLastName, setNewLastName] = useState(lastName);
 
-  const { submit, loading, error, success } = useChangeName({
+  const { submit, loading, error, success, feedback: { formRef, errorRef, clear, validate } } = useChangeName({
     invalidNameMessage: copy.invalidName,
 
     genericErrorMessage: copy.genericError,
@@ -45,6 +49,8 @@ export function ChangeNameForm({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    clear();
+    if (!validate()) return;
 
     const changed = await submit({
       firstName: newFirstName,
@@ -57,8 +63,31 @@ export function ChangeNameForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="workspace-reveal mt-6 space-y-4">
+    <WorkspaceDialog title={lang === "mn" ? "Нэр өөрчлөх" : "Edit name"} lang={lang} busy={loading} onClose={onCancel} error={error} errorRef={errorRef} actions={
+      <div className="flex flex-wrap justify-end gap-2">
+        <button
+          type="button"
+          disabled={loading}
+          onClick={onCancel}
+          className="workspace-button-secondary"
+        >
+          {copy.cancel}
+        </button>
+
+        <button
+          type="submit"
+          form={formId}
+          disabled={loading}
+          className="workspace-button"
+        >
+          {loading ? copy.changingName : copy.save}
+        </button>
+      </div>
+    }>
+    <form ref={formRef} id={formId} noValidate onInput={clear} onSubmit={handleSubmit} className="space-y-4">
       <NameInput
+        name="firstName"
+        disabled={loading}
         label={copy.firstName}
         value={newFirstName}
         onChange={setNewFirstName}
@@ -66,46 +95,32 @@ export function ChangeNameForm({
       />
 
       <NameInput
+        name="lastName"
+        disabled={loading}
         label={copy.lastName}
         value={newLastName}
         onChange={setNewLastName}
         autoComplete="family-name"
       />
 
-      {error && <p role="alert" className="rounded-lg bg-[#fff4ee] p-3 text-sm text-[#8b4a42]">{error}</p>}
-
       {success && <p className="text-sm text-green-700">{copy.nameSuccess}</p>}
 
-      <div className="flex justify-end gap-3 pt-2">
-        <button
-          type="button"
-          disabled={loading}
-          onClick={onCancel}
-          className="rounded-lg border border-[#27301d]/20 px-4 py-2 text-sm font-medium text-[#27301d] transition hover:bg-[#27301d]/5 disabled:opacity-50"
-        >
-          {copy.cancel}
-        </button>
 
-        <button
-          type="submit"
-          disabled={loading || !newFirstName.trim() || !newLastName.trim()}
-          className="rounded-lg bg-[#27301d] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#9a7b26] disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? copy.changingName : copy.save}
-        </button>
-      </div>
     </form>
+    </WorkspaceDialog>
   );
 }
 
 interface NameInputProps {
+  disabled: boolean;
+  name: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   autoComplete: string;
 }
 
-function NameInput({ label, value, onChange, autoComplete }: NameInputProps) {
+function NameInput({ disabled, name, label, value, onChange, autoComplete }: NameInputProps) {
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium text-[#27301d]">
@@ -113,6 +128,10 @@ function NameInput({ label, value, onChange, autoComplete }: NameInputProps) {
       </span>
 
       <input
+        name={name}
+        disabled={disabled}
+        required
+        pattern=".*\S.*"
         type="text"
         value={value}
         autoComplete={autoComplete}

@@ -1,13 +1,17 @@
+import EventRegistration from "../components/EventRegistration";
+import InitiativeImage from "../../../components/media/InitiativeImage";
+import { initiativeCoverUrl, initiativeCoverAlt } from "../../initiatives/images";
 import { COPY } from "../content/EventViewContent";
 import { formatDates, formatSession, initiativeTitle } from "../../initiatives/format";
 
-import { memo, type ReactNode } from "react";
+import { memo, useState, type ReactNode } from "react";
+import EventCalendar from "../components/EventCalendar";
+import { localDateKey } from "../model/eventDirectory";
 
 import { Link } from "react-router-dom";
 
-import { cubicBezier, motion, type Variants } from "framer-motion";
+import { cubicBezier, motion, useReducedMotion, type Variants } from "framer-motion";
 
-import { EVENT_IMAGES } from "../constants";
 import type { ApiEvent, Lang } from "../types";
 
 type EventViewProps = {
@@ -39,7 +43,7 @@ const itemMotion: Variants = {
     y: 0,
 
     transition: {
-      duration: 0.55,
+      duration: 0.8,
       ease: easeOut,
     },
   },
@@ -56,7 +60,7 @@ const softItemMotion: Variants = {
     y: 0,
 
     transition: {
-      duration: 0.45,
+      duration: 0.65,
       ease: easeOut,
     },
   },
@@ -75,12 +79,18 @@ function getGoogleMapsUrl(location?: string | null) {
 
 function EventView({ event, lang }: EventViewProps) {
   const copy = COPY[lang];
+  const isProgram = event.type === "PROGRAM";
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const today = localDateKey();
+  const sortedDates = [...event.dates].sort();
+  const firstDate = sortedDates.find(date => date >= today) ?? sortedDates[0];
+  const reducedMotion = useReducedMotion();
 
   const title = initiativeTitle(event, lang);
 
-  const description = lang === "mn" ? event.descriptionMn : event.descriptionEn;
+  const description = (lang === "mn" ? event.descriptionMn : event.descriptionEn) || event.descriptionEn || event.descriptionMn;
 
-  const backgroundImage = event.coverImage ?? EVENT_IMAGES.fallback;
+  const backgroundImage = initiativeCoverUrl(event.coverImage);
 
   const date = formatDates(event.dates, lang);
 
@@ -104,15 +114,8 @@ function EventView({ event, lang }: EventViewProps) {
           bg-[#182010]
         "
       >
-        <motion.img
-          src={backgroundImage}
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          draggable={false}
-          initial={{
+        <motion.div
+          initial={reducedMotion ? false : {
             opacity: 0,
           }}
           animate={{
@@ -133,10 +136,10 @@ function EventView({ event, lang }: EventViewProps) {
             saturate-[1.03]
             contrast-[1.03]
           "
-        />
+        ><InitiativeImage src={backgroundImage} lang={lang} alt={initiativeCoverAlt(event, lang)} loading="eager" fetchPriority="high" decoding="async" draggable={false} className="h-full w-full object-cover object-center" /></motion.div>
 
         <motion.div
-          initial={{
+          initial={reducedMotion ? false : {
             opacity: 0,
           }}
           animate={{
@@ -168,7 +171,7 @@ function EventView({ event, lang }: EventViewProps) {
 
         <motion.div
           variants={containerMotion}
-          initial="hidden"
+          initial={reducedMotion ? false : "hidden"}
           animate="show"
           className="
             relative
@@ -185,7 +188,7 @@ function EventView({ event, lang }: EventViewProps) {
         >
           <motion.div variants={itemMotion}>
             <Link
-              to="/events"
+              to={isProgram ? "/programs" : "/events"}
               className="
                 text-[10px]
                 font-semibold
@@ -196,7 +199,7 @@ function EventView({ event, lang }: EventViewProps) {
                 hover:text-white
               "
             >
-              ← {copy.back}
+              ← {isProgram ? (lang === "mn" ? "Хөтөлбөрүүд рүү буцах" : "Back to Programs") : copy.back}
             </Link>
           </motion.div>
 
@@ -241,9 +244,9 @@ function EventView({ event, lang }: EventViewProps) {
                   sm:grid-cols-2
                 "
               >
-                <motion.div variants={softItemMotion}>
+                {!isProgram && <motion.div variants={softItemMotion}>
                   <Info label={copy.date} value={date} />
-                </motion.div>
+                </motion.div>}
 
                 <motion.div variants={softItemMotion}>
                   <Info label={copy.time} value={time} />
@@ -291,16 +294,36 @@ function EventView({ event, lang }: EventViewProps) {
                 </motion.div>
               )}
 
-              <p className="mt-7 border-t border-white/15 pt-5 text-sm text-white/70">
-                {lang === "mn" ? "Цахим бүртгэл хараахан нээгдээгүй." : "Online registration is not available yet."}
-              </p>
+              <EventRegistration key={event.id} event={event} lang={lang} />
             </motion.div>
           </div>
         </motion.div>
       </section>
 
-      <motion.section
-        initial={{
+      {isProgram && <section className="bg-[#fffaf0] px-5 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-5xl items-start gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+          <motion.div initial={reducedMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.8, ease: easeOut }} className="min-w-0">
+            <SectionTitle>{copy.about}</SectionTitle>
+            <p className="mt-4 whitespace-pre-line break-words text-[14px] leading-7 text-black/72">{description}</p>
+          </motion.div>
+          <div className="mx-auto w-full min-w-0 max-w-sm">
+          <EventCalendar events={[event]} lang={lang} today={today} selectedDate={selectedDate} onSelect={setSelectedDate} loading={false} error={false} program initialMonth={firstDate?.slice(0, 7)} />
+          <div className="mt-5 border-t border-[#303824]/15 pt-5">
+            <SectionTitle>{copy.date}</SectionTitle>
+            {sortedDates.length ? <ul className="mt-3 flex flex-wrap gap-2">
+              {sortedDates.map(day => <li key={day}>
+                <time dateTime={day} className={`inline-block border px-3 py-1.5 text-sm ${day === selectedDate ? "border-[#303824] bg-[#303824] text-white" : "border-[#9a7b26]/25 bg-[#f5efdf] text-[#7d6324]"}`}>
+                  {new Date(`${day}T12:00:00Z`).toLocaleDateString(lang === "mn" ? "mn-MN" : "en-CA", { month: "short", day: "numeric", timeZone: "UTC" })}
+                </time>
+              </li>)}
+            </ul> : <p className="mt-3 text-sm text-[#667056]">{lang === "mn" ? "Өдрийг удахгүй зарлана" : "Dates to be announced"}</p>}
+          </div>
+          </div>
+        </div>
+      </section>}
+
+      {!isProgram && <motion.section
+        initial={reducedMotion ? false : {
           opacity: 0,
           y: 18,
         }}
@@ -313,7 +336,7 @@ function EventView({ event, lang }: EventViewProps) {
           amount: 0.2,
         }}
         transition={{
-          duration: 0.55,
+          duration: 0.8,
           ease: easeOut,
         }}
         className="
@@ -351,7 +374,7 @@ function EventView({ event, lang }: EventViewProps) {
             </p>
           </div>
         </div>
-      </motion.section>
+      </motion.section>}
     </main>
   );
 }

@@ -11,7 +11,7 @@ export function useDialogFocus(open: boolean) {
     const focusable = () =>
       Array.from(
         dialog.querySelectorAll<HTMLElement>(
-          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+          'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])',
         ),
       ).filter((element) => element.getClientRects().length > 0);
     (focusable()[0] ?? dialog).focus({ preventScroll: true });
@@ -26,7 +26,7 @@ export function useDialogFocus(open: boolean) {
         dialog.focus();
       } else if (
         event.shiftKey &&
-        (document.activeElement === first || document.activeElement === dialog)
+        (document.activeElement === first || !elements.includes(document.activeElement as HTMLElement))
       ) {
         event.preventDefault();
         last.focus();

@@ -1,5 +1,6 @@
+import { useFormFeedback } from "../../../components/workspace/useFormFeedback";
 import axios from "axios";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { changeName } from "../api/accountApi";
 
@@ -16,12 +17,14 @@ export function useChangeName({
 }: UseChangeNameOptions) {
   const [loading, setLoading] = useState(false);
 
-  const [error, setError] = useState<string | null>(null);
+  const feedback = useFormFeedback();
+  const lock = useRef(false);
 
   const [success, setSuccess] = useState(false);
 
   const submit = async (form: ChangeNameFormData): Promise<boolean> => {
-    setError(null);
+    if (lock.current) return false;
+    feedback.clear();
     setSuccess(false);
 
     const firstName = form.firstName.trim();
@@ -29,11 +32,12 @@ export function useChangeName({
     const lastName = form.lastName.trim();
 
     if (firstName.length === 0 || lastName.length === 0) {
-      setError(invalidNameMessage);
+      feedback.fail(invalidNameMessage, firstName.length === 0 ? '[name="firstName"]' : '[name="lastName"]');
 
       return false;
     }
 
+    lock.current = true;
     setLoading(true);
 
     try {
@@ -47,13 +51,14 @@ export function useChangeName({
       return true;
     } catch (err) {
       if (axios.isAxiosError(err)) {
-        setError(genericErrorMessage);
+        feedback.fail(genericErrorMessage);
       } else {
-        setError(genericErrorMessage);
+        feedback.fail(genericErrorMessage);
       }
 
       return false;
     } finally {
+      lock.current = false;
       setLoading(false);
     }
   };
@@ -61,7 +66,8 @@ export function useChangeName({
   return {
     submit,
     loading,
-    error,
+    error: feedback.error,
+    feedback,
     success,
   };
 }

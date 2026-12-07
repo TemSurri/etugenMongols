@@ -1,3 +1,4 @@
+import { AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DropdownChevron } from "../../../components/DropdownChevron";
 import type { Lang } from "../../../context/language";
@@ -59,7 +60,11 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
   const currentPage = Math.min(page, pages - 1);
   const active = records.filter(r => r.status === "REGISTERED");
 
-  return <AdminDialog title={`${t("Registrations", "Бүртгэлүүд")} · ${initiativeTitle(item, lang)}`} lang={lang} busy={busy} onClose={onClose}>
+  const confirmation = records.find(record => record.id === confirming);
+  return <AnimatePresence propagate mode="wait" initial={false}>{editing ? <RegistrationForm key={editing === "new" ? "new" : editing.id} initiativeId={item.id} registration={editing === "new" ? undefined : editing} lang={lang} onBusy={setBusy} onCancel={() => setEditing(null)} onSaved={saved} /> : <AdminDialog key="registration-list" title={`${t("Registrations", "Бүртгэлүүд")} · ${initiativeTitle(item, lang)}`} lang={lang} busy={busy} onClose={onClose} error={error == null ? null : requestError(error, lang)} notice={confirmation ? t("Confirm the status change for ", "Төлөв өөрчлөхийг баталгаажуулах: ") + confirmation.firstName + " " + confirmation.lastName + ". " + t("This does not issue a refund.", "Төлбөр буцаахгүй.") : undefined} actions={confirmation ? <>
+      <button className={secondaryClass} disabled={busy} onClick={() => { setConfirming(null); setError(null); }}>{t("Cancel", "Болих")}</button>
+      <button className={buttonClass} disabled={busy} onClick={() => void changeStatus(confirmation)}>{busy ? t("Saving…", "Хадгалж байна…") : t("Confirm", "Батлах")}</button>
+    </> : undefined}>
 
     <div className="space-y-5">
 
@@ -73,10 +78,6 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
           </p>
         </div>)}
       </div>
-
-      {error != null && <Notice error>
-        {requestError(error, lang)}
-      </Notice>}
       {success && <Notice>
         {success}
       </Notice>}
@@ -87,8 +88,6 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
         </button>
         <button className={buttonClass} disabled={busy || !!editing} onClick={() => { setEditing("new"); setConfirming(null); setSuccess(""); }}>+ {t("New registration", "Шинэ бүртгэл")}</button>
       </div>
-
-      {editing && <RegistrationForm key={editing === "new" ? "new" : editing.id} initiativeId={item.id} registration={editing === "new" ? undefined : editing} lang={lang} onBusy={setBusy} onCancel={() => setEditing(null)} onSaved={saved} />}
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <input className={inputClass} type="search" aria-label={t("Search registrations", "Бүртгэл хайх")} placeholder={t("Search payees, participants, email or ID…", "Нэр, и-мэйл эсвэл ID-аар хайх…")} value={query} onChange={e => { setQuery(e.target.value); setPage(0); }} />
@@ -156,19 +155,7 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
               </button>
             </div>
 
-            {confirming === record.id && <div className="mt-4 space-y-3 rounded-lg bg-[#f6efdf] p-4">
-              <p className="text-sm">
-                {record.status === "REGISTERED" ? t("Cancel this registration? This changes the registration status only and does not issue a refund.", "Энэ бүртгэлийг цуцлах уу? Зөвхөн төлөв өөрчлөгдөнө. Төлбөр буцаахгүй.") : t("Restore this registration to registered status?", "Бүртгэлийг идэвхтэй төлөвт сэргээх үү?")}
-              </p>
-              <div className="flex gap-2">
-                <button className={buttonClass} disabled={busy} onClick={() => void changeStatus(record)}>
-                  {busy ? t("Saving…", "Хадгалж байна…") : t("Confirm", "Батлах")}
-                </button>
-                <button className={secondaryClass} disabled={busy} onClick={() => setConfirming(null)}>
-                  {t("Back", "Буцах")}
-                </button>
-              </div>
-            </div>}
+
 
           </div>
 
@@ -189,5 +176,5 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
 
     </div>
 
-  </AdminDialog>;
+  </AdminDialog>}</AnimatePresence>;
 }

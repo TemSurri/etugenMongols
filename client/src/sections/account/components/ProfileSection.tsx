@@ -1,3 +1,4 @@
+import { AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { useLanguage } from "../../../context/useLanguage";
 
@@ -49,14 +50,14 @@ export function ProfileSection({
 
   return (
     <section className="workspace-panel p-5 sm:p-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="text-lg font-semibold text-[#27301d]">{copy.title}</h2>
 
         {!editingName && (
           <button
             type="button"
             onClick={() => { setEditingName(true); setSaved(false); }}
-            className="rounded-lg border border-[#27301d]/20 px-4 py-2 text-sm font-medium text-[#27301d] transition hover:bg-[#27301d] hover:text-white"
+            className="workspace-button-secondary account-action"
           >
             {copy.editName}
           </button>
@@ -64,7 +65,7 @@ export function ProfileSection({
       </div>
 
       {saved && <p role="status" className="mt-4 rounded-lg bg-[#e7eddc] px-3 py-2 text-sm text-[#3b5128]">{copy.nameSuccess}</p>}
-      {editingName ? (
+      <AnimatePresence initial={false}>{editingName && (
         <ChangeNameForm
           firstName={user.firstName}
           lastName={user.lastName}
@@ -76,22 +77,15 @@ export function ProfileSection({
             setSaved(true);
           }}
         />
-      ) : (
+      )}</AnimatePresence>
         <div className="mt-4 divide-y divide-[#27301d]/10">
           <ProfileRow label={copy.firstName} value={user.firstName} />
 
           <ProfileRow label={copy.lastName} value={user.lastName} />
 
-          <ProfileRow label={copy.email} value={user.email} />
 
           <ProfileRow label={copy.memberSince} value={createdDate} />
-
-          <ProfileRow
-            label={copy.emailStatus}
-            value={user.verified ? copy.verified : copy.notVerified}
-          />
         </div>
-      )}
     </section>
   );
 }

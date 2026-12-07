@@ -1,86 +1,29 @@
-import { memo } from "react";
-
 import { motion } from "framer-motion";
-
-import { sectionMotion } from "../animations";
-
-import { getEventGridClass } from "../helpers";
-
-import type { EventsCopy, UpcomingEventItem } from "../types";
-
+import { useEventEntrance } from "../hooks/useEventEntrance";
+import { memo, useState } from "react";
+import type { Lang, UpcomingEventItem } from "../types";
+import { directoryCopy } from "../content/directoryCopy";
 import UpcomingEventCard from "./UpcomingEventCard";
-import { useEventsContext } from "../hooks/useEventsContext";
-import { useLanguage } from "../../../context/useLanguage";
 
-type Props = {
-  events: UpcomingEventItem[];
-  loading: boolean;
-  error: boolean;
-  copy: EventsCopy;
-};
+type Props = { events: UpcomingEventItem[]; lang: Lang; past?: boolean; searchQuery?: string; searching?: boolean; selectedDate: string | null };
+const PAGE_SIZE = 4;
 
-function UpcomingEventsSection({ events, loading, error, copy }: Props) {
-  const { reload, refreshError } = useEventsContext();
-  const { lang } = useLanguage();
+function UpcomingEventsSection({ events, lang, past = false, searching = false, searchQuery = "", selectedDate }: Props) {
+  const entrance = useEventEntrance();
+  const copy = directoryCopy[lang];
+  const [pagination, setPagination] = useState({ date: selectedDate, query: searchQuery, count: PAGE_SIZE });
+  const count = pagination.date === selectedDate && pagination.query === searchQuery ? pagination.count : PAGE_SIZE;
+  const shown = selectedDate ? events.filter(event => event.dates.includes(selectedDate)) : events;
+  const id = past ? "past-events-title" : "upcoming-events-title";
   return (
-    <motion.section
-      variants={sectionMotion}
-      aria-labelledby="upcoming-events-title"
-      className="order-1 flex min-h-[560px] bg-[#fffaf0] px-6 pb-14 pt-38 text-[#303824] sm:px-8 sm:pb-16 sm:pt-36 md:px-10 lg:h-full lg:min-h-0 lg:items-center lg:px-14 lg:pb-12 lg:pt-24 xl:px-20"
-    >
-      <div className="mx-auto w-full max-w-[680px]">
-        <h1
-          id="upcoming-events-title"
-          className="text-3xl font-normal leading-[1.08] tracking-tight sm:text-4xl md:text-5xl"
-        >
-          {copy.title}
-        </h1>
-
-        {loading ? (
-          <div role="status" className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <span className="sr-only">{copy.loadingEvents}</span>
-            {[0, 1].map(index => <div key={index} aria-hidden="true" className="overflow-hidden border border-[#303824]/15 bg-white"><div className="workspace-skeleton aspect-[16/10] !rounded-none" /><div className="space-y-4 p-5"><div className="workspace-skeleton h-3 w-2/3" /><div className="workspace-skeleton h-6 w-full" /><div className="workspace-skeleton h-3 w-1/2" /><div className="workspace-skeleton h-3 w-20" /></div></div>)}
-          </div>
-        ) : error ? (
-          <div
-            role="status"
-            className="mt-8 max-w-lg border-l-2 border-[#8a7a45]/45 pl-4"
-          >
-            <p className="text-[14px] leading-7 text-[#59604d]">
-              {copy.eventsError}
-            </p>
-            <button className="mt-3 text-sm underline" onClick={() => void reload()}>{lang === "mn" ? "Дахин оролдох" : "Try again"}</button>
-          </div>
-        ) : events.length > 0 ? (
-          <div className={`mt-8 ${getEventGridClass(events.length)}`}>
-            {events.map((event, index) => (
-              <motion.div
-                key={event.id}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.18 }}
-                transition={{ duration: 0.42, delay: index * 0.06 }}
-              >
-                <UpcomingEventCard
-                  event={event}
-                  copy={copy}
-                  index={index}
-                />
-              </motion.div>
-            ))}
-          </div>
-        ) : (
-          <p
-            aria-live="polite"
-            className="mt-8 max-w-lg text-[15px] leading-7 text-[#59604d]"
-          >
-            {copy.noEvents}
-          </p>
-        )}
-        {refreshError && <p role="status" className="mt-4 text-xs text-[#667056]">{lang === "mn" ? "Мэдээллийг шинэчилж чадсангүй. Өмнөх мэдээллийг харуулж байна." : "Couldn’t refresh. Showing the last loaded events."}</p>}
-      </div>
-    </motion.section>
+    <section aria-labelledby={id}>
+      <motion.h2 {...entrance} id={id} className="border-b border-[#303824]/15 pb-4 text-xl font-semibold tracking-tight sm:text-2xl">{past ? copy.past : copy.upcoming}</motion.h2>
+      {shown.length ? <ul className="mt-4 space-y-3">
+        {shown.slice(0, count).map((event, index) => <li key={event.id}><UpcomingEventCard event={event} lang={lang} index={index} past={past} /></li>)}
+      </ul> : <p className="py-7 text-sm leading-6 text-[#667056]">{searching ? (lang === "mn" ? "Таны хайлтад тохирох арга хэмжээ олдсонгүй." : "No events match your search.") : selectedDate ? copy.noMatches : past ? copy.noPast : copy.noUpcoming}</p>}
+      {shown.length > count && <button type="button" className="mt-2 inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold text-[#7d6324] underline-offset-4 hover:underline"
+        onClick={() => setPagination({ date: selectedDate, query: searchQuery, count: count + PAGE_SIZE })}>{copy.more}</button>}
+    </section>
   );
 }
-
 export default memo(UpcomingEventsSection);

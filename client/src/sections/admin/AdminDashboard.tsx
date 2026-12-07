@@ -1,3 +1,6 @@
+import { AnimatePresence } from "framer-motion";
+import InitiativeImage from "../../components/media/InitiativeImage";
+import { initiativeCoverUrl, initiativeCoverAlt } from "../initiatives/images";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, RefreshCw, Search, ArrowUpRight, Pencil } from "lucide-react";
 import { useLanguage } from "../../context/useLanguage";
@@ -36,7 +39,7 @@ export default function AdminDashboard() {
     try {
       const events = await promise;
       if (request === sequence.current) {
-        setItems(current => [...events, ...current.filter(i => i.type === "PROGRAM" && !events.some(e => e.id === i.id))]);
+        setItems(events);
         setLoaded(true);
       }
     } catch (err) { if (request === sequence.current) setError(err); }
@@ -160,7 +163,7 @@ export default function AdminDashboard() {
 
             <div className="flex items-start gap-4">
 
-              {item.coverImage && <img src={item.coverImage} alt="" className="hidden h-16 w-20 shrink-0 rounded-lg object-cover sm:block" loading="lazy" />}
+              {<InitiativeImage src={initiativeCoverUrl(item.coverImage)} lang={lang} alt={initiativeCoverAlt(item, lang)} className="h-16 w-20 shrink-0 object-cover" loading="lazy" />}
 
               <div className="min-w-0 flex-1">
 
@@ -223,17 +226,17 @@ export default function AdminDashboard() {
 
         </div>}
 
-        <p className="border-t border-[#27301d]/10 bg-[#f7f4eb]/60 px-5 py-4 text-xs leading-5 text-[#667056] sm:px-7">
-          {t("New programs can be managed while this dashboard is open. They are saved, but retrieving them after a reload is not available yet.", "Шинэ хөтөлбөрүүдийг энэ хэсэг нээлттэй үед удирдана. Хадгалагдсан ч дахин ачаалсны дараа татах боломж хараахан нээгдээгүй.")}
-        </p>
+
 
       </section>
 
     </div>
 
-    {editing && <InitiativeEditor key={editing === "new" ? "new" : editing.id} item={editing === "new" ? undefined : editing} lang={lang} onClose={() => setEditing(null)} onSaved={saved} />}
+    <AnimatePresence>
+    {editing && <InitiativeEditor key={editing === "new" ? "new" : editing.id} item={editing === "new" ? undefined : editing} lang={lang} onClose={() => { setEditing(null); pending.current = null; void load(); }} onPersisted={value => { sequence.current++; pending.current = null; setItems(current => [value, ...current.filter(i => i.id !== value.id)]); setLoading(false); setLoaded(true); }} onSaved={saved} />}
 
     {registrations && <InitiativeRegistrations key={registrations.id} item={registrations} lang={lang} onClose={() => setRegistrations(null)} />}
+    </AnimatePresence>
 
   </WorkspaceShell>;
 }

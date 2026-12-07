@@ -1,0 +1,13 @@
+.directory-ornament { position: relative; isolation: isolate; }
+.directory-ornament::before {
+  content: "";
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(140px, calc(100% - 32px));
+  height: min(140px, calc(100% - 32px));
+  background: url("../../sections/about/shared/assets/ornaments/ornament.svg") center / contain no-repeat;
+  opacity: .07;
+  pointer-events: none;
+  z-index: -1;
+}

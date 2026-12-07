@@ -1,3 +1,6 @@
+import ImageWithFallback from "../../../../components/media/ImageWithFallback";
+import { siteMedia } from "../../../../media/siteMedia";
+import { initiativeCoverUrl, initiativeCoverAlt } from "../../../initiatives/images";
 import { DropdownChevron } from "../../../../components/DropdownChevron";
 import { Link } from "react-router-dom";
 import { CalendarDays } from "lucide-react";
@@ -13,7 +16,7 @@ export function RegistrationEventCard({ registrations, initiative, lang }: { reg
     <div className="flex items-start gap-4 border-b border-[#27301d]/10 bg-[#f7f4eb] p-4 sm:p-5">
 
       <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#eae3cf] text-[#9a7b26]">
-        {initiative?.coverImage ? <img src={initiative.coverImage} alt="" className="h-full w-full object-cover" loading="lazy" /> : <CalendarDays size={23} aria-hidden="true" />}
+        {initiative?.coverImage ? <ImageWithFallback src={initiativeCoverUrl(initiative.coverImage)} fallbackSrc={siteMedia.landing} alt={initiativeCoverAlt(initiative, lang)} className="h-full w-full object-cover" loading="lazy" /> : <CalendarDays size={23} aria-hidden="true" />}
       </div>
 
       <div className="min-w-0 flex-1">

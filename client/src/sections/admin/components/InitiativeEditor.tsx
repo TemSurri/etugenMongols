@@ -1,38 +1,50 @@
+import { useFormFeedback } from "../../../components/workspace/useFormFeedback";
+import { MultiDateCalendar } from "./MultiDateCalendar";
 import { DropdownChevron } from "../../../components/DropdownChevron";
 import { useId, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "../../../context/language";
 import type { Initiative } from "../../initiatives/contracts";
-import { createInitiative, updateInitiative } from "../../initiatives/api";
-import { createInitiativeBody, initiativeChanges, initiativeForm, type InitiativeForm } from "../model/initiativeEditor";
-import { AdminDialog, Field, Notice } from "./AdminUi";
+import { createInitiativeBody, initiativeForm, type InitiativeForm } from "../model/initiativeEditor";
+import { saveInitiativeWithCover, type SaveCheckpoint, type SaveStage } from "../model/saveInitiativeWithCover";
+import CoverImagePicker from "./CoverImagePicker";
+import { AdminDialog, Field } from "./AdminUi";
 import { buttonClass, inputClass, requestError, secondaryClass, tr } from "../model/adminUi";
 
-export default function InitiativeEditor({ item, lang, onClose, onSaved }: { item?: Initiative; lang: Lang; onClose: () => void; onSaved: (item: Initiative) => void }) {
+export default function InitiativeEditor({ item, lang, onClose, onSaved, onPersisted }: { item?: Initiative; lang: Lang; onClose: () => void; onSaved: (item: Initiative) => void; onPersisted: (item: Initiative) => void }) {
   const [form, setForm] = useState(() => initiativeForm(item));
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
+  const checkpoint = useRef<SaveCheckpoint>({ saved: item });
+  const [savedItem, setSavedItem] = useState(item);
+  const [file, setFile] = useState<File | null>(null);
+  const [imagePreparing, setImagePreparing] = useState(false);
+  const [stage, setStage] = useState<SaveStage>("details");
+  const stageRef = useRef<SaveStage>("details");
+  const [partiallySaved, setPartiallySaved] = useState(false);
   const formId = useId();
-  const [error, setError] = useState("");
+  const feedback = useFormFeedback();
+  const setError = feedback.fail;
   const set = <K extends keyof InitiativeForm>(key: K, value: InitiativeForm[K]) => setForm(current => ({ ...current, [key]: value }));
   const t = (en: string, mn: string) => tr(lang, en, mn);
-  const textField = (key: "titleEn" | "titleMn" | "location" | "coverImage" | "coverImageAltEn" | "coverImageAltMn", label: string) => <Field label={label}>
+  const textField = (key: "titleEn" | "titleMn" | "location" | "coverImageAltEn" | "coverImageAltMn", label: string) => <Field label={label}>
 
-    <input className={inputClass} value={form[key]} onChange={e => set(key, e.target.value)} />
+    <input name={key} required={Boolean(savedItem?.published && ["titleEn", "titleMn", "location"].includes(key))} className={inputClass} value={form[key]} onChange={e => set(key, e.target.value)} />
 
   </Field>;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (lock.current) return;
-    setError("");
+    if (lock.current || imagePreparing) return;
+    feedback.clear();
+    if (!feedback.validate()) return;
     if (form.dates.some(date => !date) || new Set(form.dates).size !== form.dates.length) {
-      setError(t("Choose a different date for each session, or remove empty rows.", "Өдөр бүрийг давхардуулахгүй сонгох эсвэл хоосон мөрийг устгана уу.")); return;
+      setError(t("Choose a different date for each session, or remove empty rows.", "Өдөр бүрийг давхардуулахгүй сонгох эсвэл хоосон мөрийг устгана уу."), '[data-field="dates"]'); return;
     }
     if (form.startTime && form.endTime && form.endTime <= form.startTime) {
-      setError(t("The end time must be later than the start time.", "Дуусах цаг эхлэх цагаас хойш байх ёстой.")); return;
+      setError(t("The end time must be later than the start time.", "Дуусах цаг эхлэх цагаас хойш байх ёстой."), '[name="endTime"]'); return;
     }
-    if (item?.published && (!form.titleEn.trim() || !form.titleMn.trim() || !form.descriptionEn.trim() || !form.descriptionMn.trim() || !form.location.trim() || !form.startTime || !form.endTime || !form.dates.length)) {
-      setError(t("Published initiatives need both titles and descriptions, location, dates, and session times. Unpublish first to save an incomplete draft.", "Нийтэлсэн санаачилгад хоёр хэлний гарчиг, тайлбар, байршил, өдөр, цаг шаардлагатай. Дутуу ноорог хадгалах бол эхлээд нийтлэлээс буулгана уу.")); return;
+    if (savedItem?.published && (!form.titleEn.trim() || !form.titleMn.trim() || !form.descriptionEn.trim() || !form.descriptionMn.trim() || !form.location.trim() || !form.startTime || !form.endTime || !form.dates.length)) {
+      setError(t("Published initiatives need both titles and descriptions, location, dates, and session times. Unpublish first to save an incomplete draft.", "Нийтэлсэн санаачилгад хоёр хэлний гарчиг, тайлбар, байршил, өдөр, цаг шаардлагатай. Дутуу ноорог хадгалах бол эхлээд нийтлэлээс буулгана уу."), !form.dates.length ? '[data-field="dates"]' : '[name="' + (["titleEn", "titleMn", "descriptionEn", "descriptionMn", "location"] as const).find(key => !form[key].trim()) + '"]'); return;
     }
     const body = createInitiativeBody(form);
     if ((body.registrationCost !== null && (!Number.isSafeInteger(body.registrationCost) || body.registrationCost < 0)) || (body.availableSpots !== null && (!Number.isSafeInteger(body.availableSpots) || body.availableSpots < 0))) {
@@ -40,53 +52,57 @@ export default function InitiativeEditor({ item, lang, onClose, onSaved }: { ite
     }
     lock.current = true; setBusy(true);
     try {
-      if (item) {
-        const changes = initiativeChanges(item, form);
-        onSaved(changes.length ? await updateInitiative(item.id, changes) : item);
-      } else onSaved(await createInitiative(body));
-    } catch (err) { setError(requestError(err, lang)); }
+      const saved = await saveInitiativeWithCover(form, file, checkpoint.current, next => {
+        checkpoint.current = next;
+        if (next.saved) { setSavedItem(next.saved); onPersisted(next.saved); }
+      }, next => { stageRef.current = next; setStage(next); });
+      onSaved(saved);
+    } catch (err) {
+      const imageStage = stageRef.current === "uploading" || stageRef.current === "refreshing";
+      setPartiallySaved(previous => previous || Boolean(checkpoint.current.saved && imageStage));
+      const prefix = stageRef.current === "refreshing"
+        ? t("Your details and image were saved, but we couldn’t load the updated cover. Save again to retry the lookup without uploading again. ", "Мэдээлэл болон зураг хадгалагдсан ч шинэ нүүр зургийг татаж чадсангүй. Хадгалах товчоор дахин татна; зургийг давтан илгээхгүй. ")
+        : stageRef.current === "uploading"
+          ? t("Your initiative details were saved, but we couldn’t confirm the image upload. Save again to retry for this same initiative. ", "Санаачилгын мэдээлэл хадгалагдсан ч зураг илгээснийг баталгаажуулж чадсангүй. Хадгалах товчоор энэ санаачилгад дахин оролдоно уу. ")
+          : stageRef.current === "reading" ? t("We couldn’t read the image. Select it again before saving. ", "Зургийг уншиж чадсангүй. Дахин сонгоод хадгална уу. ") : "";
+      setError(prefix + requestError(err, lang));
+    }
     finally { lock.current = false; setBusy(false); }
   }
 
-  return <AdminDialog title={item ? t("Edit initiative", "Санаачилгыг засах") : t("Create initiative", "Санаачилга үүсгэх")} lang={lang} busy={busy} onClose={onClose} actions={
+  return <AdminDialog title={savedItem ? t("Edit initiative", "Санаачилгыг засах") : t("Create initiative", "Санаачилга үүсгэх")} lang={lang} busy={busy || imagePreparing} onClose={onClose} error={feedback.error} errorRef={feedback.errorRef} notice={partiallySaved ? t("Some changes are already saved. Cancel closes this form without undoing those changes.", "Зарим өөрчлөлт хадгалагдсан. Болих товч нь хадгалсан өөрчлөлтийг буцаахгүй.") : undefined} actions={
       <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
 
-        <button type="button" className={secondaryClass} disabled={busy} onClick={onClose}>
+        <button type="button" className={secondaryClass} disabled={busy || imagePreparing} onClick={onClose}>
 
           {t("Cancel", "Болих")}
 
         </button>
 
-        <button type="submit" form={formId} className={buttonClass} disabled={busy}>
+        <button type="submit" form={formId} className={buttonClass} disabled={busy || imagePreparing}>
 
-          {busy ? t("Saving…", "Хадгалж байна…") : item ? t("Save changes", "Өөрчлөлтийг хадгалах") : t("Create draft", "Ноорог үүсгэх")}
+          {imagePreparing ? t("Checking image…", "Зургийг шалгаж байна…") : busy ? stage === "uploading" ? t("Uploading image…", "Зураг илгээж байна…") : stage === "refreshing" ? t("Loading cover…", "Зураг татаж байна…") : t("Saving…", "Хадгалж байна…") : savedItem ? t("Save changes", "Өөрчлөлтийг хадгалах") : t("Create draft", "Ноорог үүсгэх")}
 
         </button>
 
       </div>
   }>
 
-    <form id={formId} onSubmit={submit} className="space-y-6">
+    <form ref={feedback.formRef} noValidate id={formId} onSubmit={submit} onInput={feedback.clear} className="space-y-6">
 
       <p className="text-sm leading-6 text-[#667056]">
 
-        {item ? t("Save all changes together. Slug and type cannot be changed.", "Өөрчлөлтүүдийг хамт хадгална. Хаяг болон төрлийг өөрчлөх боломжгүй.") : t("Start with a slug and a type. Add the remaining details before publishing.", "Хаяг болон төрлийг сонгоно уу. Нийтлэхээс өмнө бусад мэдээллийг нэмнэ үү.")}
+        {savedItem ? t("Save details, then upload a selected cover image. Slug and type cannot be changed.", "Мэдээллийг хадгалаад сонгосон зургийг илгээнэ. Хаяг болон төрлийг өөрчлөх боломжгүй.") : t("Start with a slug and a type. Add the remaining details before publishing.", "Хаяг болон төрлийг сонгоно уу. Нийтлэхээс өмнө бусад мэдээллийг нэмнэ үү.")}
 
       </p>
 
-      {error && <Notice error>
-
-        {error}
-
-      </Notice>}
-
-      <fieldset disabled={busy} className="space-y-6 disabled:opacity-70">
+      <fieldset disabled={busy || imagePreparing} className="space-y-6 disabled:opacity-70">
 
         <div className="grid gap-4 sm:grid-cols-2">
 
           <Field label={t("Type", "Төрөл")}>
 
-            <select className={inputClass} value={form.type} disabled={!!item} onChange={e => set("type", e.target.value as InitiativeForm["type"])}>
+            <select className={inputClass} value={form.type} disabled={!!savedItem} onChange={e => set("type", e.target.value as InitiativeForm["type"])}>
 
               <option value="EVENT">
 
@@ -106,7 +122,7 @@ export default function InitiativeEditor({ item, lang, onClose, onSaved }: { ite
 
           <Field label={t("Slug · URL name", "Хаягийн нэр")}>
 
-            <input required pattern=".*\S.*" className={inputClass} value={form.slug} disabled={!!item} onChange={e => set("slug", e.target.value)} placeholder="summer-gathering" />
+            <input name="slug" required pattern=".*\S.*" className={inputClass} value={form.slug} disabled={!!savedItem} onChange={e => set("slug", e.target.value)} placeholder="summer-gathering" />
 
           </Field>
 
@@ -132,7 +148,7 @@ export default function InitiativeEditor({ item, lang, onClose, onSaved }: { ite
 
             {(["descriptionEn", "descriptionMn"] as const).map((key, index) => <Field key={key} label={index ? "Тайлбар · Монгол" : "Description · English"}>
 
-              <textarea className={inputClass} rows={5} value={form[key]} onChange={e => set(key, e.target.value)} />
+              <textarea name={key} required={savedItem?.published} className={inputClass} rows={5} value={form[key]} onChange={e => set(key, e.target.value)} />
 
             </Field>)}
 
@@ -154,39 +170,19 @@ export default function InitiativeEditor({ item, lang, onClose, onSaved }: { ite
 
           </p>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-
-            {form.dates.map((date, index) => <div className="flex items-end gap-2" key={index}>
-
-              <div className="min-w-0 flex-1">
-
-                <Field label={`${t("Date", "Өдөр")} ${index + 1}`}>
-
-                  <input aria-label={`${t("Date", "Өдөр")} ${index + 1}`} className={inputClass} type="date" required value={date} onChange={e => set("dates", form.dates.map((v, i) => i === index ? e.target.value : v))} />
-
-                </Field>
-
-              </div>
-
-              <button type="button" className={secondaryClass} aria-label={`${t("Remove date", "Өдрийг устгах")} ${index + 1}`} onClick={() => set("dates", form.dates.filter((_, i) => i !== index))}>×</button>
-
-            </div>)}
-
-          </div>
-
-          <button type="button" className={secondaryClass} onClick={() => set("dates", [...form.dates, ""])}>+ {t("Add date", "Өдөр нэмэх")}</button>
+          <MultiDateCalendar dates={form.dates} lang={lang} onChange={dates => { set("dates", dates); feedback.clear(); }} />
 
           <div className="grid gap-4 sm:grid-cols-2">
 
             <Field label={t("Start time", "Эхлэх цаг")}>
 
-              <input className={inputClass} type="time" step="1" value={form.startTime} onChange={e => set("startTime", e.target.value)} />
+              <input name="startTime" required={savedItem?.published} className={inputClass} type="time" step="1" value={form.startTime} onChange={e => set("startTime", e.target.value)} />
 
             </Field>
 
             <Field label={t("End time", "Дуусах цаг")}>
 
-              <input className={inputClass} type="time" step="1" value={form.endTime} onChange={e => set("endTime", e.target.value)} />
+              <input name="endTime" required={savedItem?.published} className={inputClass} type="time" step="1" value={form.endTime} onChange={e => set("endTime", e.target.value)} />
 
             </Field>
 
@@ -222,13 +218,13 @@ export default function InitiativeEditor({ item, lang, onClose, onSaved }: { ite
 
             <Field label={t("Cost · CAD (blank if unspecified)", "Үнэ · CAD (тодорхойгүй бол хоосон)")}>
 
-              <input className={inputClass} type="number" min="0" step="0.01" value={form.cost} onChange={e => set("cost", e.target.value)} />
+              <input name="cost" className={inputClass} type="number" min="0" step="0.01" value={form.cost} onChange={e => set("cost", e.target.value)} />
 
             </Field>
 
             <Field label={t("Available spots (optional)", "Сул суудал (заавал биш)")}>
 
-              <input className={inputClass} type="number" min="0" step="1" value={form.spots} onChange={e => set("spots", e.target.value)} />
+              <input name="spots" className={inputClass} type="number" min="0" step="1" value={form.spots} onChange={e => set("spots", e.target.value)} />
 
             </Field>
 
@@ -246,7 +242,7 @@ export default function InitiativeEditor({ item, lang, onClose, onSaved }: { ite
           </summary>
           <div className="workspace-detail mt-4 space-y-4">
 
-            {textField("coverImage", t("Image URL or site path", "Зургийн холбоос эсвэл зам"))}
+            <CoverImagePicker item={savedItem} file={file} onSelect={value => { setFile(value); feedback.clear(); }} onPreparing={setImagePreparing} onValidationError={message => feedback.fail(message, 'input[type="file"]')} lang={lang} alt={(lang === "mn" ? form.coverImageAltMn : form.coverImageAltEn) || (lang === "mn" ? form.titleMn : form.titleEn)} />
 
             <div className="grid gap-4 sm:grid-cols-2">
 

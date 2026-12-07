@@ -5,7 +5,7 @@ export type InitiativeForm = {
   titleEn: string; titleMn: string; descriptionEn: string; descriptionMn: string;
   startTime: string; endTime: string; dates: string[]; location: string;
   registerable: boolean; cost: string; spots: string;
-  coverImage: string; coverImageAltEn: string; coverImageAltMn: string;
+  coverImageAltEn: string; coverImageAltMn: string;
 };
 export function initiativeForm(item?: Initiative): InitiativeForm {
   return {
@@ -16,7 +16,7 @@ export function initiativeForm(item?: Initiative): InitiativeForm {
     location: item?.location ?? "", registerable: item?.registerable ?? false,
     cost: item?.registrationCost == null ? "" : (item.registrationCost / 100).toFixed(2),
     spots: item?.availableSpots?.toString() ?? "",
-    coverImage: item?.coverImage ?? "", coverImageAltEn: item?.coverImageAltEn ?? "", coverImageAltMn: item?.coverImageAltMn ?? "",
+    coverImageAltEn: item?.coverImageAltEn ?? "", coverImageAltMn: item?.coverImageAltMn ?? "",
   };
 }
 const nullable = (v: string) => v.trim() || null;
@@ -29,7 +29,7 @@ export function createInitiativeBody(form: InitiativeForm): CreateInitiativeRequ
     dateList: [...form.dates].sort(), location: nullable(form.location), registerable: form.registerable,
     registrationCost: form.cost.trim() === "" ? null : Math.round(Number(form.cost) * 100),
     availableSpots: form.spots.trim() === "" ? null : Number(form.spots),
-    coverImage: nullable(form.coverImage), coverImageAltEn: nullable(form.coverImageAltEn), coverImageAltMn: nullable(form.coverImageAltMn),
+    coverImageAltEn: nullable(form.coverImageAltEn), coverImageAltMn: nullable(form.coverImageAltMn),
   };
 }
 export function initiativeChanges(item: Initiative, form: InitiativeForm): InitiativeUpdate[] {
@@ -37,7 +37,7 @@ export function initiativeChanges(item: Initiative, form: InitiativeForm): Initi
   const changes: InitiativeUpdate[] = [];
   const strings = {
     TITLE_EN: "titleEn", TITLE_MN: "titleMn", DESCRIPTION_EN: "descriptionEn", DESCRIPTION_MN: "descriptionMn",
-    LOCATION: "location", COVER_IMAGE: "coverImage", COVER_IMAGE_ALT_EN: "coverImageAltEn", COVER_IMAGE_ALT_MN: "coverImageAltMn",
+    LOCATION: "location", COVER_IMAGE_ALT_EN: "coverImageAltEn", COVER_IMAGE_ALT_MN: "coverImageAltMn",
   } as const;
   for (const [category, key] of Object.entries(strings) as [keyof typeof strings, typeof strings[keyof typeof strings]][]) {
     if ((item[key] ?? "") !== (body[key] ?? "")) changes.push({ category, stringVal: body[key] ?? "" });

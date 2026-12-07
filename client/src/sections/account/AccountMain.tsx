@@ -14,7 +14,7 @@ export default function AccountMain({ lang }: { lang: "en" | "mn" }) {
 
     {loading || !user ? <SessionState lang={lang} error={sessionError} retry={refreshAuth} /> : <div className="space-y-5">
 
-      <div className="grid items-start gap-5 lg:grid-cols-2">
+      <div className="grid items-stretch gap-5 lg:grid-cols-2">
 
         <ProfileSection user={user} copy={copy.profile} onUserChanged={() => void refreshAuth()} />
 

@@ -1,74 +1,33 @@
+import InitiativeImage from "../../../components/media/InitiativeImage";
 import { memo } from "react";
-
+import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import type { Lang, UpcomingEventItem } from "../types";
+import { directoryCopy } from "../content/directoryCopy";
+import { useEventEntrance } from "../hooks/useEventEntrance";
 
-import type { EventsCopy, UpcomingEventItem } from "../types";
+type Props = { event: UpcomingEventItem; lang: Lang; index: number; past?: boolean };
 
-type Props = {
-  event: UpcomingEventItem;
-  copy: EventsCopy;
-  index: number;
-};
-
-function UpcomingEventCard({ event, copy, index }: Props) {
+function UpcomingEventCard({ event, lang, index, past = false }: Props) {
+  const copy = directoryCopy[lang];
+  const entrance = useEventEntrance();
   return (
-    <Link
-      to={event.href}
-      aria-label={`${copy.viewEvent}: ${event.title}`}
-      className="group block w-full overflow-hidden border border-[#303824] bg-white transition duration-300 motion-safe:hover:-translate-y-1 hover:shadow-[0_16px_38px_rgba(48,56,36,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#687255]/40"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden bg-[#303824]">
-        <img
-          src={event.imageSrc}
-          alt={event.imageAlt}
-          width={760}
-          height={475}
-          loading={index === 0 ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={index === 0 ? "high" : "auto"}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.025]"
-        />
-
-        <div className="absolute inset-0 bg-black/8" />
-      </div>
-
-      <div className="p-5 text-[#303824] sm:p-6">
-        <p className="text-[10px] font-semibold leading-5 text-[#9a7b26]">
-          {event.date}
-
-          {event.time && (
-            <>
-              <span className="mx-2 text-[#9a7b26]/45">·</span>
-
-              {event.time}
-            </>
-          )}
-        </p>
-
-        <h2 className="mt-2 line-clamp-2 text-xl font-normal leading-tight tracking-tight sm:text-2xl">
-          {event.title}
-        </h2>
-
-        {event.location && (
-          <p className="mt-2 line-clamp-1 text-[11px] leading-5 text-[#59604d]">
-            {event.location}
-          </p>
-        )}
-
-
-        <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.16em]">
-          {copy.viewEvent}
-
-          <span
-            aria-hidden="true"
-            className="ml-2 inline-block transition-transform duration-200 motion-safe:group-hover:translate-x-1"
-          >
-            →
-          </span>
-        </p>
-      </div>
-    </Link>
+    <motion.div {...entrance}>
+      <Link to={event.href} className={"group flex min-w-0 items-center gap-3 border p-3 text-[#303824] transition-colors duration-500 motion-reduce:duration-0 hover:border-[#9a7b26]/45 hover:bg-[#fffdf7] sm:gap-5 sm:p-4 " + (past ? "border-[#303824]/10 bg-[#f5f0e6]/50" : "border-[#b8953b] bg-[#fffdf5] shadow-[inset_3px_0_0_#b8953b]")}>
+        <div className="h-22 w-22 shrink-0 overflow-hidden bg-[#e7e1d3] sm:h-26 sm:w-34">
+          <InitiativeImage lang={lang} src={event.imageSrc} alt={event.imageAlt} width={272} height={208}
+            loading={index === 0 && !past ? "eager" : "lazy"} decoding="async"
+            className="h-full w-full object-cover" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className={"line-clamp-2 text-xs font-medium leading-5 " + (past ? "text-[#667056]" : "text-[#8a6c22]")}>{event.date || copy.schedulePending}</p>
+          {event.time && <p className="text-xs leading-5 text-[#667056]">{event.time}</p>}
+          <h3 className="mt-1 line-clamp-2 break-words text-base font-semibold leading-snug sm:text-lg">{event.title}</h3>
+          {event.location && <p className="mt-1 line-clamp-1 text-xs leading-5 text-[#667056] sm:text-sm">{event.location}</p>}
+          {!past && !event.registerable && <p className="mt-1 text-xs text-[#667056]">{copy.closed}</p>}
+        </div>
+      </Link>
+    </motion.div>
   );
 }
-
 export default memo(UpcomingEventCard);

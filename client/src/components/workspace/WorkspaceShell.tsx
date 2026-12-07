@@ -1,8 +1,10 @@
+import { useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 import { siteMedia } from "../../media/siteMedia";
 import type { Lang } from "../../context/language";
 
 export function WorkspaceShell({ title, description, actions, children, wide = false }: { title: string; description?: string; actions?: ReactNode; children: ReactNode; wide?: boolean }) {
+  const { pathname } = useLocation();
   return <div className="workspace relative isolate min-h-screen bg-[#26301f] text-[#27301d]">
 
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10">
@@ -15,7 +17,7 @@ export function WorkspaceShell({ title, description, actions, children, wide = f
 
     </div>
 
-    <div className={`mx-auto px-4 pb-16 pt-28 sm:px-7 sm:pt-32 ${wide ? "max-w-7xl" : "max-w-5xl"}`}>
+    <div key={pathname} className={`workspace-entry mx-auto px-4 pb-16 pt-28 sm:px-7 sm:pt-32 ${wide ? "max-w-7xl" : "max-w-5xl"}`}>
 
       <header className="mb-6 flex flex-wrap items-end justify-between gap-5 py-3 sm:mb-8">
 

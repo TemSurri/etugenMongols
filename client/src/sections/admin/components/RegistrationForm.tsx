@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useFormFeedback } from "../../../components/workspace/useFormFeedback";
+import { useId, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "../../../context/language";
 import { createRegistration, updateRegistration } from "../../registrations/api";
 import type { Participant, Registration } from "../../registrations/contracts";
-import { Field, Notice } from "./AdminUi";
+import { AdminDialog, Field } from "./AdminUi";
 import { buttonClass, inputClass, requestError, secondaryClass, tr } from "../model/adminUi";
 
 export default function RegistrationForm({ initiativeId, registration, lang, onSaved, onCancel, onBusy }: { initiativeId: string; registration?: Registration; lang: Lang; onSaved: (value: Registration) => void; onCancel: () => void; onBusy: (busy: boolean) => void }) {
@@ -11,24 +12,23 @@ export default function RegistrationForm({ initiativeId, registration, lang, onS
   const [people, setPeople] = useState(() => (registration?.registrants ?? [{ firstName: "", lastName: "", email: "" }]).map(p => ({ ...p, key: crypto.randomUUID() })));
   const [busy, setBusy] = useState(false);
   const lock = useRef(false);
-  const [error, setError] = useState("");
-  const formRef = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    formRef.current?.scrollIntoView({ block: "nearest" });
-    formRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true });
-  }, []);
+  const feedback = useFormFeedback();
+  const formId = useId();
+  const setError = feedback.fail;
   async function save(e: FormEvent) {
     e.preventDefault();
     if (lock.current) return;
+    feedback.clear();
+    if (!feedback.validate()) return;
     if (!people.length || people.some(p => !p.firstName.trim() || !p.lastName.trim()) || (!registration && (!payee.firstName.trim() || !payee.lastName.trim()))) {
       setError(t("Add at least one participant and complete the names.", "Дор хаяж нэг оролцогч нэмээд нэрийг бөглөнө үү.")); return;
     }
     const payeeId = payee.userId.trim() ? Number(payee.userId) : null;
     if (payeeId !== null && (!Number.isSafeInteger(payeeId) || payeeId <= 0)) {
-      setError(t("Enter a valid account ID or leave it blank.", "Бүртгэлийн ID-г зөв оруулах эсвэл хоосон үлдээнэ үү.")); return;
+      setError(t("Enter a valid account ID or leave it blank.", "Бүртгэлийн ID-г зөв оруулах эсвэл хоосон үлдээнэ үү."), '[name="userId"]'); return;
     }
     const registrants: Participant[] = people.map(p => ({ firstName: p.firstName.trim(), lastName: p.lastName.trim(), email: p.email?.trim() || null }));
-    lock.current = true; setBusy(true); onBusy(true); setError("");
+    lock.current = true; setBusy(true); onBusy(true); feedback.clear();
     try {
       const result = registration
         ? await updateRegistration(registration.id, { type: "UPDATE_REGISTRANTS", newRegistrantList: registrants })
@@ -37,15 +37,17 @@ export default function RegistrationForm({ initiativeId, registration, lang, onS
     } catch (err) { setError(requestError(err, lang)); }
     finally { lock.current = false; setBusy(false); onBusy(false); }
   }
-  return <form ref={formRef} onSubmit={save} className="space-y-5 rounded-xl border border-[#9a7b26]/25 bg-[#f8f3e8] p-4 sm:p-6">
-
-    <h3 className="text-lg font-semibold">
-      {registration ? t("Edit participants", "Оролцогчдыг засах") : t("New registration", "Шинэ бүртгэл")}
-    </h3>
-
-    {error && <Notice error>
-      {error}
-    </Notice>}
+  return <AdminDialog title={registration ? t("Edit participants", "Оролцогчдыг засах") : t("New registration", "Шинэ бүртгэл")} lang={lang} busy={busy} onClose={onCancel} error={feedback.error} errorRef={feedback.errorRef} actions={
+    <div className="flex flex-wrap justify-end gap-3">
+      <button className={secondaryClass} type="button" disabled={busy} onClick={onCancel}>
+        {t("Cancel", "Болих")}
+      </button>
+      <button type="submit" form={formId} className={buttonClass} disabled={busy}>
+        {busy ? t("Saving…", "Хадгалж байна…") : registration ? t("Save participants", "Оролцогчдыг хадгалах") : t("Create registration", "Бүртгэл үүсгэх")}
+      </button>
+    </div>
+  }>
+  <form ref={feedback.formRef} id={formId} noValidate onInput={feedback.clear} onSubmit={save} className="space-y-5">
 
     <fieldset disabled={busy} className="space-y-5">
 
@@ -56,11 +58,11 @@ export default function RegistrationForm({ initiativeId, registration, lang, onS
         <div className="grid gap-3 sm:grid-cols-2">
 
           <Field label={t("First name", "Нэр")}>
-            <input className={inputClass} required value={payee.firstName} onChange={e => setPayee({ ...payee, firstName: e.target.value })} />
+            <input name="payeeFirstName" pattern=".*\S.*" className={inputClass} required value={payee.firstName} onChange={e => setPayee({ ...payee, firstName: e.target.value })} />
           </Field>
 
           <Field label={t("Last name", "Овог")}>
-            <input className={inputClass} required value={payee.lastName} onChange={e => setPayee({ ...payee, lastName: e.target.value })} />
+            <input name="payeeLastName" pattern=".*\S.*" className={inputClass} required value={payee.lastName} onChange={e => setPayee({ ...payee, lastName: e.target.value })} />
           </Field>
 
           <Field label={t("Email", "И-мэйл")}>
@@ -68,7 +70,7 @@ export default function RegistrationForm({ initiativeId, registration, lang, onS
           </Field>
 
           <Field label={t("Account ID (optional)", "Бүртгэлийн ID (заавал биш)")}>
-            <input type="number" min="1" step="1" className={inputClass} value={payee.userId} onChange={e => setPayee({ ...payee, userId: e.target.value })} />
+            <input name="userId" type="number" min="1" step="1" className={inputClass} value={payee.userId} onChange={e => setPayee({ ...payee, userId: e.target.value })} />
           </Field>
 
         </div>
@@ -97,7 +99,7 @@ export default function RegistrationForm({ initiativeId, registration, lang, onS
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             {(["firstName", "lastName", "email"] as const).map(field => <Field key={field} label={field === "firstName" ? t("First name", "Нэр") : field === "lastName" ? t("Last name", "Овог") : t("Email (optional)", "И-мэйл (заавал биш)")}>
-              <input className={inputClass} type={field === "email" ? "email" : "text"} required={field !== "email"} value={person[field] ?? ""} onChange={e => setPeople(current => current.map(p => p.key === person.key ? { ...p, [field]: e.target.value } : p))} />
+              <input className={inputClass} type={field === "email" ? "email" : "text"} pattern={field === "email" ? undefined : ".*\\S.*"} required={field !== "email"} value={person[field] ?? ""} onChange={e => setPeople(current => current.map(p => p.key === person.key ? { ...p, [field]: e.target.value } : p))} />
             </Field>)}
           </div>
         </div>)}
@@ -108,14 +110,8 @@ export default function RegistrationForm({ initiativeId, registration, lang, onS
 
     </fieldset>
 
-    <div className="flex flex-wrap justify-end gap-3">
-      <button className={secondaryClass} type="button" disabled={busy} onClick={onCancel}>
-        {t("Cancel", "Болих")}
-      </button>
-      <button className={buttonClass} disabled={busy}>
-        {busy ? t("Saving…", "Хадгалж байна…") : registration ? t("Save participants", "Оролцогчдыг хадгалах") : t("Create registration", "Бүртгэл үүсгэх")}
-      </button>
-    </div>
 
-  </form>;
+
+  </form>
+  </AdminDialog>;
 }

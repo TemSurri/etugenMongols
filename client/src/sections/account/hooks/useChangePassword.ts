@@ -1,5 +1,6 @@
+import { useFormFeedback } from "../../../components/workspace/useFormFeedback";
 import axios from "axios";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { isValidPassword } from "../utils/isValidPassword";
 
 import { changePassword } from "../api/accountApi";
@@ -21,26 +22,29 @@ export function useChangePassword({
 }: UseChangePasswordOptions) {
   const [loading, setLoading] = useState(false);
 
-  const [error, setError] = useState<string | null>(null);
+  const feedback = useFormFeedback();
+  const lock = useRef(false);
 
   const [success, setSuccess] = useState(false);
 
   const submit = async (form: ChangePasswordFormData): Promise<boolean> => {
-    setError(null);
+    if (lock.current) return false;
+    feedback.clear();
     setSuccess(false);
 
     if (form.newPassword !== form.confirmPassword) {
-      setError(passwordMismatchMessage);
+      feedback.fail(passwordMismatchMessage, '[name="confirmPassword"]');
 
       return false;
     }
 
     if (!isValidPassword(form.newPassword)) {
-      setError(weakPasswordMessage);
+      feedback.fail(weakPasswordMessage, '[name="newPassword"]');
 
       return false;
     }
 
+    lock.current = true;
     setLoading(true);
 
     try {
@@ -55,13 +59,14 @@ export function useChangePassword({
       return true;
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 400) {
-        setError(incorrectPasswordMessage);
+        feedback.fail(incorrectPasswordMessage, '[name="currentPassword"]');
       } else {
-        setError(genericErrorMessage);
+        feedback.fail(genericErrorMessage);
       }
 
       return false;
     } finally {
+      lock.current = false;
       setLoading(false);
     }
   };
@@ -69,7 +74,8 @@ export function useChangePassword({
   return {
     submit,
     loading,
-    error,
+    error: feedback.error,
+    feedback,
     success,
   };
 }

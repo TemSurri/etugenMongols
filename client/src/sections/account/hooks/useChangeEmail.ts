@@ -1,5 +1,6 @@
+import { useFormFeedback } from "../../../components/workspace/useFormFeedback";
 import axios from "axios";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { changeEmail } from "../api/accountApi";
 
@@ -9,21 +10,25 @@ interface UseChangeEmailOptions {
   emailMismatchMessage: string;
   invalidEmailMessage: string;
   genericErrorMessage: string;
+  emailInUseMessage: string;
 }
 
 export function useChangeEmail({
   emailMismatchMessage,
   invalidEmailMessage,
   genericErrorMessage,
+  emailInUseMessage,
 }: UseChangeEmailOptions) {
   const [loading, setLoading] = useState(false);
 
-  const [error, setError] = useState<string | null>(null);
+  const feedback = useFormFeedback();
+  const lock = useRef(false);
 
   const [success, setSuccess] = useState(false);
 
   async function submit(form: ChangeEmailFormData): Promise<boolean> {
-    setError(null);
+    if (lock.current) return false;
+    feedback.clear();
     setSuccess(false);
 
     const newEmail = form.newEmail.trim().toLowerCase();
@@ -31,13 +36,13 @@ export function useChangeEmail({
     const confirmEmail = form.confirmEmail.trim().toLowerCase();
 
     if (!newEmail || !confirmEmail) {
-      setError(invalidEmailMessage);
+      feedback.fail(invalidEmailMessage, '[name="newEmail"]');
 
       return false;
     }
 
     if (newEmail !== confirmEmail) {
-      setError(emailMismatchMessage);
+      feedback.fail(emailMismatchMessage, '[name="confirmEmail"]');
 
       return false;
     }
@@ -45,11 +50,12 @@ export function useChangeEmail({
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(newEmail)) {
-      setError(invalidEmailMessage);
+      feedback.fail(invalidEmailMessage, '[name="newEmail"]');
 
       return false;
     }
 
+    lock.current = true;
     setLoading(true);
 
     try {
@@ -62,15 +68,16 @@ export function useChangeEmail({
       return true;
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 409) {
-        setError("That email address is already in use.");
+        feedback.fail(emailInUseMessage, '[name="newEmail"]');
 
         return false;
       }
 
-      setError(genericErrorMessage);
+      feedback.fail(genericErrorMessage);
 
       return false;
     } finally {
+      lock.current = false;
       setLoading(false);
     }
   }
@@ -78,7 +85,8 @@ export function useChangeEmail({
   return {
     submit,
     loading,
-    error,
+    error: feedback.error,
+    feedback,
     success,
   };
 }

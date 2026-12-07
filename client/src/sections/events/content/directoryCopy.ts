@@ -1,0 +1,38 @@
+import type { Lang } from "../types";
+
+export const directoryCopy = {
+  en: {
+    aboutTitle: "About our events",
+    naadamLabel: "Naadam celebrations", winterLabel: "winter and Christmas gatherings",
+    aboutBody: "From {naadam} and {winter} to cultural performances and community gatherings, our events bring people together throughout the year. Join us to celebrate Mongolian traditions, meet new friends, and share memorable moments with our community.",
+    title: "Community events", intro: "Come together. Celebrate our culture. Make memories.",
+    upcoming: "Upcoming events", past: "Past events", noPast: "No past events are listed yet.",
+    noUpcoming: "No upcoming events are listed yet. Check back for our next gathering.",
+    noMatches: "No events in this section on the selected date.",
+    more: "See more", all: "Show all events", onDate: "Events on", calendar: "Event calendar",
+    calendarHint: "Select a marked date to find its events.", previous: "Previous month", next: "Next month",
+    today: "This month", eventDate: "Events scheduled", noMonth: "No events listed this month.",
+    explore: "Explore our community", galleryBody: "Discover moments from our past events, celebrations, and community gatherings.",
+    galleryLink: "Explore the gallery", communityAlt: "Our community celebrating Mongolian culture",
+    closed: "Registration closed", schedulePending: "Dates to be announced", retry: "Try again",
+    refreshError: "Couldn’t refresh. Showing the last loaded events.",
+    calendarUnavailable: "The calendar will be available when events have loaded.",
+  },
+  mn: {
+    aboutTitle: "Манай арга хэмжээний тухай",
+    naadamLabel: "Наадмын баяр", winterLabel: "өвлийн болон Зул сарын уулзалтаас",
+    aboutBody: "{naadam}, {winter} эхлээд урлагийн тоглолт, хамт олны уулзалт хүртэл бид жилийн турш хүмүүсийг нэгтгэх олон төрлийн арга хэмжээ зохион байгуулдаг. Монгол уламжлалаа тэмдэглэж, шинэ найз нөхөдтэй болж, хамт олонтойгоо дурсамжтай мөчүүдийг хуваалцаарай.",
+    title: "Хамт олны арга хэмжээнүүд", intro: "Хамтдаа цуглаж, соёлоо тэмдэглэн, дурсамж бүтээцгээе.",
+    upcoming: "Удахгүй болох арга хэмжээ", past: "Өнгөрсөн арга хэмжээ", noPast: "Өнгөрсөн арга хэмжээ хараахан бүртгэгдээгүй байна.",
+    noUpcoming: "Одоогоор удахгүй болох арга хэмжээ алга. Дараагийн уулзалтын мэдээллийг хүлээнэ үү.",
+    noMatches: "Сонгосон өдөр энэ хэсэгт арга хэмжээ алга.",
+    more: "Цааш үзэх", all: "Бүх арга хэмжээг үзэх", onDate: "Сонгосон өдөр", calendar: "Арга хэмжээний хуанли",
+    calendarHint: "Тэмдэглэсэн өдрийг сонгож арга хэмжээг үзнэ үү.", previous: "Өмнөх сар", next: "Дараагийн сар",
+    today: "Энэ сар", eventDate: "Арга хэмжээтэй өдөр", noMonth: "Энэ сард арга хэмжээ бүртгэгдээгүй байна.",
+    explore: "Манай хамт олонтой танилцаарай", galleryBody: "Өмнөх арга хэмжээ, баяр ёслол, хамт олны уулзалтуудын дурсамжтай мөчүүдийг үзээрэй.",
+    galleryLink: "Зургийн сан үзэх", communityAlt: "Монгол соёлоо тэмдэглэж буй манай хамт олон",
+    closed: "Бүртгэл хаалттай", schedulePending: "Өдрийг удахгүй зарлана", retry: "Дахин оролдох",
+    refreshError: "Мэдээллийг шинэчилж чадсангүй. Өмнөх мэдээллийг харуулж байна.",
+    calendarUnavailable: "Арга хэмжээнүүд ачаалагдсаны дараа хуанли харагдана.",
+  },
+} as const satisfies Record<Lang, Record<string, string>>;

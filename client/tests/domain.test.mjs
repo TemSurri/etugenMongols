@@ -59,11 +59,12 @@ test("initiative editor preserves drafts, typed batches and local schedules",()=
   const draft={...event,titleEn:null,titleMn:null,descriptionEn:null,descriptionMn:null,startTime:null,endTime:null,dates:[],location:null,published:false};
   assert.equal(isApiEvent(draft),true);
   assert.deepEqual(initiativeChanges(event,initiativeForm(event)),[]);
-  const form={...initiativeForm(event),startTime:"12:00",titleEn:" New ",dates:["2026-07-02","2026-07-01"],registerable:false,spots:"0",coverImage:""};
+  const form={...initiativeForm(event),startTime:"12:00",titleEn:" New ",dates:["2026-07-02","2026-07-01"],registerable:false,spots:"0"};
   assert.deepEqual(initiativeChanges({...event,coverImage:"old.jpg"},form),[
-    {category:"TITLE_EN",stringVal:"New"},{category:"COVER_IMAGE",stringVal:""},{category:"DATES",datesVal:["2026-07-01","2026-07-02"]},{category:"REGISTERABLE",booleanVal:false},{category:"AVAILABLE_SPOTS",integerVal:0}
+    {category:"TITLE_EN",stringVal:"New"},{category:"DATES",datesVal:["2026-07-01","2026-07-02"]},{category:"REGISTERABLE",booleanVal:false},{category:"AVAILABLE_SPOTS",integerVal:0}
   ]);
   const body=createInitiativeBody(form);
+  assert.equal("coverImage" in body,false);
   assert.equal(body.registrationCost,2500);assert.equal(body.startsAt,"12:00");assert.deepEqual(body.dateList,["2026-07-01","2026-07-02"]);
   assert.match(formatDates(["2026-07-01"],"en"),/Jul 1, 2026/);
   assert.match(formatSession("12:00:00","14:00:00","en"),/12:00/);

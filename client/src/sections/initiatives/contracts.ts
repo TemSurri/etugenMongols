@@ -21,14 +21,14 @@ export type Initiative = {
   coverImageAltMn: string | null;
 };
 
-export type CreateInitiativeRequest = Omit<Initiative, "id" | "published" | "startTime" | "endTime" | "dates"> & {
+export type CreateInitiativeRequest = Omit<Initiative, "id" | "published" | "startTime" | "endTime" | "dates" | "coverImage"> & {
   startsAt: string | null;
   endsAt: string | null;
   dateList: string[];
 };
 
 export type InitiativeUpdate =
-  | { category: "TITLE_EN" | "TITLE_MN" | "DESCRIPTION_EN" | "DESCRIPTION_MN" | "LOCATION" | "COVER_IMAGE" | "COVER_IMAGE_ALT_EN" | "COVER_IMAGE_ALT_MN"; stringVal: string }
+  | { category: "TITLE_EN" | "TITLE_MN" | "DESCRIPTION_EN" | "DESCRIPTION_MN" | "LOCATION" | "COVER_IMAGE_ALT_EN" | "COVER_IMAGE_ALT_MN"; stringVal: string }
   | { category: "START_TIME" | "END_TIME"; timeVal: string | null }
   | { category: "DATES"; datesVal: string[] }
   | { category: "PUBLISHED" | "REGISTERABLE"; booleanVal: boolean }

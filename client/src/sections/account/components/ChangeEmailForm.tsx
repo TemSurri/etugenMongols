@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
+import { useLanguage } from "../../../context/useLanguage";
+import { useId, useState, type FormEvent } from "react";
 
 import { useChangeEmail } from "../hooks/useChangeEmail";
 
@@ -24,20 +26,25 @@ interface ChangeEmailFormProps {
 }
 
 export function ChangeEmailForm({ copy, onCancel }: ChangeEmailFormProps) {
+  const formId = useId();
+  const { lang } = useLanguage();
   const [newEmail, setNewEmail] = useState("");
 
   const [confirmEmail, setConfirmEmail] = useState("");
 
-  const { submit, loading, error, success } = useChangeEmail({
+  const { submit, loading, error, success, feedback: { formRef, errorRef, clear, validate } } = useChangeEmail({
     emailMismatchMessage: copy.emailMismatch,
 
     invalidEmailMessage: copy.invalidEmail,
 
     genericErrorMessage: copy.genericError,
+    emailInUseMessage: lang === "mn" ? "Энэ и-мэйл хаяг бүртгэлтэй байна." : "That email address is already in use.",
   });
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    clear();
+    if (!validate()) return;
 
     const requested = await submit({
       newEmail,
@@ -51,8 +58,32 @@ export function ChangeEmailForm({ copy, onCancel }: ChangeEmailFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <WorkspaceDialog title={copy.changeEmail} lang={lang} busy={loading} onClose={onCancel} error={error} errorRef={errorRef} actions={
+      <div className="flex flex-wrap justify-end gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={loading}
+          className="workspace-button-secondary"
+        >
+          {copy.cancel}
+        </button>
+
+        <button
+          type="submit"
+          form={formId}
+          disabled={loading}
+          className="workspace-button"
+        >
+          {loading ? copy.changingEmail : copy.changeEmail}
+        </button>
+
+
+      </div>
+    }>
+    <form ref={formRef} id={formId} noValidate onInput={clear} onSubmit={handleSubmit} className="space-y-4">
       <EmailField
+        name="newEmail"
         label={copy.newEmail}
         value={newEmail}
         onChange={setNewEmail}
@@ -60,13 +91,12 @@ export function ChangeEmailForm({ copy, onCancel }: ChangeEmailFormProps) {
       />
 
       <EmailField
+        name="confirmEmail"
         label={copy.confirmEmail}
         value={confirmEmail}
         onChange={setConfirmEmail}
         disabled={loading}
       />
-
-      {error && <p className="text-sm text-red-600">{error}</p>}
 
       {success && (
         <p className="text-sm font-medium text-green-700">
@@ -74,54 +104,14 @@ export function ChangeEmailForm({ copy, onCancel }: ChangeEmailFormProps) {
         </p>
       )}
 
-      <div className="flex gap-3 pt-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="
-                        rounded-lg
-                        bg-[#27301d]
-                        px-4
-                        py-2
-                        text-sm
-                        font-medium
-                        text-white
-                        transition
-                        hover:bg-[#9a7b26]
-                        disabled:cursor-not-allowed
-                        disabled:opacity-50
-                    "
-        >
-          {loading ? copy.changingEmail : copy.changeEmail}
-        </button>
 
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={loading}
-          className="
-                        rounded-lg
-                        border
-                        border-[#27301d]/20
-                        px-4
-                        py-2
-                        text-sm
-                        font-medium
-                        text-[#27301d]
-                        transition
-                        hover:bg-[#27301d]/5
-                        disabled:cursor-not-allowed
-                        disabled:opacity-50
-                    "
-        >
-          {copy.cancel}
-        </button>
-      </div>
     </form>
+    </WorkspaceDialog>
   );
 }
 
 interface EmailFieldProps {
+  name: string;
   label: string;
   value: string;
 
@@ -130,7 +120,8 @@ interface EmailFieldProps {
   disabled: boolean;
 }
 
-function EmailField({ label, value, onChange, disabled }: EmailFieldProps) {
+function EmailField({
+  name, label, value, onChange, disabled }: EmailFieldProps) {
   return (
     <label className="block">
       <span className="mb-1 block text-sm font-medium text-[#27301d]">
@@ -138,6 +129,7 @@ function EmailField({ label, value, onChange, disabled }: EmailFieldProps) {
       </span>
 
       <input
+          name={name}
         type="email"
         value={value}
         onChange={(event) => onChange(event.target.value)}

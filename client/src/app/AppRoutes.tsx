@@ -51,6 +51,7 @@ const EventRegistrationPage = lazy(
       "../sections/payments/event-registration/pages/EventRegistrationPage"
     ),
 );
+const ProgramDetailPage = lazy(() => import("../sections/programs/pages/ProgramDetailPage"));
 const ProgramsPage = lazy(
   () => import("../sections/programs/pages/ProgramsPage"),
 );
@@ -62,6 +63,7 @@ export default function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/about/story" element={<StoryPage />} />
         <Route path="/programs" element={<ProgramsPage />} />
+        <Route path="/programs/:slug" element={<ProgramDetailPage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:id" element={<EventDetailPage />} />
         <Route path="/gallery/:id" element={<GalleryDetailPage />} />

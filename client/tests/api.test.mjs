@@ -132,7 +132,7 @@ test("initiative requests use current routes and one typed update batch",async()
   globalThis.window={dispatchEvent:()=>true};
   try {
     const list=await capture(admin.getAdminInitiatives,{data:[event]});
-    assert.equal(list.config.url,"/initiatives/admin/events");assert.deepEqual(list.result,[event]);
+    assert.equal(list.config.url,"/initiatives/admin/programs");assert.deepEqual(list.result,[event]);
     const payload={slug:"new",type:"PROGRAM",dateList:[],startsAt:null,endsAt:null,registerable:false};
     const create=await capture(()=>admin.createInitiative(payload),{data:event});
     assert.equal(create.config.url,"/initiatives/admin/create");assert.equal(create.config.method,"post");assert.deepEqual(payloadOf(create.config),payload);

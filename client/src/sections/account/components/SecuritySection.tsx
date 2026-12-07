@@ -1,3 +1,4 @@
+import { AnimatePresence } from "framer-motion";
 import { useState } from "react";
 
 import { ChangeEmailForm } from "./ChangeEmailForm";
@@ -69,37 +70,23 @@ export function SecuritySection({ email, copy }: SecuritySectionProps) {
                   setEditingEmail(true);
                   setEditingPassword(false);
                 }}
-                className="
-                                    rounded-lg
-                                    border
-                                    border-[#27301d]/20
-                                    px-4
-                                    py-2
-                                    text-sm
-                                    font-medium
-                                    text-[#27301d]
-                                    transition
-                                    hover:bg-[#27301d]
-                                    hover:text-white
-                                "
+                className="workspace-button-secondary account-action"
               >
                 {copy.changeEmail}
               </button>
             )}
           </div>
 
-          {editingEmail && (
-            <div className="workspace-reveal mt-5">
+          <AnimatePresence initial={false}>{editingEmail && (
               <ChangeEmailForm
                 copy={copy}
                 onCancel={() => setEditingEmail(false)}
               />
-            </div>
-          )}
+          )}</AnimatePresence>
         </div>
 
         <div className="py-3">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm font-medium text-[#667056]">
               {copy.changePassword}
             </p>
@@ -111,33 +98,19 @@ export function SecuritySection({ email, copy }: SecuritySectionProps) {
                   setEditingPassword(true);
                   setEditingEmail(false);
                 }}
-                className="
-                                    rounded-lg
-                                    border
-                                    border-[#27301d]/20
-                                    px-4
-                                    py-2
-                                    text-sm
-                                    font-medium
-                                    text-[#27301d]
-                                    transition
-                                    hover:bg-[#27301d]
-                                    hover:text-white
-                                "
+                className="workspace-button-secondary account-action"
               >
                 {copy.changePassword}
               </button>
             )}
           </div>
 
-          {editingPassword && (
-            <div className="mt-5">
+          <AnimatePresence initial={false}>{editingPassword && (
               <ChangePasswordForm
                 copy={copy}
                 onCancel={() => setEditingPassword(false)}
               />
-            </div>
-          )}
+          )}</AnimatePresence>
         </div>
       </div>
     </section>

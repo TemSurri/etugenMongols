@@ -20,6 +20,7 @@ export type UpcomingEventItem = {
   imageAlt: string;
 
   date: string;
+  dates: string[];
   time?: string;
 
   location?: string;

@@ -66,7 +66,7 @@ export default function DesktopNavigation({
               <DropdownChevron className="group-hover:rotate-180 group-focus-within:rotate-180" />
             </button>
 
-            <div className="invisible absolute left-1/2 top-full z-50 mt-4 w-60 -translate-x-1/2 border border-[#efe7d4] bg-white p-2 opacity-0 shadow-[0_20px_48px_rgba(39,48,29,0.12)] transition-all duration-150 group-hover:visible group-hover:mt-3 group-hover:opacity-100 group-focus-within:visible group-focus-within:mt-3 group-focus-within:opacity-100">
+            <div className="navigation-dropdown invisible absolute left-1/2 top-full z-50 mt-4 -translate-x-1/2 opacity-0 transition-all duration-150 group-hover:visible group-hover:mt-3 group-hover:opacity-100 group-focus-within:visible group-focus-within:mt-3 group-focus-within:opacity-100">
               <div className="absolute -top-4 left-0 h-4 w-full" />
 
               {item.children?.map((child) => {

@@ -55,14 +55,14 @@ function Hero({ lang }: HeroProps) {
 
   return (
     <main className="overflow-hidden bg-white text-[#27301d]">
-      <section className="flex min-h-screen flex-col bg-white pt-16 md:pt-20">
+      <section className="flex min-h-svh flex-col bg-white pt-20 sm:pt-24">
         <HeroSlowScroll pauseText={copy.pause} pausedText={copy.paused} />
 
         <motion.div
           variants={fadeIn}
           initial="hidden"
           animate="show"
-          className="mx-auto flex max-w-4xl flex-1 flex-col items-center justify-start px-6 pb-8 pt-[4.5rem] text-center md:justify-center md:px-10 md:py-6"
+          className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-6 py-8 text-center md:px-10"
         >
           <div className="flex justify-center gap-3">
             <img
@@ -102,14 +102,7 @@ function Hero({ lang }: HeroProps) {
         id="learn-more"
         className="scroll-mt-0 bg-white px-6 py-14 md:px-10 md:py-18"
       >
-        <motion.div
-          variants={fadeIn}
-          initial="hidden"
-          whileInView="show"
-          viewport={{
-            once: true,
-            amount: 0.2,
-          }}
+        <div
           className="mx-auto grid max-w-6xl lg:grid-cols-2"
         >
           <FeaturedVideo className="order-1" />
@@ -151,7 +144,7 @@ function Hero({ lang }: HeroProps) {
               },
             ]}
           />
-        </motion.div>
+        </div>
       </section>
     </main>
   );
@@ -208,7 +201,7 @@ function HeroSlowScroll({
   };
 
   return (
-    <div className="relative h-[36vh] min-h-[17.5rem] overflow-hidden bg-[#27301d] md:h-[49vh] md:min-h-[25rem]">
+    <div className="relative h-[36svh] min-h-[17.5rem] shrink-0 overflow-hidden bg-[#27301d] md:h-[49svh] md:min-h-[25rem]">
       <style>
         {`
           @keyframes etugenHeroScroll {
@@ -416,54 +409,12 @@ function SingleImage({ className = "" }: { className?: string }) {
 }
 
 function FeaturedVideo({ className = "" }: { className?: string }) {
-  const [showVideo, setShowVideo] = useState(false);
-
-  const hasVideo = FEATURED_VIDEO_ID.trim().length > 0;
-
-  return (
-    <div
-      className={`flex min-h-[20rem] items-center justify-center bg-white p-3 lg:min-h-[25rem] ${className}`}
-    >
-      <div className="relative aspect-video w-full overflow-hidden bg-[#27301d]">
-        {showVideo && hasVideo ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${FEATURED_VIDEO_ID}?autoplay=1&rel=0`}
-            title="Etugen Mongols featured event video"
-            loading="lazy"
-            className="h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => hasVideo && setShowVideo(true)}
-            className="group h-full w-full"
-            aria-label="Play featured event video"
-          >
-            <img
-              src={`https://i.ytimg.com/vi/${FEATURED_VIDEO_ID}/maxresdefault.jpg`}
-              alt="Etugen Mongols featured event video"
-              width={1280}
-              height={720}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full scale-[1.08] object-cover opacity-90 transition-opacity group-hover:opacity-100"
-              onError={(event) => {
-                event.currentTarget.src = homeMedia.feature;
-              }}
-            />
-
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#27301d] shadow-lg">
-                <span className="ml-1 text-base">▶</span>
-              </span>
-            </span>
-          </button>
-        )}
-      </div>
-    </div>
-  );
+  return <div className={"relative aspect-video w-full self-center overflow-hidden " + className}>
+    <iframe src={"https://www.youtube-nocookie.com/embed/" + FEATURED_VIDEO_ID}
+      title="Etugen Mongols featured event video" loading="lazy" className="absolute -left-1 -top-1 block border-0" style={{ border: 0, width: "calc(100% + 8px)", height: "calc(100% + 8px)" }}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowFullScreen />
+  </div>;
 }
 
 export default memo(Hero);

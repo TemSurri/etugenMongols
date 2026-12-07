@@ -1,4 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
+import { useLanguage } from "../../../context/useLanguage";
+import { useId, useState, type FormEvent } from "react";
 
 import { useChangePassword } from "../hooks/useChangePassword";
 
@@ -31,6 +33,8 @@ export function ChangePasswordForm({
   copy,
   onCancel,
 }: ChangePasswordFormProps) {
+  const formId = useId();
+  const { lang } = useLanguage();
   const [currentPassword, setCurrentPassword] = useState("");
 
   const [newPassword, setNewPassword] = useState("");
@@ -43,7 +47,7 @@ export function ChangePasswordForm({
 
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const { submit, loading, error, success } = useChangePassword({
+  const { submit, loading, error, success, feedback: { formRef, errorRef, clear, validate } } = useChangePassword({
     passwordMismatchMessage: copy.passwordMismatch,
 
     weakPasswordMessage: copy.weakPassword,
@@ -55,6 +59,8 @@ export function ChangePasswordForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    clear();
+    if (!validate()) return;
 
     const changed = await submit({
       currentPassword,
@@ -74,8 +80,32 @@ export function ChangePasswordForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <WorkspaceDialog title={copy.changePassword} lang={lang} busy={loading} onClose={onCancel} error={error} errorRef={errorRef} actions={
+      <div className="flex flex-wrap justify-end gap-2">
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={loading}
+          className="workspace-button-secondary"
+        >
+          {copy.cancel}
+        </button>
+
+        <button
+          type="submit"
+          form={formId}
+          disabled={loading}
+          className="workspace-button"
+        >
+          {loading ? copy.changingPassword : copy.changePassword}
+        </button>
+
+
+      </div>
+    }>
+    <form ref={formRef} id={formId} noValidate onInput={clear} onSubmit={handleSubmit} className="space-y-4">
       <PasswordField
+        name="currentPassword"
         label={copy.currentPassword}
         value={currentPassword}
         onChange={setCurrentPassword}
@@ -88,6 +118,7 @@ export function ChangePasswordForm({
       />
 
       <PasswordField
+        name="newPassword"
         label={copy.newPassword}
         value={newPassword}
         onChange={setNewPassword}
@@ -100,6 +131,7 @@ export function ChangePasswordForm({
       />
 
       <PasswordField
+        name="confirmPassword"
         label={copy.confirmPassword}
         value={confirmPassword}
         onChange={setConfirmPassword}
@@ -111,62 +143,20 @@ export function ChangePasswordForm({
         disabled={loading}
       />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
-
       {success && (
         <p className="text-sm font-medium text-green-700">
           {copy.passwordSuccess}
         </p>
       )}
 
-      <div className="flex gap-3 pt-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="
-                        rounded-lg
-                        bg-[#27301d]
-                        px-4
-                        py-2
-                        text-sm
-                        font-medium
-                        text-white
-                        transition
-                        hover:bg-[#9a7b26]
-                        disabled:cursor-not-allowed
-                        disabled:opacity-50
-                    "
-        >
-          {loading ? copy.changingPassword : copy.changePassword}
-        </button>
 
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={loading}
-          className="
-                        rounded-lg
-                        border
-                        border-[#27301d]/20
-                        px-4
-                        py-2
-                        text-sm
-                        font-medium
-                        text-[#27301d]
-                        transition
-                        hover:bg-[#27301d]/5
-                        disabled:cursor-not-allowed
-                        disabled:opacity-50
-                    "
-        >
-          {copy.cancel}
-        </button>
-      </div>
     </form>
+    </WorkspaceDialog>
   );
 }
 
 interface PasswordFieldProps {
+  name: string;
   label: string;
   value: string;
 
@@ -183,6 +173,7 @@ interface PasswordFieldProps {
 }
 
 function PasswordField({
+  name,
   label,
   value,
   onChange,
@@ -201,6 +192,7 @@ function PasswordField({
 
       <div className="relative">
         <input
+          name={name}
           type={visible ? "text" : "password"}
           value={value}
           onChange={(event) => onChange(event.target.value)}

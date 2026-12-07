@@ -21,15 +21,15 @@ export default function DesktopAccountControls({ lang, user, isLoggedIn, loading
         <DropdownChevron className="group-open:rotate-180" />
       </summary>
 
-      <div className="workspace-reveal absolute right-0 top-full mt-2 w-60 rounded-xl border border-[#efe7d4] bg-white p-2 shadow-xl">
+      <div className="navigation-dropdown navigation-dropdown-enter absolute right-0 top-full mt-3">
 
-        {userMenuItems.map(item => <Link key={item.to} to={item.to} onClick={close} className="block rounded-lg px-4 py-3 text-sm text-[#27301d] hover:bg-[#f6efdf]">
+        {userMenuItems.map(item => <Link key={item.to} to={item.to} onClick={close} className="block px-4 py-3 text-sm font-semibold text-[#27301d]/80 transition-colors hover:bg-[#fffaf0] hover:text-[#27301d]">
           {item.label}
         </Link>)}
 
         <div className="my-1 border-t border-[#efe7d4]" />
 
-        <button disabled={leaving} className="w-full rounded-lg px-4 py-3 text-left text-sm text-[#667056] hover:bg-[#f6efdf] disabled:opacity-50" onClick={async () => { if (leaving) return; setLeaving(true); try { await logout(); close(); } finally { setLeaving(false); } }}>
+        <button disabled={leaving} className="w-full px-4 py-3 text-left text-sm font-semibold text-[#27301d]/80 transition-colors hover:bg-[#fffaf0] hover:text-[#9a7b26] disabled:opacity-50" onClick={async () => { if (leaving) return; setLeaving(true); try { await logout(); close(); } finally { setLeaving(false); } }}>
           {leaving ? (lang === "mn" ? "Гарч байна…" : "Signing out…") : lang === "mn" ? "Гарах" : "Sign out"}
         </button>
 
