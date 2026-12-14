@@ -14,6 +14,7 @@ export type ImpactCategory = {
   id: string;
   title: string;
   description: string;
+  introduction?: string;
   cover: { images: readonly string[]; coverIndex?: number; imagePosition?: string };
   exhibits: ImpactSection[];
   impact?: string;
@@ -36,6 +37,7 @@ export function getImpactCategories(lang: Lang): ImpactCategory[] {
   return [
     {
       id: "dance-music",
+      introduction: text("Dance and music make culture something we experience together. Through movement, rhythm, and shared performance, Mongolian traditions become a living connection between generations. Creating space to practise, watch, and take part helps younger people build confidence in their heritage and invites the wider community to celebrate it with them.", "Бүжиг, хөгжим нь соёлыг хамтдаа мэдрэх боломжийг бүрдүүлдэг. Хөдөлгөөн, хэмнэл, хамтын тоглолтоор Монгол уламжлал үе үеийг холбох амьд холбоо болдог. Бэлтгэл хийх, үзэж сонирхох, оролцох орон зай нь залуу үед өв соёлоороо бахархах итгэл өгч, өргөн хүрээний хамт олныг энэ баяр баясгаланг хуваалцахад урьдаг."),
       title: copy.categoryTitles.danceMusic,
       description: text("Dance, music, and performance bring our community together.", "Бүжиг, хөгжим, тоглолт биднийг нэгтгэдэг."),
       cover: { images: aboutMedia.impact.dance, imagePosition: "center 10%" },
@@ -43,11 +45,13 @@ export function getImpactCategories(lang: Lang): ImpactCategory[] {
         {
           id: "community-performance",
           title: text("55-Person Community Performance", "55 хүний хамтын тоглолт"),
+          body: text("A shared performance gives cultural expression a collective voice. Learning and moving together offers a way to practise traditions, support one another, and pass the joy of participation to the next generation.", "Хамтын тоглолт нь соёлоо хамтдаа илэрхийлэх боломж юм. Хамтдаа суралцаж, хөдөлгөөнөө нэгтгэх нь уламжлалаа дадлагажуулах, бие биеэ дэмжих, оролцооны баяр баясгаланг хойч үедээ өвлүүлэх нэгэн зам болдог."),
           youtubeUrl: "https://www.youtube.com/watch?v=NcmXN1s5kS8",
         },
         {
           id: "stampede-naadam",
           title: text("Stampede and Naadam Together", "Stampede болон Наадам хамтдаа"),
+          body: text("Celebration creates a meeting place for cultures. Bringing Mongolian performance into shared community spaces lets people express pride in their roots while inviting neighbours to discover the music, movement, and traditions that connect them.", "Баяр ёслол нь соёл хоорондын уулзалтын орон зай болдог. Монгол урлагийн тоглолтыг хамт олны дунд хүргэх нь уг үндсээрээ бахархахын зэрэгцээ хөршүүдээ биднийг холбодог дуу хөгжим, бүжиг, уламжлалтай танилцахад урьж буй хэрэг юм."),
           youtubeUrl: "https://www.youtube.com/watch?v=a-yKYFF08eo",
           images: aboutMedia.impact.stampedeNaadam,
         },
@@ -55,6 +59,7 @@ export function getImpactCategories(lang: Lang): ImpactCategory[] {
     },
     {
       id: "stories-heritage",
+      introduction: text("Heritage lives in the things we make, the words we share, and the customs we practise together. Passing down Mongolian traditions gives younger generations a sense of belonging and a way to understand the lives and knowledge of those before them. From family stories to clothing and craftsmanship, these everyday connections help culture remain part of life far from Mongolia.", "Өв соёл бидний бүтээдэг зүйлс, ярьдаг үгс, хамтдаа дагадаг ёс заншилд оршдог. Монгол уламжлалаа өвлүүлэх нь залуу үед харьяалагдах мэдрэмж өгч, өмнөх үеийнхээ амьдрал, мэдлэг ухааныг ойлгох зам болдог. Гэр бүлийн түүхээс эхлээд хувцас, гар урлал хүртэлх өдөр тутмын холбоо нь Монголоос хол амьдарсан ч соёлоо амьдралынхаа нэг хэсэг хэвээр байлгахад тусалдаг."),
       title: copy.categoryTitles.storiesHeritage,
       description: text("Dress, language, and shared memory connect generations.", "Хувцас, хэл, хамтын дурсамж үе үеийг холбодог."),
       cover: { images: aboutMedia.impact.stories, coverIndex: 0 },
@@ -62,24 +67,24 @@ export function getImpactCategories(lang: Lang): ImpactCategory[] {
         {
           id: "stories-language",
           title: text("Stories, Language & Shared Memory", "Түүх, хэл, хамтын дурсамж"),
-          body: text("Mongolian oral heritage includes tales, proverbs, blessings, and heroic epics known as tuuli. Passed from one generation to the next, these traditions carry language, history, and values. Sharing family stories and speaking Mongolian with younger generations helps keep that connection alive.", "Монголын аман өвд үлгэр, зүйр цэцэн үг, ерөөл, баатарлаг тууль багтдаг. Үеэс үед уламжлагдсан энэ өв нь хэл, түүх, үнэт зүйлсийг тээдэг. Гэр бүлийнхээ түүхийг ярьж, хойч үетэйгээ монголоор харилцах нь тэрхүү холбоог амьд байлгахад тустай."),
+          body: text("Tales, proverbs, blessings, and heroic epics known as tuuli carry Mongolian language and history. Telling family stories in Mongolian keeps that oral tradition close to home.", "Үлгэр, зүйр цэцэн үг, ерөөл, баатарлаг туулиар монгол хэл, түүх уламжлагдан ирсэн. Гэр бүлийнхээ түүхийг монголоор ярих нь аман өвөө үргэлжлүүлэх нэг арга юм."),
         },
         {
           id: "traditional-dress",
           title: text("Deel & Traditional Dress", "Дээл, үндэсний хувцас"),
-          body: text("The deel is a traditional Mongolian robe worn with a sash. Clothing, hats, and decorative details offer a way to explore cultural identity and the skills of the people who make them. Wearing traditional dress at gatherings gives children and youth a familiar, personal connection to their heritage.", "Дээл бол бүс бүслэн өмсдөг Монголын уламжлалт хувцас юм. Хувцас, малгай, гоёл чимэглэлээр дамжуулан соёлын онцлог, урчуудын ур чадвартай танилцаж болно. Уулзалт, баяраар үндэсний хувцсаа өмсөх нь хүүхэд залууст өв соёлоо өөрийн амьдралтай холбон мэдрэх боломж өгдөг."),
+          body: text("The deel is a Mongolian robe worn with a sash. Its cut, stitching, and ornamentation reflect the skill of its makers. Wearing a deel at gatherings gives children a personal connection to that craft.", "Дээл бол бүс бүслэн өмсдөг Монголын уламжлалт хувцас юм. Эсгүүр, оёдол, гоёл чимэглэлд урчуудын ур чадвар шингэдэг. Баяраар дээлээ өмсөхдөө хүүхдүүд энэ өвийг өөрийн биеэр мэдэрдэг."),
           images: [aboutMedia.impact.stories[1]],
         },
         {
           id: "ger-craftsmanship",
           title: text("The Ger & Traditional Craftsmanship", "Монгол гэр, уламжлалт урлал"),
-          body: text("The Mongolian ger is a portable, round dwelling built with a wooden frame and felt coverings. Its making brings together woodworking, painting, sewing, and felt-making. These skills are traditionally shared through family work and learning from experienced makers, connecting practical knowledge with a sense of home.", "Монгол гэр нь модон араг, эсгий бүрээстэй, нүүлгэн зөөхөд тохиромжтой дугуй сууц юм. Гэр бүтээхэд модон урлал, хээ будаг, оёдол, эсгий хийх ухаан нэгддэг. Эдгээр чадварыг гэр бүлээрээ хамтран ажиллаж, туршлагатай урчуудаас суралцан өвлүүлдэг бөгөөд ахуйн мэдлэгийг гэр орон, нутаг усны мэдрэмжтэй холбодог."),
+          body: text("The ger is a portable, round home with a wooden frame and felt coverings. Building one brings generations together to share skills in woodworking, painting, sewing, and felt-making.", "Монгол гэр нь модон араг, эсгий бүрээстэй, нүүлгэн зөөхөд тохиромжтой дугуй сууц юм. Гэр бүтээхдээ үе үеийнхэн модон урлал, хээ будаг, оёдол, эсгий хийх ухаанаа хуваалцдаг."),
           images: [aboutMedia.impact.stories[3]],
         },
         {
           id: "naadam-customs",
           title: text("Naadam & Shared Celebrations", "Наадам, хамтын баяр"),
-          body: text("Naadam brings wrestling, archery, and horse racing together with music, oral traditions, food, and craftsmanship. Learning the meaning behind a celebration helps younger generations understand more than the activities themselves: it connects them to the people, memories, and traditions that give it life.", "Наадам нь бөх, сур харваа, хурдан морины уралдааныг дуу хөгжим, аман өв, идээ ундаа, гар урлалтай нэгтгэдэг. Баярын утга учрыг танин мэдэх нь залуу үед зөвхөн үйл ажиллагааг нь бус, түүнийг амьдруулдаг хүмүүс, дурсамж, уламжлалтай холбогдоход тусалдаг."),
+          body: text("Naadam brings wrestling, archery, and horse racing together with music, food, storytelling, and crafts. Families share the customs and memories behind the celebration.", "Наадмаар бөх барилдаж, сур харваж, хурдан морь уралдахын зэрэгцээ дуу хөгжим, идээ ундаа, аман өв, гар урлалаа хуваалцдаг. Айл гэр бүр баярын ёс заншил, дурсамжаа үр хүүхдэдээ ярьж өгдөг."),
           images: [aboutMedia.impact.stories[0], aboutMedia.impact.stories[2]],
         },
       ],
@@ -94,19 +99,19 @@ export function getImpactCategories(lang: Lang): ImpactCategory[] {
         {
           id: "wrestling",
           title: text("Mongolian Wrestling", "Монгол бөх"),
-          body: text("Bökh, or Mongolian wrestling, is one of Naadam’s three traditional sports. Wrestlers use balance, grips, and throws to bring an opponent to the ground. The contest is also a cultural occasion, with distinctive clothing, ceremonial movements, and respect for fellow competitors.", "Монгол бөх нь Наадмын эрийн гурван наадмын нэг юм. Бөхчүүд тэнцвэр, барьц, мэхээр өрсөлдөгчөө давдаг. Зодог шуудаг, дэвээ шаваа, өрсөлдөгчөө хүндэтгэх ёс нь барилдааныг спорт төдийгүй соёлын үйл явдал болгодог."),
+          body: text("Bökh is one of Naadam’s three traditional sports. Wrestlers use balance, grips, and throws to bring an opponent to the ground. Ceremonial movements and distinctive clothing are part of the tradition.", "Монгол бөх нь Наадмын эрийн гурван наадмын нэг юм. Бөхчүүд тэнцвэр, барьц, мэхээр өрсөлдөгчөө давдаг. Зодог шуудаг, дэвээ шаваа нь энэ уламжлалын салшгүй хэсэг юм."),
           images: aboutMedia.impact.wrestling,
         },
         {
           id: "shagaa",
           title: text("Shagaa — Traditional Ankle Bone Games", "Шагайн наадам"),
-          body: text("Shagai are small livestock ankle bones used in Mongolian games. Shagai games include tossing, collecting, and aiming games. In the distinct tradition of knuckle-bone shooting, players flick small shooting pieces toward sheep knuckle-bone targets. Playing calls for a steady hand, concentration, and taking turns with others.", "Шагай нь малын шагайн яс бөгөөд монголчууд олон төрлийн наадамд ашигладаг. Шагайгаар шүүрэх, цуглуулах, онилох зэрэг тоглоом тоглодог. Шагайн харваанд хасааг нясалж, өрсөн шагайг онохыг зорьдог. Эдгээр наадамд гарын эв дүй, анхаарал төвлөрөл, ээлжээ хүлээх чадвар хэрэгтэй."),
+          body: text("Players toss, collect, or aim small livestock ankle bones called shagai. In knuckle-bone shooting, players flick pieces at sheep knuckle-bone targets, a test of patience and precision.", "Малын шагайгаар шүүрэх, цуглуулах, онилох зэрэг олон төрлийн наадам тоглодог. Шагайн харваанд хасааг нясалж, өрсөн шагайг оноход тэвчээр, гарын эв дүй хэрэгтэй."),
           images: [aboutMedia.impact.archery[2], aboutMedia.impact.archery[1]],
         },
         {
           id: "archery",
-          title: text("Archery", "Сур харваа"),
-          body: text("Sur kharvaa, Mongolian archery, is another of Naadam’s three traditional sports. Archers use a bow and arrows to aim at small targets arranged on the ground. The practice brings together careful technique, concentration, and the shared encouragement of fellow archers.", "Сур харваа нь Наадмын эрийн гурван наадмын нэг юм. Харваачид нум сумаар газарт өрсөн жижиг сур, хасааг онохыг зорьдог. Энэ наадамд зөв техник, анхаарал төвлөрөл, бусад харваачдын уухай, дэмжлэг нэгддэг."),
+          title: text("Traditional Archery", "Сур харваа"),
+          body: text("In sur kharvaa, archers aim at small targets set on the ground. The calls of fellow archers encourage each competitor in this traditional Naadam sport.", "Наадмын эрийн гурван наадмын нэг болох сур харваанд харваачид газарт өрсөн жижиг сурыг онилдог. Бусад харваачид уухайлан нэгнээ дэмждэг."),
           images: [aboutMedia.impact.archery[0], aboutMedia.impact.archery[3]],
         },
       ],

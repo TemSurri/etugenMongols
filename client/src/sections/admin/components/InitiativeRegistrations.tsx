@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { AnimatePresence } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DropdownChevron } from "../../../components/DropdownChevron";
@@ -63,7 +64,7 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
   const confirmation = records.find(record => record.id === confirming);
   return <AnimatePresence propagate mode="wait" initial={false}>{editing ? <RegistrationForm key={editing === "new" ? "new" : editing.id} initiativeId={item.id} registration={editing === "new" ? undefined : editing} lang={lang} onBusy={setBusy} onCancel={() => setEditing(null)} onSaved={saved} /> : <AdminDialog key="registration-list" title={`${t("Registrations", "Бүртгэлүүд")} · ${initiativeTitle(item, lang)}`} lang={lang} busy={busy} onClose={onClose} error={error == null ? null : requestError(error, lang)} notice={confirmation ? t("Confirm the status change for ", "Төлөв өөрчлөхийг баталгаажуулах: ") + confirmation.firstName + " " + confirmation.lastName + ". " + t("This does not issue a refund.", "Төлбөр буцаахгүй.") : undefined} actions={confirmation ? <>
       <button className={secondaryClass} disabled={busy} onClick={() => { setConfirming(null); setError(null); }}>{t("Cancel", "Болих")}</button>
-      <button className={buttonClass} disabled={busy} onClick={() => void changeStatus(confirmation)}>{busy ? t("Saving…", "Хадгалж байна…") : t("Confirm", "Батлах")}</button>
+      <button className={buttonClass} disabled={busy} onClick={() => void changeStatus(confirmation)}><RequestLabel busy={busy} pending={t("Saving…", "Хадгалж байна…")} idle={t("Confirm", "Батлах")} /></button>
     </> : undefined}>
 
     <div className="space-y-5">
@@ -84,7 +85,7 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
 
       <div className="flex flex-wrap justify-between gap-3">
         <button className={secondaryClass} disabled={busy || loading} onClick={() => void load()}>
-          {t("Refresh", "Шинэчлэх")}
+          <RequestLabel busy={loading} pending={t("Refreshing…","Шинэчилж байна…")} idle={t("Refresh", "Шинэчлэх")} />
         </button>
         <button className={buttonClass} disabled={busy || !!editing} onClick={() => { setEditing("new"); setConfirming(null); setSuccess(""); }}>+ {t("New registration", "Шинэ бүртгэл")}</button>
       </div>
@@ -108,7 +109,7 @@ export default function InitiativeRegistrations({ item, lang, onClose }: { item:
         {records.length ? t("No registrations match your search.", "Хайлтад тохирох бүртгэл алга.") : t("No registrations yet. Add the first registration above.", "Бүртгэл алга. Дээрх товчоор бүртгэл нэмнэ үү.")}
       </p>}
 
-      {!loaded && loading && <WorkspaceSkeleton rows={3} />}
+      {!loaded && loading && <WorkspaceSkeleton variant="registrations" rows={3} />}
       <div aria-busy={loading} className="workspace-panel divide-y divide-[#303824]/10 overflow-hidden">
         {filtered.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(record => <details key={record.id} className="group bg-white">
 

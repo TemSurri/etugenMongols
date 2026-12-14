@@ -198,7 +198,7 @@ function VerificationSection({
     <main
       className="
                 relative
-                min-h-screen
+                min-h-svh
                 overflow-hidden
                 bg-[#27301d]
                 text-[#27301d]
@@ -237,7 +237,7 @@ function VerificationSection({
                     z-10
 
                     flex
-                    min-h-screen
+                    min-h-svh
                     items-center
                     justify-center
 

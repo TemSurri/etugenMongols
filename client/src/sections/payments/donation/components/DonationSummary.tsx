@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../../components/RequestLabel";
 import { memo } from "react";
 
 import type { DonationCopy } from "../types/donationTypes";
@@ -130,7 +131,7 @@ function DonationSummary({
           disabled:hover:translate-y-0
         "
       >
-        {submitting ? copy.processing : copy.checkout}
+        <RequestLabel busy={submitting} pending={copy.processing} idle={copy.checkout} />
       </button>
 
       <p

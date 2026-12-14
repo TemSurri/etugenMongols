@@ -51,7 +51,7 @@ export function HistorySection({ copy }: { copy: HistoryCopy }) {
         <p className="pb-2 text-xs text-[#667056]">{lang === "mn" ? "Зөвхөн одоогийн хуудсыг шүүнэ." : "Filters the current page."}</p>
       </div>
 
-      <p role="status" className="h-7 pt-2 text-xs text-[#667056]">
+      <p role="status" className="request-shimmer min-h-7 pt-2 text-xs text-[#667056]">
         {loading && history ? copy.loading : ""}
       </p>
 
@@ -64,7 +64,7 @@ export function HistorySection({ copy }: { copy: HistoryCopy }) {
         </button>
       </div>}
 
-      {!history && !error && <WorkspaceSkeleton rows={3} />}
+      {!history && !error && <WorkspaceSkeleton variant="history" rows={3} />}
 
       {history?.activities.length === 0 && !loading && !error && <div className="flex min-h-64 flex-col items-center justify-center text-center">
         <History size={26} aria-hidden="true" className="mb-4 text-[#9a7b26]" />
@@ -76,10 +76,10 @@ export function HistorySection({ copy }: { copy: HistoryCopy }) {
         </p>
       </div>}
 
-      {history && <><div key={`${category}-${currentPageIndex}-${selectedType}`} className="divide-y divide-[#27301d]/10">
+      {history && <><div key={`${category}-${currentPageIndex}-${selectedType}`} className="data-reveal divide-y divide-[#27301d]/10">
         {filtered.map(item => <HistoryItem key={item.id} item={item} accordionName={accordionName} />)}
       </div>
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#27301d]/10 pt-4">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#27301d]/10 pt-4">
           <button className="workspace-button-secondary" disabled={currentPageIndex === 0 || loading} onClick={() => { setType(""); previousPage(); }}>
             <ArrowLeft size={14} aria-hidden="true" />
             <span>

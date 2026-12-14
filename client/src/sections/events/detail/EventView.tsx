@@ -101,7 +101,7 @@ function EventView({ event, lang }: EventViewProps) {
   return (
     <main
       className="
-        min-h-screen
+        min-h-svh
         bg-white
         text-[#27301d]
       "

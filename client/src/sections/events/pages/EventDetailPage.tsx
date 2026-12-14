@@ -1,3 +1,4 @@
+import { DetailSkeleton } from "../../../components/RequestLabel";
 import { eventDetailPageCopy } from "../content/EventDetailPageCopy";
 
 import { useParams } from "react-router-dom";
@@ -26,10 +27,7 @@ export default function EventDetailPage() {
       <>
         <Header lang={lang} setLang={setLang} />
 
-        <main className="min-h-screen bg-[#f6efdf] pt-28">
-          <p className="text-center text-sm text-[#4e593c]">
-            {eventDetailPageCopy[lang].loadingEvent}
-          </p>
+        <main className="min-h-svh bg-[#f6efdf]"><DetailSkeleton label={eventDetailPageCopy[lang].loadingEvent} />
         </main>
       </>
     );
@@ -40,7 +38,7 @@ export default function EventDetailPage() {
       <>
         <Header lang={lang} setLang={setLang} />
 
-        <main className="min-h-screen bg-[#f6efdf] pt-28">
+        <main className="min-h-svh bg-[#f6efdf] pt-28">
           <p className="text-center text-xl text-[#27301d]">
             {error ? (lang === "mn" ? "Мэдээллийг ачаалж чадсангүй." : "We could not load the event.") : eventDetailPageCopy[lang].eventNotFound}
           </p>

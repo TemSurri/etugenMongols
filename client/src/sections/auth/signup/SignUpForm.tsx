@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { signUpFormMessages } from "../content/SignUpFormMessages";
 import { signUpFormCopy } from "../content/SignUpFormCopy";
 
@@ -180,9 +181,7 @@ export default function SignupForm({
                     disabled:hover:bg-[#27301d]
                 "
       >
-        {loading
-          ? signUpFormMessages[mn ? "mn" : "en"].creatingAccount
-          : signUpFormMessages[mn ? "mn" : "en"].createAccount}
+        <RequestLabel busy={loading} pending={signUpFormMessages[mn ? "mn" : "en"].creatingAccount} idle={signUpFormMessages[mn ? "mn" : "en"].createAccount} />
       </button>
 
       {/* Login */}

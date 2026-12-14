@@ -89,7 +89,11 @@ export type DonationCopy = {
 
   existingPaymentEmail: string;
 
+  existingPaymentInitiative: string;
+
   existingPaymentRegistrant: string;
+  existingPaymentPayer: string;
+  existingPaymentMissingDetails: string;
 
   existingPaymentAttendees: string;
 
@@ -100,6 +104,7 @@ export type DonationCopy = {
   continueExisting: string;
 
   cancelExisting: string;
+  cancelling: string;
 
   cancellingPayment: string;
 

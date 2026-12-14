@@ -1,5 +1,5 @@
 import { memo, useState } from "react";
-import { Play } from "lucide-react";
+import { FaYoutube } from "react-icons/fa";
 
 /** Shared photo frame reserves space; only the opening image loads eagerly. */
 export const GalleryPhoto = memo(function GalleryPhoto({ src, alt, priority = false, position }: {
@@ -17,8 +17,8 @@ export const GalleryPhoto = memo(function GalleryPhoto({ src, alt, priority = fa
 });
 
 /** YouTube is mounted only after an intentional play action, not while scrolling. */
-export const ImpactVideo = memo(function ImpactVideo({ youtubeUrl, title }: {
-  youtubeUrl?: string; title: string;
+export const ImpactVideo = memo(function ImpactVideo({ youtubeUrl, title, editorial = false, lang = "en" }: {
+  youtubeUrl?: string; title: string; editorial?: boolean; lang?: "en" | "mn";
 }) {
   const [playing, setPlaying] = useState(false);
   const videoId = youtubeUrl ? getYouTubeVideoId(youtubeUrl) : null;
@@ -29,10 +29,15 @@ export const ImpactVideo = memo(function ImpactVideo({ youtubeUrl, title }: {
         title={title} className="impact-video-frame" ref={(node) => { node?.focus(); }}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /> :
-        <button type="button" className="impact-video-play" onClick={() => setPlaying(true)} aria-label={title}>
-          <GalleryPhoto src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`} alt="" />
-          <span className="impact-play-icon"><Play size={28} fill="currentColor" aria-hidden="true" /></span>
-          <span className="impact-video-caption">{title}</span>
+        <button type="button" className="impact-video-play" onClick={() => setPlaying(true)} aria-label={`${lang === "en" ? "Play video" : "Бичлэг үзэх"}: ${title}`}>
+          <img src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`} alt="" loading="lazy"
+            onError={({ currentTarget }) => {
+              if (currentTarget.src.endsWith("/maxresdefault.jpg")) {
+                currentTarget.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+              }
+            }} />
+          <span className="impact-play-icon"><FaYoutube size={64} aria-hidden="true" /></span>
+          {!editorial && <span className="impact-video-caption">{title}</span>}
         </button>}
     </div>
   );

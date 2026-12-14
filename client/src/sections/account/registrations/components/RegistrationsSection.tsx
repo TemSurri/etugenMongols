@@ -74,7 +74,7 @@ export function RegistrationsSection({ copy }: { copy: RegistrationsSectionCopy 
 
     </div>
 
-    <p role="status" className="h-8 pt-2 text-xs text-[#667056]">
+    <p role="status" className="request-shimmer min-h-8 pt-2 text-xs text-[#667056]">
       {loading && loaded ? copy.loading : ""}
     </p>
 
@@ -89,7 +89,7 @@ export function RegistrationsSection({ copy }: { copy: RegistrationsSectionCopy 
         </button>
       </div>}
 
-      {!loaded && loading && <WorkspaceSkeleton rows={3} />}
+      {!loaded && loading && <WorkspaceSkeleton variant="registrations" rows={3} />}
 
       {loaded && !groups.length && !error && <div className="py-12 text-center">
         <h3 className="font-semibold">

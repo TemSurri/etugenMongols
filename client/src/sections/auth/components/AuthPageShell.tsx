@@ -35,7 +35,7 @@ export default function AuthPageShell({
     <main
       className="
                 relative
-                min-h-screen
+                min-h-svh
                 overflow-hidden
                 bg-[#27301d]
                 text-[#27301d]
@@ -72,7 +72,7 @@ export default function AuthPageShell({
                     relative
                     z-10
                     flex
-                    min-h-screen
+                    min-h-svh
                     items-center
                     justify-center
 

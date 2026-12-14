@@ -1,3 +1,6 @@
+import { RequestLabel } from "../../components/RequestLabel";
+import { matchesDateFilter, type DateFilter } from "./model/dateFilter";
+import ContactManagement from "./components/ContactManagement";
 import { AnimatePresence } from "framer-motion";
 import InitiativeImage from "../../components/media/InitiativeImage";
 import { initiativeCoverUrl, initiativeCoverAlt } from "../initiatives/images";
@@ -16,6 +19,9 @@ import { canPublish } from "./model/initiativeEditor";
 
 export default function AdminDashboard() {
   const { lang } = useLanguage();
+  const [view, setView] = useState<"initiatives" | "contacts">("initiatives");
+  const [contactsVisited, setContactsVisited] = useState(false);
+  const [dateFilter, setDateFilter] = useState<DateFilter>("ALL");
   const t = (en: string, mn: string) => tr(lang, en, mn);
   const [items, setItems] = useState<Initiative[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,18 +77,24 @@ export default function AdminDashboard() {
     finally { actionLock.current = false; setChanging(null); }
   }
   const visible = items.filter(item =>
+    matchesDateFilter(item.dates, dateFilter) &&
     (filter === "ALL" || item.published === (filter === "PUBLISHED")) &&
     (type === "ALL" || item.type === type) &&
     `${item.titleEn ?? ""} ${item.titleMn ?? ""} ${item.slug}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
   );
-  return <WorkspaceShell wide title={t("Administration", "Удирдлага")} description={t("Manage initiatives and registrations.", "Санаачилга болон бүртгэлийн удирдлага.")} actions={
-    <button className="workspace-button-secondary" disabled={!!changing} onClick={() => { setEditing("new"); setSuccess(""); }}>
-      <Plus size={16} aria-hidden="true" />
-      {t("Create initiative", "Санаачилга үүсгэх")}
-    </button>
-  }>
+  return <WorkspaceShell wide title={t("Administration", "Удирдлага")} headerNavigation={
+    <nav aria-label={t("Administration views", "Удирдлагын хэсгүүд")} className="flex flex-wrap gap-2">
+      <button className={view === "initiatives" ? buttonClass : secondaryClass} aria-pressed={view === "initiatives"} onClick={() => setView("initiatives")}>{t("Initiatives", "Санаачилгууд")}</button>
+      {/* The API has no global unread count; add an indicator here when supported. */}
+      <button className={view === "contacts" ? buttonClass : secondaryClass} aria-pressed={view === "contacts"} onClick={() => { setContactsVisited(true); setView("contacts"); }}>{t("Contact Submissions", "Холбоо барих хүсэлтүүд")}</button>
+    </nav>
+  } headerContext={view === "initiatives"
+    ? t("As an Etugen admin, you can create and manage the programs and events our community sees on the website. Update the details, keep track of registrations, and publish when everything is ready to share.", "Этүгэний админы хувьд та олон нийтэд вэбсайтаар харагдах хөтөлбөр, арга хэмжээг үүсгэж, удирдах боломжтой. Мэдээллийг шинэчилж, бүртгэлийг хянаж, бүх зүйл бэлэн болсон үед нийтлээрэй.")
+    : t("As an Etugen admin, you can keep up with messages from people reaching out to our community. Browse general inquiries, sponsorship and partnership proposals, and privacy requests, then open each submission to see the details and contact information.", "Этүгэний админы хувьд та манай хамт олонд ирсэн зурвасуудтай танилцах боломжтой. Ерөнхий асуулт, ивээн тэтгэх болон хамтран ажиллах санал, нууцлалын хүсэлтүүдийг үзэж, хүсэлт бүрийг нээн дэлгэрэнгүй болон холбоо барих мэдээллийг хараарай.")}>
 
-    <div className="space-y-4">
+
+
+    <div hidden={view !== "initiatives"} className="min-h-[32rem] space-y-4">
 
       {error != null && <Notice error>
         {typeof error === "string" ? error : requestError(error, lang)}
@@ -92,7 +104,7 @@ export default function AdminDashboard() {
         {success}
       </Notice>}
 
-      <section className="workspace-panel overflow-hidden" aria-busy={loading}>
+      <section className="workspace-panel min-h-[32rem] overflow-hidden" aria-busy={loading}>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#27301d]/10 px-5 py-5 sm:px-7">
 
@@ -105,14 +117,17 @@ export default function AdminDashboard() {
             </p>
           </div>
 
+          <div className="flex flex-wrap gap-2">
+          <button className={secondaryClass} disabled={!!changing} onClick={() => { setEditing("new"); setSuccess(""); }}><Plus size={16} aria-hidden="true" />{t("Create initiative", "Санаачилга үүсгэх")}</button>
           <button className={secondaryClass} disabled={loading || !!changing} onClick={() => void load()}>
             <RefreshCw size={15} aria-hidden="true" className={loading ? "motion-safe:animate-spin" : ""} />
             {t("Refresh", "Шинэчлэх")}
           </button>
+          </div>
 
         </div>
 
-        <div className="grid gap-3 bg-[#f7f4eb]/60 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:px-7">
+        <div className="grid gap-3 bg-[#f7f4eb]/60 px-5 py-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:px-7">
 
           <label className="relative block">
             <span className="sr-only">
@@ -146,9 +161,13 @@ export default function AdminDashboard() {
             </option>
           </select>
 
+          <select className={inputClass} aria-label={t("Dates", "Өдрүүд")} value={dateFilter} onChange={e => setDateFilter(e.target.value as DateFilter)}>
+            <option value="ALL">{t("All dates", "Бүх өдөр")}</option><option value="UPCOMING">{t("Upcoming", "Удахгүй")}</option><option value="PAST">{t("Past", "Өнгөрсөн")}</option>
+          </select>
+
         </div>
 
-        {!loaded && loading ? <WorkspaceSkeleton /> : <div className="divide-y divide-[#27301d]/10">
+        {!loaded && loading ? <WorkspaceSkeleton variant="initiatives" rows={3} /> : <div className="data-reveal divide-y divide-[#27301d]/10">
 
           {!visible.length && !error && <div className="px-6 py-16 text-center">
             <p className="font-medium">
@@ -212,7 +231,7 @@ export default function AdminDashboard() {
 
               <div className="flex flex-wrap gap-2">
                 <button className={secondaryClass} disabled={loading || !!changing} onClick={() => void toggle(item)}>
-                  {changing === item.id ? t("Saving…", "Хадгалж байна…") : item.published ? t("Unpublish", "Нийтлэлээс буулгах") : t("Publish", "Нийтлэх")}
+                  <RequestLabel busy={changing === item.id} pending={t("Saving…", "Хадгалж байна…")} idle={item.published ? t("Unpublish", "Нийтлэлээс буулгах") : t("Publish", "Нийтлэх")} />
                 </button>
                 <button className={buttonClass} onClick={() => setRegistrations(item)}>
                   {t("Registrations", "Бүртгэлүүд")}
@@ -232,6 +251,7 @@ export default function AdminDashboard() {
 
     </div>
 
+    {contactsVisited && <div hidden={view !== "contacts"} className="min-h-[32rem]"><ContactManagement lang={lang} active={view === "contacts"} /></div>}
     <AnimatePresence>
     {editing && <InitiativeEditor key={editing === "new" ? "new" : editing.id} item={editing === "new" ? undefined : editing} lang={lang} onClose={() => { setEditing(null); pending.current = null; void load(); }} onPersisted={value => { sequence.current++; pending.current = null; setItems(current => [value, ...current.filter(i => i.id !== value.id)]); setLoading(false); setLoaded(true); }} onSaved={saved} />}
 

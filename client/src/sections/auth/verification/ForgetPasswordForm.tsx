@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { forgetPasswordFormMessages } from "../content/ForgetPasswordFormMessages";
 
 import { useForgotPasswordForm } from "../hooks/useForgotPasswordForm";
@@ -209,9 +210,7 @@ export default function ForgotPasswordForm({
                     disabled:hover:bg-[#27301d]
                 "
       >
-        {loading
-          ? forgetPasswordFormMessages[mn ? "mn" : "en"].sending
-          : cooldown > 0
+        <RequestLabel busy={loading} pending={forgetPasswordFormMessages[mn ? "mn" : "en"].sending} idle={cooldown > 0
             ? mn
               ? `${cooldown} секундийн дараа дахин илгээх`
               : `Resend in ${cooldown}s`
@@ -219,7 +218,7 @@ export default function ForgotPasswordForm({
               ? forgetPasswordFormMessages[mn ? "mn" : "en"]
                   .sendAnotherResetLink
               : forgetPasswordFormMessages[mn ? "mn" : "en"]
-                  .sendPasswordResetLink}
+                  .sendPasswordResetLink} />
       </button>
     </form>
   );

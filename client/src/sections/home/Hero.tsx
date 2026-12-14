@@ -395,6 +395,7 @@ function SingleImage({ className = "" }: { className?: string }) {
     <div
       className={`flex min-h-[20rem] items-center justify-center bg-white p-3 lg:min-h-[25rem] ${className}`}
     >
+      <div className="w-full border-[6px] border-[#303824] sm:border-[8px]">
       <img
         src={homeMedia.feature}
         alt=""
@@ -404,16 +405,19 @@ function SingleImage({ className = "" }: { className?: string }) {
         decoding="async"
         className="h-auto max-h-[20rem] w-full object-cover saturate-[1.03] contrast-[1.02] lg:max-h-[22rem]"
       />
+      </div>
     </div>
   );
 }
 
 function FeaturedVideo({ className = "" }: { className?: string }) {
-  return <div className={"relative aspect-video w-full self-center overflow-hidden " + className}>
+  return <div className={"w-full self-center " + className}>
+    <div className="relative aspect-video w-full overflow-hidden">
     <iframe src={"https://www.youtube-nocookie.com/embed/" + FEATURED_VIDEO_ID}
       title="Etugen Mongols featured event video" loading="lazy" className="absolute -left-1 -top-1 block border-0" style={{ border: 0, width: "calc(100% + 8px)", height: "calc(100% + 8px)" }}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowFullScreen />
+    </div>
   </div>;
 }
 

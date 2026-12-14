@@ -2,10 +2,10 @@ import { siteMedia } from "../../../../media/siteMedia";
 
 export const aboutMedia = {
   story: {
-    community: "/about/story-community.webp",
-    culture: "/about/story-culture.webp",
-    founding: "/about/founding-group.webp",
-    children: "/about/story-children.webp",
+    community: "/images/site/story/community.webp",
+    culture: "/images/site/story/culture.webp",
+    founding: "/images/site/story/group.webp",
+    children: "/images/site/story/children.webp",
     landing: siteMedia.landing,
   },
   // Edit the opening photo independently of the gallery cards (local path or URL).

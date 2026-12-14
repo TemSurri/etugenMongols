@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { useFormFeedback } from "../../../components/workspace/useFormFeedback";
 import { useId, useRef, useState, type FormEvent } from "react";
 import type { Lang } from "../../../context/language";
@@ -43,7 +44,7 @@ export default function RegistrationForm({ initiativeId, registration, lang, onS
         {t("Cancel", "Болих")}
       </button>
       <button type="submit" form={formId} className={buttonClass} disabled={busy}>
-        {busy ? t("Saving…", "Хадгалж байна…") : registration ? t("Save participants", "Оролцогчдыг хадгалах") : t("Create registration", "Бүртгэл үүсгэх")}
+        <RequestLabel busy={busy} pending={t("Saving…", "Хадгалж байна…")} idle={registration ? t("Save participants", "Оролцогчдыг хадгалах") : t("Create registration", "Бүртгэл үүсгэх")} />
       </button>
     </div>
   }>

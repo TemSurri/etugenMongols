@@ -8,7 +8,7 @@ export default function DonateMoneyPage() {
   const { lang, setLang } = useLanguage();
 
   return (
-    <div className="relative min-h-screen bg-[#27301d]">
+    <div className="relative min-h-svh bg-[#27301d]">
       <Header lang={lang} setLang={setLang} />
 
       <main className="relative z-10">

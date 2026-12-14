@@ -11,7 +11,7 @@ export default function AdminPage() {
   if (!loading && !sessionError && (!user || user.role !== "ADMIN")) return <Navigate to="/" replace />;
   return <>
     <Header lang={lang} setLang={setLang} />
-    {loading || (sessionError && !user) ? <WorkspaceShell title={lang === "mn" ? "Удирдлага" : "Administration"} description={lang === "mn" ? "Санаачилга болон бүртгэлийн удирдлага." : "Manage initiatives and registrations."} wide>
+    {loading || (sessionError && !user) ? <WorkspaceShell title={lang === "mn" ? "Удирдлага" : "Administration"} headerContext={lang === "mn" ? "Этүгэний админы хувьд та олон нийтэд вэбсайтаар харагдах хөтөлбөр, арга хэмжээг үүсгэж, удирдах боломжтой. Мэдээллийг шинэчилж, бүртгэлийг хянаж, бүх зүйл бэлэн болсон үед нийтлээрэй." : "As an Etugen admin, you can create and manage the programs and events our community sees on the website. Update the details, keep track of registrations, and publish when everything is ready to share."} wide>
       <SessionState lang={lang} error={sessionError} retry={refreshAuth} />
     </WorkspaceShell> : user?.role === "ADMIN" ? <AdminDashboard /> : <Navigate to="/" replace />}
   </>;

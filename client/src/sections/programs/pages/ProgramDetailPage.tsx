@@ -1,3 +1,4 @@
+import { DetailSkeleton } from "../../../components/RequestLabel";
 import { Link, useParams } from "react-router-dom";
 import { useLanguage } from "../../../context/useLanguage";
 import Header from "../../../components/navigation/SiteHeader";
@@ -16,8 +17,8 @@ export default function ProgramDetailPage() {
     {program ? <>
       <InitiativeDetailView key={program.id} event={program} lang={lang} />
       {error && <p role="status" className="bg-[#fffaf0] px-6 py-4 text-center text-sm text-[#59604d]">{t("Couldn’t refresh. Showing the last loaded program details.", "Мэдээллийг шинэчилж чадсангүй. Өмнөх хөтөлбөрийн мэдээллийг харуулж байна.")}</p>}
-    </> : <main className="min-h-screen bg-[#fffaf0] px-6 pb-16 pt-36 text-center text-[#303824]">
-      <h1 role={loading ? "status" : error ? "alert" : undefined} className="text-2xl font-semibold">{loading ? t("Loading program…", "Хөтөлбөрийг ачаалж байна…") : error ? t("We couldn’t load the program.", "Хөтөлбөрийг ачаалж чадсангүй.") : t("Program not found", "Хөтөлбөр олдсонгүй")}</h1>
+    </> : loading ? <main className="min-h-svh bg-[#fffaf0]"><DetailSkeleton label={t("Loading program…", "Хөтөлбөрийг ачаалж байна…")} /></main> : <main className="min-h-svh bg-[#fffaf0] px-6 pb-16 pt-36 text-center text-[#303824]">
+      <h1 role={error ? "alert" : undefined} className="text-2xl font-semibold">{error ? t("We couldn’t load the program.", "Хөтөлбөрийг ачаалж чадсангүй.") : t("Program not found", "Хөтөлбөр олдсонгүй")}</h1>
       {!loading && (error || !hasLoaded) && <button type="button" className="mt-6 min-h-11 bg-[#303824] px-5 py-3 text-white" onClick={() => void reload()}>{t("Try again", "Дахин оролдох")}</button>}
       <Link to="/programs" className="mt-6 block py-3 text-sm text-[#7d6324] underline underline-offset-4">{t("Back to Programs", "Хөтөлбөрүүд рүү буцах")}</Link>
     </main>}

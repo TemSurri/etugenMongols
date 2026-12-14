@@ -249,7 +249,7 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
     <>
       <section
         className="
-          min-h-screen
+          min-h-svh
           bg-[#fffaf0]
           text-[#303824]
         "
@@ -257,7 +257,7 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
         <div
           className="
             grid
-            min-h-screen
+            min-h-svh
             items-start
             lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)]
           "

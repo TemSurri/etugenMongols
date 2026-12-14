@@ -6,10 +6,10 @@ import Contact from "../Contact";
 export default function ContactPage() {
   const { lang, setLang } = useLanguage();
   return (
-    <>
+    <div className="contact-page-shell">
       <Header lang={lang} setLang={setLang} />
       <Contact lang={lang} />
       <Footer />
-    </>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { verifyAccountFormMessages } from "../content/VerifyAccountFormMessages";
 
 import { useVerifyAccountForm } from "../hooks/useVerifyAccountForm";
@@ -251,9 +252,7 @@ export default function VerifyAccountForm({
                     disabled:hover:bg-[#27301d]
                 "
       >
-        {loading
-          ? verifyAccountFormMessages[mn ? "mn" : "en"].sending
-          : cooldown > 0
+        <RequestLabel busy={loading} pending={verifyAccountFormMessages[mn ? "mn" : "en"].sending} idle={cooldown > 0
             ? mn
               ? `${cooldown} секундийн дараа дахин илгээх`
               : `Resend in ${cooldown}s`
@@ -261,7 +260,7 @@ export default function VerifyAccountForm({
               ? verifyAccountFormMessages[mn ? "mn" : "en"]
                   .resendVerificationEmail
               : verifyAccountFormMessages[mn ? "mn" : "en"]
-                  .sendVerificationEmail}
+                  .sendVerificationEmail} />
       </button>
     </form>
   );

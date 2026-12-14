@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { loginFormMessages } from "../content/LoginFormMessages";
 
 import { useLoginForm } from "../hooks/useLoginForm";
@@ -276,9 +277,7 @@ export default function LoginForm({ language }: LoginFormProps) {
                     disabled:hover:bg-[#27301d]
                 "
       >
-        {loading
-          ? loginFormMessages[mn ? "mn" : "en"].signingIn
-          : loginFormMessages[mn ? "mn" : "en"].signIn}
+        <RequestLabel busy={loading} pending={loginFormMessages[mn ? "mn" : "en"].signingIn} idle={loginFormMessages[mn ? "mn" : "en"].signIn} />
       </button>
 
       {/* Signup */}

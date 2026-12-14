@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../../components/RequestLabel";
 import {
   PaymentElement,
   useElements,
@@ -11,11 +12,13 @@ import {
   DonationSuccessPanel,
 } from "./DonationPaymentStatus";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import type { DonationCopy, PaymentAction } from "../types/donationTypes";
 
 type DonationPaymentProps = {
+  returnUrl?: string;
+  initialState?: PaymentState;
   action: PaymentAction;
 
   amount: number;
@@ -38,18 +41,21 @@ function DonationPayment({
   copy,
   onCancel,
   onComplete,
+  returnUrl,
+  initialState = "payment",
 }: DonationPaymentProps) {
   const stripe = useStripe();
 
   const elements = useElements();
 
-  const [state, setState] = useState<PaymentState>("payment");
+  const [state, setState] = useState<PaymentState>(initialState);
 
   const [submitting, setSubmitting] = useState(false);
 
   const [cancelling, setCancelling] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
+  const pending = useRef(false);
 
   const formattedAmount = formatPaymentAmount(amount, currency);
 
@@ -72,11 +78,12 @@ function DonationPayment({
   const busy = submitting || cancelling;
 
   const handleCancel = async () => {
-    if (busy) {
+    if (busy || pending.current) {
       return;
     }
 
     try {
+      pending.current = true;
       setCancelling(true);
 
       setError(null);
@@ -88,16 +95,19 @@ function DonationPayment({
       setError(copy.paymentCancelError);
 
       setCancelling(false);
+    } finally {
+      pending.current = false;
     }
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!stripe || !elements || busy) {
+    if (!stripe || !elements || busy || pending.current) {
       return;
     }
 
+    pending.current = true;
     setSubmitting(true);
 
     setError(null);
@@ -108,7 +118,7 @@ function DonationPayment({
           elements,
 
           confirmParams: {
-            return_url: `${window.location.origin}/payments/donate/result`,
+            return_url: returnUrl ?? `${window.location.origin}/payments/donate/result`,
           },
 
           redirect: "if_required",
@@ -170,6 +180,7 @@ function DonationPayment({
 
       setError("Payment could not be completed. Please try again.");
     } finally {
+      pending.current = false;
       setSubmitting(false);
     }
   };
@@ -437,7 +448,7 @@ function DonationPayment({
               disabled:opacity-60
             "
           >
-            {submitting ? copy.paymentProcessing : `Pay ${formattedAmount}`}
+            <RequestLabel busy={submitting} pending={copy.paymentProcessing} idle={`Pay ${formattedAmount}`} />
           </button>
         </div>
       </form>

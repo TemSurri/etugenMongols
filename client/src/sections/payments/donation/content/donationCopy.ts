@@ -85,7 +85,11 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     existingPaymentEmail: "Email",
 
+    existingPaymentInitiative: "Initiative",
+
     existingPaymentRegistrant: "Registrant",
+    existingPaymentPayer: "Payer",
+    existingPaymentMissingDetails: "Not provided",
 
     existingPaymentAttendees: "Attendees",
 
@@ -95,6 +99,7 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     continueExisting: "Continue payment",
 
+    cancelling: "Cancelling…",
     cancelExisting: "Cancel and start again",
 
     cancellingPayment: "Cancelling payment…",
@@ -238,7 +243,11 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     existingPaymentEmail: "Имэйл",
 
+    existingPaymentInitiative: "Арга хэмжээ / хөтөлбөр",
+
     existingPaymentRegistrant: "Бүртгүүлэгч",
+    existingPaymentPayer: "Төлөгч",
+    existingPaymentMissingDetails: "Оруулаагүй",
 
     existingPaymentAttendees: "Оролцогчид",
 
@@ -248,6 +257,7 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     continueExisting: "Төлбөрийг үргэлжлүүлэх",
 
+    cancelling: "Цуцалж байна…",
     cancelExisting: "Цуцлаад дахин эхлэх",
 
     cancellingPayment: "Төлбөр цуцалж байна…",

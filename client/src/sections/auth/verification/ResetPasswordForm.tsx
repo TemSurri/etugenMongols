@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { resetPasswordFormMessages } from "../content/ResetPasswordFormMessages";
 
 import { useResetPasswordForm } from "../hooks/useResetPasswordForm";
@@ -435,9 +436,7 @@ export default function ResetPasswordForm({
                     disabled:hover:bg-[#27301d]
                 "
       >
-        {loading
-          ? resetPasswordFormMessages[mn ? "mn" : "en"].resettingPassword
-          : resetPasswordFormMessages[mn ? "mn" : "en"].resetPassword}
+        <RequestLabel busy={loading} pending={resetPasswordFormMessages[mn ? "mn" : "en"].resettingPassword} idle={resetPasswordFormMessages[mn ? "mn" : "en"].resetPassword} />
       </button>
     </form>
   );

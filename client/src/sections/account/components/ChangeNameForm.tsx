@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
 import { useLanguage } from "../../../context/useLanguage";
 import { useId, useState, type FormEvent } from "react";
@@ -80,7 +81,7 @@ export function ChangeNameForm({
           disabled={loading}
           className="workspace-button"
         >
-          {loading ? copy.changingName : copy.save}
+          <RequestLabel busy={loading} pending={copy.changingName} idle={copy.save} />
         </button>
       </div>
     }>

@@ -1,5 +1,8 @@
-import { memo } from "react";
+import { RequestLabel } from "../../../../components/RequestLabel";
+import { memo, useState } from "react";
+import { DropdownChevron } from "../../../../components/DropdownChevron";
 import { canResumeDonation } from "../contracts/donationContracts";
+import { registrationPaymentSummary } from "../../../registrations/userRegistrationContracts";
 import { formatPaymentAmount } from "../../formatPaymentAmount";
 
 import type {
@@ -8,6 +11,8 @@ import type {
 } from "../types/donationTypes";
 
 type DonationExistingPaymentProps = {
+  embedded?: boolean;
+  canContinue?: boolean;
   copy: DonationCopy;
 
   payment: PaymentResult;
@@ -28,40 +33,26 @@ function DonationExistingPayment({
   onCancel,
   loading,
   error,
+  embedded = false,
+  canContinue = canResumeDonation(payment),
 }: DonationExistingPaymentProps) {
-  const { amount, currency, email } = payment.desc;
-  const formattedAmount = typeof amount === "number" && typeof currency === "string" && /^[a-z]{3}$/i.test(currency)
-    ? payment.kind === "DONATION"
-      ? formatPaymentAmount(Math.round(amount * 100), currency)
-      : `${amount} ${currency.toUpperCase()}`
-    : "—";
-
+  const [cancelling, setCancelling] = useState(false);
+  const registration = registrationPaymentSummary(payment);
   const isEventRegistration = payment.kind === "REGISTRATION";
-
-  const payer =
-    isEventRegistration &&
-    payment.desc.payer &&
-    typeof payment.desc.payer === "object"
-      ? (payment.desc.payer as {
-          firstName?: unknown;
-          lastName?: unknown;
-        })
-      : null;
-
-  const firstName = typeof payer?.firstName === "string" ? payer.firstName : "";
-
-  const lastName = typeof payer?.lastName === "string" ? payer.lastName : "";
-
-  const payerName = `${firstName} ${lastName}`.trim();
-
-  const attendeeCount =
-    typeof payment.desc.attendeeCount === "number"
-      ? payment.desc.attendeeCount
-      : null;
+  const { amount, currency } = payment.desc;
+  const email = isEventRegistration ? registration?.email : payment.desc.email;
+  // Registration context stores cents and the payment service fixes its currency to CAD.
+  // Donation context retains dollars and its explicit currency.
+  const formattedAmount = isEventRegistration
+    ? registration?.amount != null ? formatPaymentAmount(registration.amount, "CAD") : "—"
+    : typeof amount === "number" && Number.isFinite(amount) && typeof currency === "string" && /^[a-z]{3}$/i.test(currency)
+      ? formatPaymentAmount(Math.round(amount * 100), currency) : "—";
+  const payerName = registration?.payerName ?? "";
+  const attendeeCount = registration?.attendeeCount ?? null;
 
   return (
     <div
-      className="
+      className={embedded ? "flex justify-center" : `
         fixed
         inset-0
         z-50
@@ -70,7 +61,7 @@ function DonationExistingPayment({
         justify-center
         bg-black/35
         px-5
-      "
+      `}
     >
       <section
         role="dialog"
@@ -78,6 +69,8 @@ function DonationExistingPayment({
         className={`
           w-full
           max-w-md
+          max-h-[calc(100dvh-4rem)]
+          overflow-y-auto
           bg-[#fffaf0]
           p-7
           text-[#303824]
@@ -194,13 +187,19 @@ function DonationExistingPayment({
             <span
               className="
                 min-w-0
-                truncate
+                break-all
+                text-right
                 font-medium
               "
             >
               {typeof email === "string" ? email : "—"}
             </span>
           </div>
+
+          {isEventRegistration && <div className="mt-3 flex items-start justify-between gap-5 text-sm">
+            <span className="text-[#69705c]">{copy.existingPaymentInitiative}</span>
+            <span className="min-w-0 break-words text-right font-medium">{registration?.initiativeName ?? "—"}</span>
+          </div>}
 
           {isEventRegistration && payerName && (
             <div
@@ -218,12 +217,12 @@ function DonationExistingPayment({
                     text-[#69705c]
                   "
               >
-                {copy.existingPaymentRegistrant}
+                {copy.existingPaymentPayer}
               </span>
 
               <span
                 className="
-                    font-medium
+                    min-w-0 break-words text-right font-medium
                   "
               >
                 {payerName}
@@ -231,7 +230,7 @@ function DonationExistingPayment({
             </div>
           )}
 
-          {isEventRegistration && attendeeCount !== null && (
+          {isEventRegistration && (
             <div
               className="
                   mt-3
@@ -255,11 +254,28 @@ function DonationExistingPayment({
                     font-medium
                   "
               >
-                {attendeeCount}
+                {attendeeCount ?? "—"}
               </span>
             </div>
           )}
         </div>
+
+        {isEventRegistration && <details className="group mt-5">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <span>{copy.existingPaymentAttendees}{attendeeCount !== null ? ` (${attendeeCount})` : ""}</span>
+            <DropdownChevron className="text-[#69705c] group-open:rotate-180" />
+          </summary>
+          {registration?.registrants?.length ? <ol className="mt-3 divide-y divide-[#303824]/15 border-y border-[#303824]/15">
+            {registration.registrants.map((person, index) => <li key={index} className="py-4">
+              <h4 className="text-xs font-medium uppercase tracking-wider text-[#7d6b38]">{copy.existingPaymentRegistrant} {index + 1}</h4>
+              <dl className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-x-4 gap-y-2 text-sm">
+                <dt className="text-[#69705c]">{copy.firstNameLabel}</dt><dd className="min-w-0 break-words text-right">{person.firstName ?? copy.existingPaymentMissingDetails}</dd>
+                <dt className="text-[#69705c]">{copy.lastNameLabel}</dt><dd className="min-w-0 break-words text-right">{person.lastName ?? copy.existingPaymentMissingDetails}</dd>
+                <dt className="text-[#69705c]">{copy.emailLabel}</dt><dd className="min-w-0 break-all text-right">{person.email ?? copy.existingPaymentMissingDetails}</dd>
+              </dl>
+            </li>)}
+          </ol> : <p className="mt-2 text-sm text-[#69705c]">{copy.existingPaymentMissingDetails}</p>}
+        </details>}
 
         {error && <p role="alert">{error}</p>}
 
@@ -269,13 +285,13 @@ function DonationExistingPayment({
             flex
             flex-col
             gap-3
-            sm:flex-row
+            sm:flex-row sm:flex-wrap
           "
         >
           <button
             type="button"
-            disabled={loading || !canResumeDonation(payment)}
-            onClick={onContinue}
+            disabled={loading || !canContinue}
+            onClick={() => { setCancelling(false); onContinue(); }}
             className="
               inline-flex
               flex-1
@@ -294,13 +310,13 @@ function DonationExistingPayment({
               disabled:opacity-60
             "
           >
-            {copy.continueExisting}
+            <RequestLabel busy={loading && !cancelling} idle={copy.continueExisting} pending={copy.processing} />
           </button>
 
           <button
             type="button"
             disabled={loading}
-            onClick={onCancel}
+            onClick={() => { setCancelling(true); onCancel(); }}
             className="
               inline-flex
               flex-1
@@ -322,27 +338,7 @@ function DonationExistingPayment({
               disabled:opacity-70
             "
           >
-            {loading ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="
-                          h-3.5
-                          w-3.5
-                          shrink-0
-                          animate-spin
-                          rounded-full
-                          border-2
-                          border-[#303824]/20
-                          border-t-[#303824]
-                        "
-                />
-
-                <span>{copy.processing}</span>
-              </>
-            ) : (
-              copy.cancelExisting
-            )}
+            <RequestLabel busy={loading && cancelling} idle={copy.cancelExisting} pending={copy.cancelling} />
           </button>
         </div>
       </section>

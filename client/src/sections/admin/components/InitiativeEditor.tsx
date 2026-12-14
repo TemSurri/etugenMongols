@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { useFormFeedback } from "../../../components/workspace/useFormFeedback";
 import { MultiDateCalendar } from "./MultiDateCalendar";
 import { DropdownChevron } from "../../../components/DropdownChevron";
@@ -81,7 +82,7 @@ export default function InitiativeEditor({ item, lang, onClose, onSaved, onPersi
 
         <button type="submit" form={formId} className={buttonClass} disabled={busy || imagePreparing}>
 
-          {imagePreparing ? t("Checking image…", "Зургийг шалгаж байна…") : busy ? stage === "uploading" ? t("Uploading image…", "Зураг илгээж байна…") : stage === "refreshing" ? t("Loading cover…", "Зураг татаж байна…") : t("Saving…", "Хадгалж байна…") : savedItem ? t("Save changes", "Өөрчлөлтийг хадгалах") : t("Create draft", "Ноорог үүсгэх")}
+          <RequestLabel busy={busy || imagePreparing} pending={imagePreparing ? t("Checking image…", "Зургийг шалгаж байна…") : stage === "uploading" ? t("Uploading image…", "Зураг илгээж байна…") : stage === "refreshing" ? t("Loading cover…", "Зураг татаж байна…") : t("Saving…", "Хадгалж байна…")} idle={savedItem ? t("Save changes", "Өөрчлөлтийг хадгалах") : t("Create draft", "Ноорог үүсгэх")} />
 
         </button>
 

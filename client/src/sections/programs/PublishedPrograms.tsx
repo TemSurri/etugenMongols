@@ -24,7 +24,7 @@ export default function PublishedPrograms({ lang }: { lang: Lang }) {
     </div>}
     {loading ? <div role="status" className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-4">
       <span className="sr-only">{t("Loading programs…", "Хөтөлбөрүүдийг ачаалж байна…")}</span>
-      {[0, 1].map(index => <div key={index} aria-hidden="true" className="space-y-4"><div className="workspace-skeleton aspect-[16/9]" /><div className="workspace-skeleton h-6 w-2/3" /></div>)}
+      {[0, 1].map(index => <div key={index} aria-hidden="true" className="space-y-4"><div className="workspace-skeleton aspect-[16/9]" /><div className="workspace-skeleton h-6 w-2/3" /><div className="workspace-skeleton h-4 w-28" /></div>)}
     </div> : <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] items-start gap-4">
       {shown.map((item, index) => <InitiativeCard key={item.id} index={index} href={`/programs/${encodeURIComponent(item.slug)}`} image={initiativeCoverUrl(item.coverImage)} lang={lang} alt={initiativeCoverAlt(item, lang)}>
           <h3 className="break-words text-xl font-semibold">{initiativeTitle(item, lang)}</h3>

@@ -1,18 +1,19 @@
+import { socialLinks } from "../../media/socialLinks";
 import { memo } from "react";
-import { FaFacebookF, FaYoutube } from "react-icons/fa";
+import { FaFacebookF, FaLinkedin } from "react-icons/fa";
 import { Link } from "react-router-dom";
 import { siteMedia } from "../../media/siteMedia";
 
 const SOCIAL_LINKS = [
   {
     label: "Facebook",
-    href: "https://www.facebook.com/profile.php?id=61584273744310",
+    href: socialLinks.facebook,
     Icon: FaFacebookF,
   },
   {
-    label: "YouTube",
-    href: "https://www.youtube.com/@etugenmongols",
-    Icon: FaYoutube,
+    label: "LinkedIn",
+    href: socialLinks.linkedin,
+    Icon: FaLinkedin,
   },
 ] as const;
 

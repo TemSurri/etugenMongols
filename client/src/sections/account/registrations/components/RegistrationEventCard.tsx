@@ -11,7 +11,7 @@ import type { Registration } from "../../../registrations/contracts";
 
 export function RegistrationEventCard({ registrations, initiative, lang }: { registrations: Registration[]; initiative?: Initiative; lang: Lang }) {
   const t = (en: string, mn: string) => lang === "mn" ? mn : en;
-  return <article className="overflow-hidden rounded-xl border border-[#27301d]/15 bg-white text-[#27301d]">
+  return <article className="data-reveal overflow-hidden rounded-xl border border-[#27301d]/15 bg-white text-[#27301d]">
 
     <div className="flex items-start gap-4 border-b border-[#27301d]/10 bg-[#f7f4eb] p-4 sm:p-5">
 

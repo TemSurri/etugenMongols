@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
 import { useLanguage } from "../../../context/useLanguage";
 import { useId, useState, type FormEvent } from "react";
@@ -97,7 +98,7 @@ export function ChangePasswordForm({
           disabled={loading}
           className="workspace-button"
         >
-          {loading ? copy.changingPassword : copy.changePassword}
+          <RequestLabel busy={loading} pending={copy.changingPassword} idle={copy.changePassword} />
         </button>
 
 

@@ -1,3 +1,4 @@
+import { RequestLabel } from "../../../components/RequestLabel";
 import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
 import { useLanguage } from "../../../context/useLanguage";
 import { useId, useState, type FormEvent } from "react";
@@ -75,7 +76,7 @@ export function ChangeEmailForm({ copy, onCancel }: ChangeEmailFormProps) {
           disabled={loading}
           className="workspace-button"
         >
-          {loading ? copy.changingEmail : copy.changeEmail}
+          <RequestLabel busy={loading} pending={copy.changingEmail} idle={copy.changeEmail} />
         </button>
 
 

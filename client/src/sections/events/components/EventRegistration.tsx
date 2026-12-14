@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
 import type { ApiEvent, Lang } from "../types";
@@ -6,11 +7,11 @@ import { initiativeTitle } from "../../initiatives/format";
 import { canRegisterForEvent } from "../model/eventRegistration";
 
 const TRANSFER_EMAIL = "info@etugen-mongols";
-// Supply a checkout handler when online registration is ready.
+// Only offer online checkout when the published initiative has usable pricing and capacity.
 function OnlineRegistrationOption({ lang, onRegister }: { lang: Lang; onRegister?: () => void }) {
   return <div className="border border-[#303824]/15 p-5">
     <h3 className="text-lg font-semibold">{lang === "mn" ? "Цахим бүртгэл" : "Online registration"}</h3>
-    {!onRegister && <p className="mt-2 text-sm text-[#667056]">{lang === "mn" ? "Тун удахгүй" : "Coming soon"}</p>}
+    {!onRegister && <p className="mt-2 text-sm text-[#667056]">{lang === "mn" ? "Цахим бүртгэл одоогоор боломжгүй" : "Online registration is currently unavailable"}</p>}
     <button type="button" disabled={!onRegister} onClick={onRegister} className="mt-5 min-h-11 border border-[#303824]/25 px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50">
       {lang === "mn" ? "Цахимаар бүртгүүлэх" : "Register online"}
     </button>
@@ -18,6 +19,7 @@ function OnlineRegistrationOption({ lang, onRegister }: { lang: Lang; onRegister
 }
 
 export default function EventRegistration({ event, lang }: { event: ApiEvent; lang: Lang }) {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [clipboard, setClipboard] = useState<"idle" | "copied" | "failed">("idle");
   const t = (en: string, mn: string) => lang === "mn" ? mn : en;
@@ -30,6 +32,7 @@ export default function EventRegistration({ event, lang }: { event: ApiEvent; la
   };
   return <div className="mt-7 border-t border-white/15 pt-5">
     {cost && <p className="mb-4 text-base text-white">{t("Registration cost", "Бүртгэлийн төлбөр")}: {cost}</p>}
+    {available && event.availableSpots !== null && <p className="mb-3 text-sm font-medium text-white">{lang === "mn" ? "Сул орон тоо: " + event.availableSpots : event.availableSpots + (event.availableSpots === 1 ? " spot remaining" : " spots remaining")}</p>}
     {available ? <button type="button" onClick={() => { setClipboard("idle"); setOpen(true); }} className="min-h-11 bg-[#e0c56f] px-6 py-3 text-sm font-semibold text-[#27301d] transition-colors hover:bg-[#f0daa0]">
       {t("Register", "Бүртгүүлэх")}
     </button> : <p className="text-sm text-white/80">{t("Registration is not currently available.", "Бүртгэл одоогоор нээлттэй биш байна.")}</p>}
@@ -55,7 +58,7 @@ export default function EventRegistration({ event, lang }: { event: ApiEvent; la
             <li>{t("Email address of each additional guest (optional)", "Нэмэлт зочин бүрийн имэйл хаяг (заавал биш)")}</li>
           </ul>
         </section>}
-        <OnlineRegistrationOption lang={lang} />
+        <OnlineRegistrationOption lang={lang} onRegister={event.registrationCost !== null && event.availableSpots !== null && event.availableSpots > 0 ? () => navigate(`/${event.type === "PROGRAM" ? "programs" : "events"}/${encodeURIComponent(event.slug)}/register`) : undefined} />
       </div>
     </WorkspaceDialog>}</AnimatePresence>
   </div>;

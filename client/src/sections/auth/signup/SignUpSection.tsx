@@ -51,7 +51,7 @@ function SignupSection() {
   });
 
   if (loading) {
-    return <main className="min-h-screen bg-[#27301d]" />;
+    return <main className="min-h-svh bg-[#27301d]" />;
   }
 
   /*
@@ -62,7 +62,7 @@ function SignupSection() {
       <main
         className="
                     relative
-                    min-h-screen
+                    min-h-svh
                     overflow-hidden
                     bg-[#27301d]
                     text-[#27301d]
@@ -75,7 +75,7 @@ function SignupSection() {
                         relative
                         z-10
                         flex
-                        min-h-screen
+                        min-h-svh
                         items-center
                         justify-center
                         px-5
@@ -151,7 +151,7 @@ function SignupSection() {
     <main
       className="
                 relative
-                min-h-screen
+                min-h-svh
                 overflow-hidden
                 bg-[#27301d]
                 text-[#27301d]
@@ -164,7 +164,7 @@ function SignupSection() {
                     relative
                     z-10
                     flex
-                    min-h-screen
+                    min-h-svh
                     items-center
                     justify-center
 

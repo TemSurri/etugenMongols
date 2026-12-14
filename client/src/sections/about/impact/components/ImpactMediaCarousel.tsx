@@ -5,8 +5,8 @@ import type { Lang } from "../data/impactContent";
 import { GalleryPhoto, ImpactVideo } from "./ImpactMedia";
 
 /** Native swipe scrolling; videos load only on play and stop when left behind. */
-export function ImpactMediaCarousel({ section, lang, priority }: {
-  section: ImpactSection; lang: Lang; priority: boolean;
+export function ImpactMediaCarousel({ section, lang, priority, editorial = false }: {
+  section: ImpactSection; lang: Lang; priority: boolean; editorial?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const trackId = useId();
@@ -46,7 +46,7 @@ export function ImpactMediaCarousel({ section, lang, priority }: {
           <div className="impact-media-slide" key={`${slide.kind}-${slide.src}-${index}`} inert={index !== selected}
             role="group" aria-roledescription={lang === "en" ? "slide" : "медиа"} aria-label={label(index)}>
             {slide.kind === "video"
-              ? <ImpactVideo key={index === selected ? "active" : "inactive"} youtubeUrl={slide.src} title={section.title} />
+              ? <ImpactVideo key={index === selected ? "active" : "inactive"} youtubeUrl={slide.src} title={section.title} editorial={editorial} lang={lang} />
               : <GalleryPhoto src={slide.src} alt={`${section.title} — ${label(index)}`} priority={priority && index === 0} />}
           </div>
         ))}

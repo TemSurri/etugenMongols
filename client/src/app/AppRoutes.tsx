@@ -87,6 +87,7 @@ export default function AppRoutes() {
           path="/events/:slug/register"
           element={<EventRegistrationPage />}
         />
+        <Route path="/programs/:slug/register" element={<EventRegistrationPage program />} />
         <Route path="/get-involved/volunteer" element={<VolunteerPage />} />
         <Route path="/get-involved/donate" element={<DonatePage />} />
         <Route path="/about/team" element={<MeetTeamPage />} />
