@@ -1,5 +1,12 @@
 // Intrinsic dimensions of the existing assets keep grouped photos at equal heights without cropping.
 export const impactPhotoDimensions: Record<string, readonly [number, number]> = {
+  "/images/site/involv/donate/1.webp": [2048, 1153],
+  "/images/site/home/slideshow/3.webp": [1920, 1280],
+  "/images/site/story/children.webp": [4160, 2340],
+  "/images/site/home/slideshow/1.webp": [1920, 1280],
+  "/images/site/home/slideshow/2.webp": [1920, 1280],
+  "/images/site/home/slideshow/4.webp": [1920, 1280],
+  "/images/gallery/winter2025/cover-low.webp": [2000, 1333],
   "/images/site/involv/donate/2.png": [886, 662],
   "/images/site/impact/culture/4.webp": [1078, 846],
   "/images/site/impact/archery/1.webp": [

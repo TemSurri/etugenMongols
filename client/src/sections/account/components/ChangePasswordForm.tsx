@@ -187,7 +187,7 @@ function PasswordField({
 }: PasswordFieldProps) {
   return (
     <label className="block">
-      <span className="mb-1 block text-sm font-medium text-[#27301d]">
+      <span className="mb-2 block text-sm font-medium text-[#27301d]">
         {label}
       </span>
 

@@ -1,10 +1,10 @@
 import {
   COPY,
-  VOLUNTEER_LISTINGS,
   type Lang,
 } from "./content/VolunteerMainContent";
 
-import { cubicBezier, motion, type Variants } from "framer-motion";
+import VolunteerForm from "./VolunteerForm";
+import { motion, type Variants } from "framer-motion";
 import { Link } from "react-router-dom";
 import StableImageReveal from "../../components/media/StableImageReveal";
 import { involvementMedia } from "./media";
@@ -18,36 +18,9 @@ type VolunteerProps = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*                                   Theme                                    */
-/* -------------------------------------------------------------------------- */
-
-const COLORS = {
-  green: "#303824",
-  cream: "#fffaf0",
-
-  darkText: "#303824",
-  bodyText: "#59604d",
-  mutedText: "#747b68",
-
-  lightText: "#fffaf0",
-  lightMuted: "#e9e2d1",
-
-  gold: "#d6ba72",
-} as const;
-
-/* -------------------------------------------------------------------------- */
-/*                           Volunteer Opportunities                          */
-/* -------------------------------------------------------------------------- */
-
-/* -------------------------------------------------------------------------- */
-/*                                    Copy                                    */
-/* -------------------------------------------------------------------------- */
-
-/* -------------------------------------------------------------------------- */
 /*                                Animation                                   */
 /* -------------------------------------------------------------------------- */
 
-const easeOut = cubicBezier(0.22, 1, 0.36, 1);
 
 const pageMotion: Variants = {
   hidden: {},
@@ -64,32 +37,11 @@ const imageMotion: Variants = {
   show: {},
 };
 
-const listingMotion: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 8,
-  },
-
-  show: {
-    opacity: 1,
-    y: 0,
-
-    transition: {
-      duration: 0.4,
-      ease: easeOut,
-    },
-  },
-};
-
-/* -------------------------------------------------------------------------- */
-/*                              Volunteer Page                                */
-/* -------------------------------------------------------------------------- */
-
 function Volunteer({ lang }: VolunteerProps) {
   const safeLang: Lang = lang === "mn" ? "mn" : "en";
   const copy = COPY[safeLang];
 
-  const scrollToOpportunities = () => {
+  const scrollToApplication = () => {
     document.getElementById("volunteer-opportunities")?.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -100,7 +52,7 @@ function Volunteer({ lang }: VolunteerProps) {
     <main
       className="min-h-screen overflow-x-clip"
       style={{
-        backgroundColor: COLORS.green,
+        backgroundColor: "#303824",
       }}
     >
       <motion.div
@@ -201,7 +153,7 @@ function Volunteer({ lang }: VolunteerProps) {
 
             <button
               type="button"
-              onClick={scrollToOpportunities}
+              onClick={scrollToApplication}
               className="
                 mt-8
                 border
@@ -220,7 +172,7 @@ function Volunteer({ lang }: VolunteerProps) {
                 hover:text-[#fffaf0]
               "
             >
-              {copy.opportunitiesButton}
+              {copy.applyButton}
             </button>
 
             <div
@@ -272,7 +224,7 @@ function Volunteer({ lang }: VolunteerProps) {
         </motion.section>
 
         {/* ================================================================== */}
-        {/* Bottom Left — Opportunities                                        */}
+        {/* Bottom Left — Application                                        */}
         {/* ================================================================== */}
 
         <motion.section
@@ -288,7 +240,7 @@ function Volunteer({ lang }: VolunteerProps) {
             text-[#303824]
             sm:px-8
             md:px-10
-            lg:h-[75vh]
+            lg:min-h-[75vh]
             lg:px-14
             lg:py-12
             xl:px-20
@@ -304,157 +256,7 @@ function Volunteer({ lang }: VolunteerProps) {
               lg:min-h-0
             "
           >
-            <header
-              className="
-                shrink-0
-                border-b
-                border-[#303824]/15
-                pb-5
-              "
-            >
-              <h2
-                className="
-                  text-2xl
-                  font-normal
-                  leading-tight
-                  tracking-tight
-                  md:text-3xl
-                "
-              >
-                {copy.listingsTitle}
-              </h2>
-
-              <p
-                className="
-                  mt-2
-                  text-[10px]
-                  font-medium
-                  uppercase
-                  tracking-[0.18em]
-                  text-[#9a7b30]
-                "
-              >
-                {copy.listingsHint}
-              </p>
-            </header>
-
-            {VOLUNTEER_LISTINGS.length > 0 ? (
-              <div
-                className="
-                  mt-1
-                  lg:min-h-0
-                  lg:flex-1
-                  lg:overflow-y-auto
-                  lg:pr-3
-
-                  [&::-webkit-scrollbar]:w-[3px]
-                  [&::-webkit-scrollbar-track]:bg-transparent
-                  [&::-webkit-scrollbar-thumb]:bg-[#303824]/25
-                  hover:[&::-webkit-scrollbar-thumb]:bg-[#303824]/40
-                "
-              >
-                {VOLUNTEER_LISTINGS.map((listing) => (
-                  <motion.article
-                    key={listing.id}
-                    variants={listingMotion}
-                    className="
-                      border-b
-                      border-[#303824]/15
-                      py-6
-                    "
-                  >
-                    <div
-                      className="
-                        grid
-                        gap-4
-                        sm:grid-cols-[110px_1fr_auto]
-                        sm:items-start
-                        sm:gap-6
-                      "
-                    >
-                      <div>
-                        <p
-                          className="
-                            text-[9px]
-                            font-medium
-                            uppercase
-                            tracking-[0.18em]
-                            text-[#9a7b30]
-                          "
-                        >
-                          {listing.date[safeLang]}
-                        </p>
-
-                        <p
-                          className="
-                            mt-2
-                            text-xs
-                            leading-5
-                            text-[#747b68]
-                          "
-                        >
-                          {listing.eventTitle[safeLang]}
-                        </p>
-                      </div>
-
-                      <div>
-                        <h3
-                          className="
-                            text-base
-                            font-normal
-                            leading-6
-                            text-[#303824]
-                          "
-                        >
-                          {listing.role[safeLang]}
-                        </h3>
-
-                        <p
-                          className="
-                            mt-2
-                            max-w-md
-                            text-[13px]
-                            leading-6
-                            text-[#59604d]
-                          "
-                        >
-                          {listing.description[safeLang]}
-                        </p>
-                      </div>
-
-                      <Link
-                        to={listing.href}
-                        className="
-                          w-fit
-                          whitespace-nowrap
-                          border
-                          border-[#303824]/30
-                          px-3
-                          py-2
-                          text-[9px]
-                          font-medium
-                          uppercase
-                          tracking-[0.14em]
-                          text-[#303824]
-                          no-underline
-                          transition-colors
-                          duration-200
-                          hover:border-[#303824]
-                          hover:bg-[#303824]
-                          hover:text-[#fffaf0]
-                        "
-                      >
-                        {copy.viewEvent}
-                      </Link>
-                    </div>
-                  </motion.article>
-                ))}
-              </div>
-            ) : (
-              <p className="py-7 text-sm leading-7 text-[#59604d]">
-                {copy.noListings}
-              </p>
-            )}
+            <VolunteerForm lang={safeLang} />
           </div>
         </motion.section>
 

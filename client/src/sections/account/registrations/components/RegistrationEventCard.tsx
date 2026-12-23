@@ -11,6 +11,7 @@ import type { Registration } from "../../../registrations/contracts";
 
 export function RegistrationEventCard({ registrations, initiative, lang }: { registrations: Registration[]; initiative?: Initiative; lang: Lang }) {
   const t = (en: string, mn: string) => lang === "mn" ? mn : en;
+  const program = initiative?.type === "PROGRAM";
   return <article className="data-reveal overflow-hidden rounded-xl border border-[#27301d]/15 bg-white text-[#27301d]">
 
     <div className="flex items-start gap-4 border-b border-[#27301d]/10 bg-[#f7f4eb] p-4 sm:p-5">
@@ -34,8 +35,8 @@ export function RegistrationEventCard({ registrations, initiative, lang }: { reg
           </p>}
         </div>
 
-        {initiative && <Link className="inline-block text-xs font-medium text-[#8b712e] underline underline-offset-4" to={`/events/${initiative.slug}`}>
-          {t("View event", "Арга хэмжээг харах")}
+        {initiative && <Link className="inline-block text-xs font-medium text-[#8b712e] underline underline-offset-4" to={`/${program ? "programs" : "events"}/${initiative.slug}`}>
+          {program ? t("View program", "Хөтөлбөрийг харах") : t("View event", "Арга хэмжээг харах")}
         </Link>}
 
       </div>

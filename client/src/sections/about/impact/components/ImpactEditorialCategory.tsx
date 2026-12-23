@@ -3,13 +3,19 @@ import { useAboutReveal } from "../../shared/animations";
 import { involvementMedia } from "../../../involvement/media";
 import type { ReactNode } from "react";
 import { aboutMedia } from "../../shared/media/aboutMedia";
-import type { ImpactSection } from "../data/impactCategories";
+import { siteMedia } from "../../../../media/siteMedia";
 import type { Lang } from "../data/impactContent";
 import { impactPhotoDimensions } from "../data/impactPhotoDimensions";
 
 const { dance, stories, archery, wrestling, youthCulture, stampedeNaadam } = aboutMedia.impact;
 
 const photographs = {
+  welcome: [involvementMedia.donate.topRight, "Children smiling together at a community gathering", "Уулзалтаар хамтдаа инээмсэглэж буй хүүхдүүд"],
+  picnic: [aboutMedia.story.children, "Children sharing a picnic on the grass", "Зүлгэн дээр хамтдаа хооллож буй хүүхдүүд"],
+  gathering: [siteMedia.homeSlideshow[3], "Families gathered on the grass on a sunny day in Calgary", "Калгарид нартай өдөр зүлгэн дээр цугласан гэр бүлүүд"],
+  winter: ["/images/gallery/winter2025/cover-low.webp", "Guests dancing together at the winter party", "Өвлийн баяраар хамтдаа бүжиглэж буй зочид"],
+  raising: [siteMedia.homeSlideshow[0], "Fitting a wooden pole into the frame of a ger", "Гэрийн модыг угсарч буй нь"],
+  dress: [siteMedia.homeSlideshow[1], "A group in colourful deels in front of a ger", "Гэрийн өмнө өнгө өнгийн дээлтэй хүмүүс"],
   singers: [dance[0], "Singers in white performing outdoors", "Задгай тайзнаа дуулж буй цагаан хувцастай дуучид"],
   dancer: [dance[1], "A dancer in black with arms outstretched", "Гараа дэлгэн бүжиглэж буй хар хувцастай бүжигчин"],
   child: [dance[2], "A young performer in blue and purple", "Хөх, нил ягаан хувцастай бяцхан бүжигчин"],
@@ -50,7 +56,7 @@ export function GalleryImage({ name, lang, order = 0 }: { name: PhotoName; lang:
 }
 
 export function PhotoWindow({ name, lang, children }: {
-  name: "deel" | "stage" | "procession" | "ger";
+  name: "deel" | "stage" | "procession" | "ger" | "gathering" | "race";
   lang: Lang;
   children: ReactNode;
 }) {
@@ -68,7 +74,7 @@ export function PhotoWindow({ name, lang, children }: {
   </header>;
 }
 
-export function Passage({ story }: { story: ImpactSection }) {
+export function Passage({ story }: { story: { title: string; body?: string } }) {
   const reveal = useAboutReveal();
   return <motion.div className="essay-passage" {...reveal}>
     <h3>{story.title}</h3>

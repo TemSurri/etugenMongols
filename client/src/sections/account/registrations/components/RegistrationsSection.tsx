@@ -3,6 +3,7 @@ import { RefreshCw, Search } from "lucide-react";
 import { useLanguage } from "../../../../context/useLanguage";
 import { WorkspaceSkeleton } from "../../../../components/workspace/WorkspaceShell";
 import { useEventsContext } from "../../../events/hooks/useEventsContext";
+import { usePublishedPrograms } from "../../../programs/usePublishedPrograms";
 import { initiativeTitle } from "../../../initiatives/format";
 import { useUserRegistrations } from "../hooks/useUserRegistrations";
 import { RegistrationEventCard } from "./RegistrationEventCard";
@@ -14,22 +15,31 @@ interface RegistrationsSectionCopy {
 }
 export function RegistrationsSection({ copy }: { copy: RegistrationsSectionCopy }) {
   const { lang } = useLanguage();
-  const { registrations, loading, loaded, error, reload } = useUserRegistrations();
-  const { events } = useEventsContext();
+  const account = useUserRegistrations();
+  const events = useEventsContext();
+  const programs = usePublishedPrograms();
+  const { registrations, error } = account;
+  const initiatives = useMemo(() => new Map(
+    [...events.events, ...programs.items].map(item => [item.id, item])
+  ), [events.events, programs.items]);
+  const waiting = registrations.length > 0 && (events.loading || programs.loading);
+  const loading = account.loading || waiting;
+  const loaded = account.loaded && !waiting;
+  const reload = () => Promise.all([account.reload(), events.reload(), programs.reload()]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("ALL");
   const groups = useMemo(() => {
     const grouped = new Map<string, typeof registrations>();
     const search = query.trim().toLocaleLowerCase();
     for (const record of registrations) {
-      const initiative = events.find(item => item.id === record.initiativeId);
+      const initiative = initiatives.get(record.initiativeId);
       const searchable = [record.id, record.firstName, record.lastName, record.email, ...record.registrants.map(p => `${p.firstName} ${p.lastName}`), initiative ? initiativeTitle(initiative, lang) : ""].join(" ").toLocaleLowerCase();
       if ((status !== "ALL" && record.status !== status) || !searchable.includes(search)) continue;
       const group = grouped.get(record.initiativeId) ?? [];
       group.push(record); grouped.set(record.initiativeId, group);
     }
     return [...grouped.entries()];
-  }, [registrations, events, lang, query, status]);
+  }, [registrations, initiatives, lang, query, status]);
   return <section className="workspace-panel p-5 sm:p-7" aria-busy={loading}>
 
     <div className="flex flex-wrap items-start justify-between gap-3">
@@ -57,7 +67,7 @@ export function RegistrationsSection({ copy }: { copy: RegistrationsSectionCopy 
           {lang === "mn" ? "Бүртгэл хайх" : "Search registrations"}
         </span>
         <Search size={15} className="absolute left-3 top-3 text-[#667056]" aria-hidden="true" />
-        <input className="w-full rounded-lg border border-[#27301d]/20 bg-white py-2.5 pl-9 pr-3 text-sm" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={lang === "mn" ? "Нэр эсвэл арга хэмжээгээр хайх" : "Search names or events"} />
+        <input className="w-full rounded-lg border border-[#27301d]/20 bg-white py-2.5 pl-9 pr-3 text-sm" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={lang === "mn" ? "Нэр, арга хэмжээ, хөтөлбөр хайх" : "Search names, events or programs"} />
       </label>
 
       <select className="rounded-lg border border-[#27301d]/20 bg-white px-3 py-2.5 text-sm" value={status} aria-label={lang === "mn" ? "Төлөв" : "Status"} onChange={e => setStatus(e.target.value)}>
@@ -89,6 +99,12 @@ export function RegistrationsSection({ copy }: { copy: RegistrationsSectionCopy 
         </button>
       </div>}
 
+      {loaded && registrations.length > 0 && (programs.error || events.error || events.refreshError) && (
+        <p role="alert" className="text-sm text-[#8b4a42]">
+          {lang === "mn" ? "Зарим мэдээллийг ачаалж чадсангүй. Дахин шинэчилнэ үү." : "Some initiative details could not be loaded. Select Refresh to try again."}
+        </p>
+      )}
+
       {!loaded && loading && <WorkspaceSkeleton variant="registrations" rows={3} />}
 
       {loaded && !groups.length && !error && <div className="py-12 text-center">
@@ -100,7 +116,7 @@ export function RegistrationsSection({ copy }: { copy: RegistrationsSectionCopy 
         </p>
       </div>}
 
-      {groups.map(([id, records]) => <RegistrationEventCard key={id} registrations={records} initiative={events.find(item => item.id === id)} lang={lang} />)}
+      {loaded && groups.map(([id, records]) => <RegistrationEventCard key={id} registrations={records} initiative={initiatives.get(id)} lang={lang} />)}
 
     </div>
 

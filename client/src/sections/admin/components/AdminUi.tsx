@@ -8,7 +8,7 @@ export function Notice({ children, error = false }: { children: ReactNode; error
 }
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="block min-w-0">
-    <span className="mb-1.5 block text-xs font-semibold text-[#59604d]">
+    <span className="mb-2 block text-xs font-semibold text-[#59604d]">
       {label}
     </span>
     {children}

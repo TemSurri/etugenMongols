@@ -1,5 +1,6 @@
 import { RequestLabel } from "../../components/RequestLabel";
 import { matchesDateFilter, type DateFilter } from "./model/dateFilter";
+import VolunteerManagement from "./components/VolunteerManagement";
 import ContactManagement from "./components/ContactManagement";
 import { AnimatePresence } from "framer-motion";
 import InitiativeImage from "../../components/media/InitiativeImage";
@@ -19,7 +20,8 @@ import { canPublish } from "./model/initiativeEditor";
 
 export default function AdminDashboard() {
   const { lang } = useLanguage();
-  const [view, setView] = useState<"initiatives" | "contacts">("initiatives");
+  const [view, setView] = useState<"initiatives" | "contacts" | "volunteers">("initiatives");
+  const [volunteersVisited, setVolunteersVisited] = useState(false);
   const [contactsVisited, setContactsVisited] = useState(false);
   const [dateFilter, setDateFilter] = useState<DateFilter>("ALL");
   const t = (en: string, mn: string) => tr(lang, en, mn);
@@ -83,13 +85,16 @@ export default function AdminDashboard() {
     `${item.titleEn ?? ""} ${item.titleMn ?? ""} ${item.slug}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
   );
   return <WorkspaceShell wide title={t("Administration", "Удирдлага")} headerNavigation={
-    <nav aria-label={t("Administration views", "Удирдлагын хэсгүүд")} className="flex flex-wrap gap-2">
+    <nav aria-label={t("Administration views", "Удирдлагын хэсгүүд")} className="flex flex-wrap gap-2 sm:max-w-[46vw] xl:max-w-none">
       <button className={view === "initiatives" ? buttonClass : secondaryClass} aria-pressed={view === "initiatives"} onClick={() => setView("initiatives")}>{t("Initiatives", "Санаачилгууд")}</button>
       {/* The API has no global unread count; add an indicator here when supported. */}
       <button className={view === "contacts" ? buttonClass : secondaryClass} aria-pressed={view === "contacts"} onClick={() => { setContactsVisited(true); setView("contacts"); }}>{t("Contact Submissions", "Холбоо барих хүсэлтүүд")}</button>
+      <button className={view === "volunteers" ? buttonClass : secondaryClass} aria-pressed={view === "volunteers"} onClick={() => { setVolunteersVisited(true); setView("volunteers"); }}>{t("Volunteers", "Сайн дурын ажилтнууд")}</button>
     </nav>
   } headerContext={view === "initiatives"
     ? t("As an Etugen admin, you can create and manage the programs and events our community sees on the website. Update the details, keep track of registrations, and publish when everything is ready to share.", "Этүгэний админы хувьд та олон нийтэд вэбсайтаар харагдах хөтөлбөр, арга хэмжээг үүсгэж, удирдах боломжтой. Мэдээллийг шинэчилж, бүртгэлийг хянаж, бүх зүйл бэлэн болсон үед нийтлээрэй.")
+    : view === "volunteers"
+    ? t("Review applications from people who want to help at Etugen. Open a profile to see their interests and contact details, then approve the application or return it to the submitted list.", "Этүгэний үйл ажиллагаанд туслахыг хүссэн хүмүүсийн хүсэлттэй танилцаарай. Хүсэлтийг нээж сонирхол, холбоо барих мэдээллийг нь үзээд зөвшөөрөх эсвэл ирүүлсэн төлөвт буцаах боломжтой.")
     : t("As an Etugen admin, you can keep up with messages from people reaching out to our community. Browse general inquiries, sponsorship and partnership proposals, and privacy requests, then open each submission to see the details and contact information.", "Этүгэний админы хувьд та манай хамт олонд ирсэн зурвасуудтай танилцах боломжтой. Ерөнхий асуулт, ивээн тэтгэх болон хамтран ажиллах санал, нууцлалын хүсэлтүүдийг үзэж, хүсэлт бүрийг нээн дэлгэрэнгүй болон холбоо барих мэдээллийг хараарай.")}>
 
 
@@ -251,6 +256,7 @@ export default function AdminDashboard() {
 
     </div>
 
+    {volunteersVisited && <div hidden={view !== "volunteers"}><VolunteerManagement lang={lang} active={view === "volunteers"} /></div>}
     {contactsVisited && <div hidden={view !== "contacts"} className="min-h-[32rem]"><ContactManagement lang={lang} active={view === "contacts"} /></div>}
     <AnimatePresence>
     {editing && <InitiativeEditor key={editing === "new" ? "new" : editing.id} item={editing === "new" ? undefined : editing} lang={lang} onClose={() => { setEditing(null); pending.current = null; void load(); }} onPersisted={value => { sequence.current++; pending.current = null; setItems(current => [value, ...current.filter(i => i.id !== value.id)]); setLoading(false); setLoaded(true); }} onSaved={saved} />}

@@ -20,7 +20,7 @@ export function HistorySection({ copy }: { copy: HistoryCopy }) {
   return <section className="workspace-panel overflow-hidden" aria-busy={loading}>
 
 
-    <div className="flex items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
+    <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
       <h2 className="text-lg font-semibold">
         {copy.title}
       </h2>
@@ -30,7 +30,7 @@ export function HistorySection({ copy }: { copy: HistoryCopy }) {
       </button>
     </div>
 
-    <div className="mt-4 flex gap-1 border-b border-[#27301d]/10 px-5 sm:px-7" role="group" aria-label={copy.title}>
+    <div className="mt-4 flex flex-wrap gap-1 border-b border-[#27301d]/10 px-5 sm:px-7" role="group" aria-label={copy.title}>
 
 
       {(["account", "participation"] as const).map(kind => <button key={kind} type="button" aria-pressed={category === kind} onClick={() => { setCategory(kind); setType(""); }} className={`border-b-2 px-3 py-3 text-sm font-medium transition-colors ${category === kind ? "border-[#9a7b26] text-[#27301d]" : "border-transparent text-[#667056] hover:text-[#27301d]"}`}>
@@ -43,7 +43,7 @@ export function HistorySection({ copy }: { copy: HistoryCopy }) {
       <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="min-w-0 text-xs font-medium text-[#667056]">
           {lang === "mn" ? "Үйлдлийн төрөл" : "Activity type"}
-          <select value={selectedType} onChange={event => setType(event.target.value)} disabled={!types.length} className="mt-1 block w-full border border-[#27301d]/20 bg-white py-2 text-sm text-[#27301d] sm:w-60">
+          <select value={selectedType} onChange={event => setType(event.target.value)} disabled={!types.length} className="mt-2 block w-full border border-[#27301d]/20 bg-white py-2 text-sm text-[#27301d] sm:w-60">
             <option value="">{lang === "mn" ? "Бүх төрөл" : "All types"}</option>
             {types.map(value => <option key={value} value={value}>{activityType(value, lang)}</option>)}
           </select>

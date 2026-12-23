@@ -10,7 +10,7 @@ export const registrationsCopy = {
       title: "Your Registrations",
 
       description:
-        "View the events you have registered for and the attendees connected to your account.",
+        "View the events and programs you have registered for and the attendees connected to your account.",
 
       loading: "Loading your registrations...",
 
@@ -48,7 +48,7 @@ export const registrationsCopy = {
       title: "Таны бүртгэлүүд",
 
       description:
-        "Таны бүртгүүлсэн арга хэмжээ болон таны бүртгэлтэй холбоотой оролцогчдыг хараарай.",
+        "Таны бүртгүүлсэн арга хэмжээ, хөтөлбөр болон таны бүртгэлтэй холбоотой оролцогчдыг хараарай.",
 
       loading: "Таны бүртгэлүүдийг ачаалж байна...",
 
