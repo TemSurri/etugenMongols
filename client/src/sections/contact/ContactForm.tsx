@@ -1,11 +1,14 @@
 import { RequestLabel } from "../../components/RequestLabel";
 import { CheckCircle2, ArrowRight, LoaderCircle } from "lucide-react";
 import { useRef, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { Lang } from '../../context/language';
 import { contactTypes, fields, labels, submitContact, type ContactType } from './api';
 import { requestError } from '../admin/model/adminUi';
 export default function ContactForm({lang}:{lang:Lang}) {
- const [type,setType]=useState<ContactType>('GENERAL'); const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [done,setDone]=useState(false); const lock=useRef(false);
+ const [params] = useSearchParams();
+ const [type,setType]=useState<ContactType>(() => contactTypes.find(category => category === params.get('type')) ?? 'GENERAL');
+ const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [done,setDone]=useState(false); const lock=useRef(false);
  const t=(en:string,mn:string)=>lang==='mn'?mn:en;
  const label=(key:string)=>key==='statement'?t('Message','Зурвас'):key==='interest'?t('What interests you?','Та юуг сонирхож байна вэ?'):key==='description'?t('Your privacy request','Таны нууцлалын хүсэлт'):labels[key][lang==='mn'?1:0];
  const categories = {

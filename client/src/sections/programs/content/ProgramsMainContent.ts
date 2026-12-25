@@ -11,6 +11,7 @@ export type ProgramsCopy = {
 
   plansTitle: string;
   plansBody: string;
+  eventsLabel: string;
 
   areas: readonly {
     title: string;
@@ -21,7 +22,7 @@ export type ProgramsCopy = {
 
 export const COPY = {
   en: {
-    title: "Programs",
+    title: "Etugen Programs",
 
     statusTitle: "Program updates",
 
@@ -35,8 +36,9 @@ export const COPY = {
 
     plansTitle: "About our programs",
 
+    eventsLabel: "Etugen Events",
     plansBody:
-      "Our programs bring children, youth, and families together to learn and practice Mongolian language, music, dance, and traditional activities. Through shared experiences, we connect generations and help keep our culture alive.",
+      "In our programs, we teach Mongolian language, music, dance, and traditional games. At our {events}, children and adults share what they’ve learned through songs, dances, and games. Just as important is what happens between events. Speaking Mongolian with friends, learning the words to a song, or teaching a game to a younger sibling helps keep our language and traditions alive in everyday life.",
 
     areas: [
       {
@@ -68,7 +70,7 @@ export const COPY = {
   },
 
   mn: {
-    title: "Хөтөлбөрүүд",
+    title: "Этүгэний хөтөлбөрүүд",
 
     statusTitle: "Хөтөлбөрийн мэдээлэл",
 
@@ -82,8 +84,9 @@ export const COPY = {
 
     plansTitle: "Манай хөтөлбөрүүдийн тухай",
 
+    eventsLabel: "Этүгэний арга хэмжээнүүдэд",
     plansBody:
-      "Манай хөтөлбөрүүд хүүхэд, залуус, гэр бүлүүдийг нэгтгэн монгол хэл, дуу хөгжим, бүжиг болон уламжлалт үйл ажиллагааг хамтдаа сурч, дадлагажих боломж олгодог. Хамтын оролцоогоор үе үеийг холбож, соёлоо өвлүүлэн хадгалахыг зорьдог.",
+      "Бид хөтөлбөрүүдээрээ монгол хэл, дуу хөгжим, бүжиг, уламжлалт тоглоом наадгай заадаг. {events} хүүхэд, томчууд маань сурсан дуугаа дуулж, бүжгээ бүжиглэн, тоглоом наадгайгаа бусдад зааж өгдөг. Өдөр тутамдаа найзуудтайгаа монголоор ярилцаж, дууны үг сурч, дүүдээ тоглоом зааж өгөх нь ч мөн адил чухал. Ийнхүү бид эх хэл, өв соёлоо амьдралынхаа нэг хэсэг болгож, хойч үедээ өвлүүлдэг.",
 
     areas: [
       {

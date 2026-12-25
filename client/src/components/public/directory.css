@@ -1,13 +1,116 @@
-.directory-ornament { position: relative; isolation: isolate; }
-.directory-ornament::before {
+.directory-title {
+  position: relative;
+  z-index: 1;
+  padding: .4rem 0 .8rem;
+  font: 400 clamp(1.65rem, 5.6vw, 3.5rem)/1.1 Georgia, serif;
+  letter-spacing: -.025em;
+  color: #f1d38c;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 2px 8px #151a0e;
+}
+.directory-main { container-type: inline-size; }
+.program-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+}
+.program-grid article { display: grid; grid-template-columns: minmax(0, 1fr); }
+/* A square minimum lets long titles increase the height of the whole row. */
+.program-grid article::before { content: ""; grid-area: 1 / 1; width: 100%; aspect-ratio: 1; pointer-events: none; }
+.program-grid article > a { grid-area: 1 / 1; min-width: 0; width: 100%; }
+.directory-main input[type="search"]::-webkit-search-cancel-button { display: none; }
+.directory-main input[type="search"]:focus-visible { outline: none; box-shadow: none; }
+.program-cover {
+  width: 100%;
+  flex-shrink: 0;
+  background: #e4e6d8 url("../../sections/about/shared/assets/ornaments/ornament.svg") center / auto 60% no-repeat;
+}
+.program-name {
+  font: 400 clamp(1.3rem, 3cqi, 1.55rem)/1.15 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+.program-support { --support-image: url("/images/gallery/naadam2026/cover-low.webp"); }
+#published-programs-title { margin-bottom: 0; }
+.directory-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font: 400 clamp(1.55rem, 4cqi, 2rem)/1.2 Georgia, serif;
+  letter-spacing: -.025em;
+}
+.directory-heading::after { content: ""; flex: 1; border-top: 1px solid #b49b6870; }
+/* Diffuse the cover colours behind the copy, keeping even white covers dark enough. */
+.directory-cover-tint {
+  position: absolute;
+  z-index: -1;
+  inset: -4rem;
+  background-position: center;
+  background-size: cover;
+  filter: blur(32px) saturate(1.65) brightness(.32);
+}
+.directory-about {
+  position: relative;
+  isolation: isolate;
+  background: #e4e7d9;
+}
+.directory-about::after {
   content: "";
   position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: min(140px, calc(100% - 32px));
-  height: min(140px, calc(100% - 32px));
-  background: url("../../sections/about/shared/assets/ornaments/ornament.svg") center / contain no-repeat;
-  opacity: .07;
-  pointer-events: none;
+  inset: 1rem 1rem auto auto;
+  width: 5rem;
+  height: 7rem;
+  background: url("../../sections/about/shared/assets/ornaments/ulzii.svg") center / contain no-repeat;
+  opacity: .13;
   z-index: -1;
 }
+.directory-about h2 {
+  font: 400 1.55rem/1.25 Georgia, serif;
+  letter-spacing: -.02em;
+}
+.directory-notice,.directory-support {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(1.25rem, 4cqi, 2rem);
+  background: #e6e9dc;
+  color: #303824;
+}
+.directory-notice::after {
+  content: "";
+  position: absolute;
+  inset: 8% 2% 8% auto;
+  width: 28%;
+  background: url("../../sections/about/shared/assets/ornaments/ulzii.svg") center / contain no-repeat;
+  opacity: .15;
+  z-index: -1;
+}
+.directory-notice p { max-width: 48ch; text-wrap: balance; }
+.directory-notice button {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: .5rem 1.2rem;
+  background: #303824;
+  color: white;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.directory-notice button:hover { background: #46543a; }
+.directory-support {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(1rem, 3cqi, 1.5rem);
+  background: linear-gradient(90deg, #14200ff2, #17210cb3), var(--support-image, url("/images/gallery/winter2025/cover-low.webp")) center 42% / cover;
+  color: #fffaf0;
+}
+.directory-support h2 { margin: 0 0 .6rem; font: 400 1.5rem/1.15 Georgia, serif; letter-spacing: -.02em; }
+.directory-support > div { display: flex; flex-wrap: wrap; align-items: center; font-size: .875rem; font-weight: 600; gap: 0 1.4rem; }
+.directory-support a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .32em; text-decoration-color: #dfbd72; }
+.directory-support a:hover { color: #f1d38c; }
+.directory-support a:focus-visible { outline-color: #e0bd68; }

@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calendarDays, groupEvents, localDateKey, shiftMonth } from "../src/sections/events/model/eventDirectory.ts";
+import { calendarDays, groupEvents, localDateKey, nextEventDate, shiftMonth } from "../src/sections/events/model/eventDirectory.ts";
+
+test("the featured date includes today and skips earlier occurrences", () => {
+  const dates = ["2026-12-18", "2026-12-02", "2026-12-10"];
+  assert.equal(nextEventDate(dates, "2026-12-02"), "2026-12-02");
+  assert.equal(nextEventDate(dates, "2026-12-03"), "2026-12-10");
+  assert.equal(nextEventDate(dates, "2026-12-19"), undefined);
+  assert.equal(nextEventDate([], "2026-12-02"), undefined);
+});
 
 test("event directory sorts upcoming sessions and past events without prematurely ending multi-date events", () => {
   const events = [

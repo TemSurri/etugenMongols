@@ -34,7 +34,7 @@ export const EVENTS_COPY = {
     donateButton: "Support Our Events",
     loadingEvents: "Loading upcoming events…",
     eventsError:
-      "We couldn’t load upcoming events right now. Please try again later.",
+      "We couldn’t load the event schedule. Please try again.",
 
     freeRegistration: "Free registration",
     registrationFrom: "Registration",
@@ -72,7 +72,7 @@ export const EVENTS_COPY = {
     donateButton: "Арга хэмжээг дэмжих",
     loadingEvents: "Удахгүй болох арга хэмжээнүүдийг ачаалж байна…",
     eventsError:
-      "Арга хэмжээнүүдийг одоогоор ачаалж чадсангүй. Та дараа дахин оролдоно уу.",
+      "Арга хэмжээний хуваарийг ачаалж чадсангүй. Дахин оролдоно уу.",
 
     freeRegistration: "Үнэгүй бүртгэл",
     registrationFrom: "Бүртгэл",

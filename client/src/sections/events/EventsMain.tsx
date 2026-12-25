@@ -1,4 +1,5 @@
-import DirectorySearch from "../../components/public/DirectorySearch";
+import { ArrowRight, RefreshCw } from "lucide-react";
+import "./eventsDirectory.css";
 import DirectoryLayout from "../../components/public/DirectoryLayout";
 import { memo, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
@@ -20,7 +21,6 @@ function EventsMain({ lang }: EventsMainProps) {
   const entrance = useEventEntrance();
   const { events, loading, error } = usePublishedEvents(lang);
   const { reload, refreshError } = useEventsContext();
-  const [query, setQuery] = useState("");
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [today, setToday] = useState(localDateKey);
   const listRef = useRef<HTMLDivElement>(null);
@@ -31,9 +31,7 @@ function EventsMain({ lang }: EventsMainProps) {
     window.addEventListener("focus", update);
     return () => { window.clearInterval(interval); window.removeEventListener("focus", update); };
   }, []);
-  const search = query.trim().toLocaleLowerCase();
-  const matchingEvents = events.filter(event => [event.title, event.location, event.date, ...event.dates].some(value => value?.toLocaleLowerCase().includes(search)));
-  const { upcoming, past } = groupEvents(matchingEvents, today);
+  const { upcoming, past } = groupEvents(events, today);
   const selectDate = (date: string) => {
     setSelectedDate(date);
     listRef.current?.focus({ preventScroll: true });
@@ -42,52 +40,61 @@ function EventsMain({ lang }: EventsMainProps) {
 
   return (
     <DirectoryLayout title={text.title} aside={<>
-      <motion.section {...entrance} aria-labelledby="about-events-title">
-        <h2 id="about-events-title" className="text-xl font-semibold tracking-tight">{text.aboutTitle}</h2>
-        <p className="mt-3 text-sm leading-6 text-[#667056]">{text.aboutBody.split(/(\{naadam\}|\{winter\})/).map((part, index) => {
+      <section aria-labelledby="about-events-title" className="directory-about -mx-4 -mt-4 p-4 sm:-mx-8 sm:-mt-8 sm:p-8 lg:-mx-6 lg:-mt-6 lg:p-6 xl:-mx-8 xl:-mt-8 xl:p-8">
+        <h2 id="about-events-title">{text.aboutTitle}</h2>
+        <p className="mt-3 text-sm leading-6">{text.aboutBody.split(/(\{naadam\}|\{winter\}|\{contact\})/).map((part, index) => {
+          const linkStyle = "font-medium text-[#7d6324] underline underline-offset-4 transition-colors hover:text-[#303824]";
+          if (part === "{contact}") return <Link key={index} to="/contact" className={linkStyle}>{text.contactLabel}</Link>;
           if (part !== "{naadam}" && part !== "{winter}") return part;
           const naadam = part === "{naadam}";
-          return <a key={index} href={naadam ? "https://ich.unesco.org/en/RL/naadam-mongolian-traditional-festival-00395" : "https://blogs.tpl.ca/new_to_canada/2020/12/how-christmas-is-celebrated-in-canada/"} target="_blank" rel="noopener noreferrer" className="font-medium text-[#7d6324] underline underline-offset-4 transition-colors hover:text-[#303824]">
+          return <a key={index} href={naadam ? "https://ich.unesco.org/en/RL/naadam-mongolian-traditional-festival-00395" : "https://blogs.tpl.ca/new_to_canada/2020/12/how-christmas-is-celebrated-in-canada/"} target="_blank" rel="noopener noreferrer" className={linkStyle}>
             {naadam ? text.naadamLabel : text.winterLabel}
             <span className="sr-only">{lang === "mn" ? " — шинэ цонхонд нээгдэнэ" : " — opens in a new tab"}</span>
           </a>;
         })}</p>
-      </motion.section>
-      <div className="border-t border-[#303824]/15 pt-7">
+      </section>
+      {!error && <div className="event-calendar">
         <EventCalendar events={events} lang={lang} today={today} selectedDate={selectedDate} onSelect={selectDate} loading={loading} error={error} />
-      </div>
+      </div>}
+      <Link to="/gallery" className="event-gallery">
+        <img src="/images/gallery/winter2026/cover-low.webp" alt="" loading="lazy" />
+        <p>{text.galleryIntro}</p>
+        <span>{text.galleryLink} <ArrowRight size={17} aria-hidden="true" /></span>
+      </Link>
     </>}>
-          <div ref={listRef} tabIndex={-1} aria-label={text.title} className="min-w-0 scroll-mt-28 space-y-9">
-            <DirectorySearch value={query} onChange={setQuery} label={lang === "mn" ? "Арга хэмжээ хайх" : "Search events"} lang={lang} />
+          <div ref={listRef} tabIndex={-1} aria-label={text.title} className="directory-main flex h-full min-w-0 scroll-mt-28 flex-col gap-7">
             {selectedDate && <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-b border-[#303824]/15 pb-3">
               <p className="text-sm font-medium">{text.onDate} · {formatDates([selectedDate], lang)}</p>
               <button type="button" className="min-h-11 text-sm text-[#7d6324] underline underline-offset-4" onClick={() => setSelectedDate(null)}>{text.all}</button>
             </div>}
             {refreshError && <p role="status" className="text-xs leading-5 text-[#667056]">{text.refreshError}</p>}
             {loading ? <section aria-labelledby="loading-events-title" aria-busy="true">
-              <h2 id="loading-events-title" className="border-b border-[#303824]/15 pb-4 text-xl font-semibold sm:text-2xl">{text.upcoming}</h2>
-              <div role="status" className="mt-4 space-y-3"><span className="sr-only">{copy.loadingEvents}</span>
-                {[0, 1, 2, 3].map(index => <div key={index} aria-hidden="true" className="flex items-center gap-3 border border-[#303824]/15 bg-white/60 p-3 sm:gap-5 sm:p-4">
-                  <div className="workspace-skeleton h-22 w-22 shrink-0 sm:h-26 sm:w-34" />
-                  <div className="min-w-0 flex-1 space-y-3"><div className="workspace-skeleton h-3 w-2/3" /><div className="workspace-skeleton h-5 w-full" /><div className="workspace-skeleton h-3 w-1/2" /></div>
-                </div>)}
+              <h2 id="loading-events-title" className="directory-heading">{text.upcoming}</h2>
+              <div role="status"><span className="sr-only">{copy.loadingEvents}</span>
+                <div aria-hidden="true" className="event-entry event-feature">
+                  <div className="event-cover workspace-skeleton" />
+                  <div className="event-summary space-y-4"><div className="workspace-skeleton h-3 w-2/3" /><div className="workspace-skeleton h-6 w-full" /><div className="workspace-skeleton h-3 w-1/2" /></div>
+                </div>
               </div>
-            </section> : error ? <div role="alert" className="min-h-56 py-4">
-              <h2 className="text-xl font-semibold">{text.upcoming}</h2>
-              <p className="mt-4 text-sm leading-6 text-[#667056]">{copy.eventsError}</p>
-              <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-[#7d6324] underline underline-offset-4" onClick={() => void reload()}>{text.retry}</button>
-            </div> : <>
-              <UpcomingEventsSection searchQuery={search} searching={!!search} events={upcoming} lang={lang} selectedDate={selectedDate} />
-              <UpcomingEventsSection searchQuery={search} searching={!!search} events={past} lang={lang} past selectedDate={selectedDate} />
+            </section> : error ? <section aria-labelledby="events-error-title">
+              <h2 id="events-error-title" className="directory-heading">{text.upcoming}</h2>
+              <div className="directory-notice">
+                <p role="alert">{copy.eventsError}</p>
+                <button type="button" onClick={() => void reload()}><RefreshCw size={15} aria-hidden="true" />{text.retry}</button>
+              </div>
+            </section> : <>
+              <UpcomingEventsSection today={today} events={upcoming} lang={lang} selectedDate={selectedDate} />
+              <UpcomingEventsSection today={today} events={past} lang={lang} past selectedDate={selectedDate} />
             </>}
-            <motion.div {...entrance} className="border-t border-[#303824]/15 pt-5">
-              <p className="text-sm leading-6 text-[#667056]">{copy.involvedTitle}</p>
-              <div className="mt-1 flex flex-wrap gap-x-6">
-                <Link className="inline-flex min-h-11 items-center text-xs font-semibold text-[#7d6324] hover:underline" to="/get-involved/volunteer">{copy.volunteerButton}</Link>
-                <Link className="inline-flex min-h-11 items-center text-xs font-semibold text-[#7d6324] hover:underline" to="/get-involved/donate">{copy.donateButton}</Link>
-                <Link className="inline-flex min-h-11 items-center text-xs font-semibold text-[#3b5128] hover:underline" to="/gallery">{lang === "mn" ? "Зургийн сан үзэх" : "See gallery"}</Link>
+            {!loading && <motion.div {...entrance} className="directory-support">
+              <h2>{copy.involvedTitle}</h2>
+              <div>
+                <Link to="/get-involved/volunteer">{copy.volunteerButton}</Link>
+                <Link to="/get-involved/donate">{text.donate}</Link>
+                <Link to="/contact?type=SPONSORSHIP">{text.sponsor}</Link>
+                <Link to="/contact?type=PARTNERSHIP">{text.partner}</Link>
               </div>
-            </motion.div>
+            </motion.div>}
           </div>
     </DirectoryLayout>
   );

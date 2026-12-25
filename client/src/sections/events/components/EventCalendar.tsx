@@ -24,9 +24,9 @@ export default function EventCalendar({ events, lang, today, selectedDate, onSel
   const format = (date: string, options: Intl.DateTimeFormatOptions) => new Date(date + "T12:00:00Z").toLocaleDateString(locale, { ...options, timeZone: "UTC" });
   const hasEvents = days.some(date => date.startsWith(month) && eventDates.has(date));
   return (
-    <motion.section {...entrance} aria-labelledby="event-calendar-title" className="mx-auto w-full max-w-sm">
+    <motion.section {...(program ? entrance : {})} aria-labelledby="event-calendar-title" className="mx-auto w-full max-w-sm">
       <h2 id="event-calendar-title" className="text-lg font-semibold">{copy.calendar}</h2>
-      <div className="mt-3 flex items-center justify-between gap-2">
+      <div className="calendar-month mt-3 flex items-center justify-between gap-2">
         <p aria-live="polite" className="text-sm font-medium">{format(month + "-01", { month: "long", year: "numeric" })}</p>
         <div className="flex shrink-0">
           <button type="button" aria-label={copy.previous} className="flex h-11 w-10 items-center justify-center hover:bg-[#ece5d5]" onClick={() => setMonth(current => shiftMonth(current, -1))}><DropdownChevron className="rotate-90" /></button>
@@ -46,7 +46,7 @@ export default function EventCalendar({ events, lang, today, selectedDate, onSel
         })}
       </div>
       <p className="mt-3 min-h-10 text-xs leading-5 text-[#667056]">{loading || error ? copy.calendarUnavailable : hasEvents ? copy.calendarHint : copy.noMonth}</p>
-      <button type="button" onClick={() => setMonth(today.slice(0, 7))} className="min-h-11 text-xs font-semibold text-[#7d6324] underline-offset-4 hover:underline">{copy.today}</button>
+      {program && <button type="button" onClick={() => setMonth(today.slice(0, 7))} className="min-h-11 text-xs font-semibold text-[#7d6324] underline-offset-4 hover:underline">{copy.today}</button>}
     </motion.section>
   );
 }

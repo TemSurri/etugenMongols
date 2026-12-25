@@ -2,9 +2,13 @@ export function localDateKey(date = new Date()) {
   return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
 }
 
+export function nextEventDate(dates: string[], today: string) {
+  return dates.filter(date => date >= today).sort()[0];
+}
+
 export function groupEvents<T extends { dates: string[] }>(events: T[], today: string) {
   const isPast = (event: T) => event.dates.length > 0 && event.dates.every(date => date < today);
-  const next = (event: T) => event.dates.filter(date => date >= today).sort()[0] ?? "9999-12-31";
+  const next = (event: T) => nextEventDate(event.dates, today) ?? "9999-12-31";
   const last = (event: T) => [...event.dates].sort().at(-1) ?? "";
   return {
     upcoming: events.filter(event => !isPast(event)).sort((a, b) => next(a).localeCompare(next(b))),

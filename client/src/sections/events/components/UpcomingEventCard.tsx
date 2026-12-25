@@ -6,26 +6,49 @@ import type { Lang, UpcomingEventItem } from "../types";
 import { directoryCopy } from "../content/directoryCopy";
 import { useEventEntrance } from "../hooks/useEventEntrance";
 
-type Props = { event: UpcomingEventItem; lang: Lang; index: number; past?: boolean };
+import { ArrowRight, Clock3, MapPin } from "lucide-react";
+import { nextEventDate } from "../model/eventDirectory";
+import { EVENTS_COPY } from "../content/eventsCopy";
 
-function UpcomingEventCard({ event, lang, index, past = false }: Props) {
+type Props = {
+  event: UpcomingEventItem;
+  lang: Lang;
+  index: number;
+  past?: boolean;
+  today: string;
+  selectedDate: string | null;
+};
+
+function UpcomingEventCard({ event, lang, index, past = false, today, selectedDate }: Props) {
   const copy = directoryCopy[lang];
   const entrance = useEventEntrance();
+  const featured = index < 2 && !past;
+  const date = selectedDate ?? (past ? [...event.dates].sort().at(-1) : nextEventDate(event.dates, today));
+  const dateLabel = date && new Date(date + "T12:00:00Z").toLocaleDateString(lang === "mn" ? "mn-MN" : "en-CA", {
+    weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  });
   return (
     <motion.div {...entrance}>
-      <Link to={event.href} className={"group flex min-w-0 items-center gap-3 border p-3 text-[#303824] transition-colors duration-500 motion-reduce:duration-0 hover:border-[#9a7b26]/45 hover:bg-[#fffdf7] sm:gap-5 sm:p-4 " + (past ? "border-[#303824]/10 bg-[#f5f0e6]/50" : "border-[#b8953b] bg-[#fffdf5] shadow-[inset_3px_0_0_#b8953b]")}>
-        <div className="h-22 w-22 shrink-0 overflow-hidden bg-[#e7e1d3] sm:h-26 sm:w-34">
-          <InitiativeImage lang={lang} src={event.imageSrc} alt={event.imageAlt} width={272} height={208}
-            loading={index === 0 && !past ? "eager" : "lazy"} decoding="async"
-            className="h-full w-full object-cover" />
+      <Link to={event.href} className={featured ? "event-entry event-feature" : "event-entry"}>
+        <div className="event-cover">
+          {event.imageSrc && <InitiativeImage lang={lang} src={event.imageSrc} alt={event.imageAlt} width={480} height={360}
+            loading={featured ? "eager" : "lazy"} decoding="async" className="h-full w-full object-cover" />}
         </div>
-        <div className="min-w-0 flex-1">
-          <p className={"line-clamp-2 text-xs font-medium leading-5 " + (past ? "text-[#667056]" : "text-[#8a6c22]")}>{event.date || copy.schedulePending}</p>
-          {event.time && <p className="text-xs leading-5 text-[#667056]">{event.time}</p>}
-          <h3 className="mt-1 line-clamp-2 break-words text-base font-semibold leading-snug sm:text-lg">{event.title}</h3>
-          {event.location && <p className="mt-1 line-clamp-1 text-xs leading-5 text-[#667056] sm:text-sm">{event.location}</p>}
-          {!past && !event.registerable && <p className="mt-1 text-xs text-[#667056]">{copy.closed}</p>}
+        <div className="event-summary">
+          {featured && event.imageSrc && (
+            <span aria-hidden="true" className="directory-cover-tint" style={{ backgroundImage: `url("${event.imageSrc}")` }} />
+          )}
+          <div className="event-when">
+            {date ? <time dateTime={date}>{dateLabel}</time> : copy.schedulePending}
+            {event.dates.length > 1 && <span title={event.date}>{event.dates.length} {lang === "mn" ? "өдөр" : "dates"}</span>}
+          </div>
+          <h3>{event.title}</h3>
+          {event.time && <p><Clock3 aria-hidden="true" size={15} />{event.time}</p>}
+          {event.location && <p><MapPin aria-hidden="true" size={15} />{event.location}</p>}
+          {!past && !event.registerable && <p>{copy.closed}</p>}
+          {featured && <span className="event-open">{EVENTS_COPY[lang].viewEvent} <ArrowRight aria-hidden="true" size={17} /></span>}
         </div>
+        {!featured && <ArrowRight aria-hidden="true" size={18} />}
       </Link>
     </motion.div>
   );
