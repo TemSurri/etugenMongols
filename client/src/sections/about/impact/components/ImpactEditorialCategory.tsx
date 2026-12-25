@@ -11,7 +11,6 @@ const { dance, stories, archery, wrestling, youthCulture, stampedeNaadam } = abo
 
 const photographs = {
   welcome: [involvementMedia.donate.topRight, "Children smiling together at a community gathering", "Уулзалтаар хамтдаа инээмсэглэж буй хүүхдүүд"],
-  picnic: [aboutMedia.story.children, "Children sharing a picnic on the grass", "Зүлгэн дээр хамтдаа хооллож буй хүүхдүүд"],
   gathering: [siteMedia.homeSlideshow[3], "Families gathered on the grass on a sunny day in Calgary", "Калгарид нартай өдөр зүлгэн дээр цугласан гэр бүлүүд"],
   winter: ["/images/gallery/winter2025/cover-low.webp", "Guests dancing together at the winter party", "Өвлийн баяраар хамтдаа бүжиглэж буй зочид"],
   raising: [siteMedia.homeSlideshow[0], "Fitting a wooden pole into the frame of a ger", "Гэрийн модыг угсарч буй нь"],
@@ -45,6 +44,21 @@ export function Photo({ name, lang }: { name: PhotoName; lang: Lang }) {
   return <img className="essay-photo" src={src} alt={lang === "en" ? en : mn}
     width={width} height={height} loading={opening ? "eager" : "lazy"}
     fetchPriority={opening ? "high" : "auto"} decoding="async" />;
+}
+
+export function PhotoStack({ names, lang, variant }: {
+  names: readonly PhotoName[];
+  lang: Lang;
+  variant: string;
+}) {
+  return <div className={`essay-stack essay-stack-${variant}`}>
+    {names.map(name => names.length === 1
+      ? <Photo key={name} name={name} lang={lang} />
+      : <button key={name} type="button" onClick={event => event.currentTarget.focus({ preventScroll: true })}>
+          <Photo name={name} lang={lang} />
+        </button>
+    )}
+  </div>;
 }
 
 export function GalleryImage({ name, lang, order = 0 }: { name: PhotoName; lang: Lang; order?: number }) {

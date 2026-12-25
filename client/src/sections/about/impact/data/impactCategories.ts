@@ -50,8 +50,8 @@ export function getImpactCategories(lang: Lang): ImpactCategory[] {
         },
         {
           id: "stampede-naadam",
-          title: text("Stampede and Naadam Together", "Стампид ба Наадам"),
-          body: text("A Mongolian performance brings the spirit of Naadam to Calgary’s Stampede celebrations.", "Монгол уран бүтээлчид наадмын уур амьсгалыг Калгарийн Стампид баярт авчирлаа."),
+          title: text("Naadam During Stampede Week", "Стампидын үеэр болсон манай наадам"),
+          body: text("A performance at our own Naadam celebration during the Calgary Stampede.", "Калгарийн Стампидын үеэр зохион байгуулсан манай наадмын тоглолт."),
           youtubeUrl: "https://www.youtube.com/watch?v=a-yKYFF08eo",
           images: aboutMedia.impact.stampedeNaadam,
         },
@@ -99,19 +99,19 @@ export function getImpactCategories(lang: Lang): ImpactCategory[] {
         {
           id: "wrestling",
           title: text("Mongolian Wrestling", "Монгол бөх"),
-          body: text("Known as bökh, Mongolian wrestling is one of the central traditions of Naadam. Combining strength, balance, and technique, it celebrates athleticism and respect between competitors.", "Үндэсний бөх бол наадмын гол уламжлалын нэг. Бөхчүүд хүч чадал, тэнцвэр, уран мэхээ сорихын зэрэгцээ учраа бөхөө хүндэтгэх ёсыг эрхэмлэдэг."),
+          body: text("At Naadam, Mongolian wrestling (bökh) follows a knockout format. The winner of each bout advances to the next round until one wrestler stands as champion.", "Наадмын хүчит бөхийн барилдаанд давсан бөх дараагийн даваанд шалгарч, унасан бөх хасагдана. Ийнхүү даваа бүрд бөхийн тоо цөөрсөөр түрүү бөх тодордог."),
           images: aboutMedia.impact.wrestling,
         },
         {
           id: "shagaa",
           title: text("Shagai", "Шагайн наадам"),
-          body: text("Played with traditional anklebones, shagai includes a variety of games that develop coordination, patience, and precision. Its simple materials make it an accessible way for families to play together.", "Шагай няслах, шүүрэх зэрэг тоглоом нь тэвчээр, гарын эв дүй, нүдний баримжааг хөгжүүлдэг. Атгахан шагай байхад л гэр бүлээрээ хамт тоглож болно."),
+          body: text("A handful of anklebones is enough for a game of shagai. Flicking one to hit another takes a steady hand and a keen eye.", "Атгахан шагай байхад л хамтдаа тоглож болно. Шагай няслахад гарын эв дүй, нүдний баримжаа хэрэгтэй."),
           images: [aboutMedia.impact.archery[2], aboutMedia.impact.archery[1]],
         },
         {
           id: "archery",
           title: text("Traditional Archery", "Сур харваа"),
-          body: text("Rooted in Mongolia's nomadic history, traditional archery rewards concentration, control, and accuracy. Introducing participants to the bow offers a hands-on connection to an enduring part of Mongolian heritage.", "Нүүдэлчин ахуйгаас улбаатай сур харваа нь анхаарал төвлөрөл, хөдөлгөөний эв дүй, нарийн хараа шаарддаг. Нум сум харваж үзэхэд энэ өвийг өөрийн биеэр мэдэрнэ."),
+          body: text("In traditional archery, a steady draw and a patient release guide the arrow to its target.", "Сур харваанд нумаа тогтуун татаж, сумаа зөв тавих нь байг онохын үндэс юм."),
           images: [aboutMedia.impact.archery[0], aboutMedia.impact.archery[3]],
         },
       ],

@@ -120,7 +120,12 @@ export default function MobileNavigation({
         {/* AUTH - MOBILE */}
 
         {loading && <div role="status" className="mt-4 space-y-3 border-t border-[#efe7d4] pt-4"><span className="sr-only">{lang === "mn" ? "Ачаалж байна…" : "Checking session…"}</span><div className="workspace-skeleton h-10 w-full" /><div className="workspace-skeleton h-10 w-2/3" /></div>}
-        {!loading && sessionError && !user && <button className="mt-4 py-3 text-left text-sm underline" onClick={() => void refreshAuth()}>{lang === "mn" ? "Нэвтрэх мэдээллийг дахин шалгах" : "Retry session check"}</button>}
+        {!loading && sessionError && !user && (
+          <button className="mt-4 py-3 text-left text-sm font-medium" onClick={() => void refreshAuth()}>
+            {lang === "mn" ? "Сервертэй холбогдож чадсангүй." : "Server currently unavailable."}
+            <span className="block underline underline-offset-2">{lang === "mn" ? "Дахин оролдох" : "Try again"}</span>
+          </button>
+        )}
         {!loading && !(sessionError && !user) && (
           <div className="mt-4 border-t border-[#efe7d4] pt-4">
             {isLoggedIn && user ? (

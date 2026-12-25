@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 120 120" fill="none" stroke="#977b4d" stroke-width="4" stroke-linecap="round">
+  <path id="horns" d="M-11-42C-17-39-13-32-7-35C2-40-3-54-14-52C-34-48-17-24 0-12C17-24 34-48 14-52C3-54-2-40 7-35C13-32 17-39 11-42"/>
+  <use href="#horns" transform="rotate(90)"/>
+  <use href="#horns" transform="rotate(180)"/>
+  <use href="#horns" transform="rotate(270)"/>
+</svg>

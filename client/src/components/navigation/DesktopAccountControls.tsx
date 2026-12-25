@@ -12,8 +12,9 @@ export default function DesktopAccountControls({ lang, user, isLoggedIn, loading
   const close = () => { if (menu.current) menu.current.open = false; };
   return <div className="hidden h-11 w-[12rem] shrink-0 items-center justify-end xl:flex">
 
-    {loading ? <div aria-label={lang === "mn" ? "Нэвтрэх мэдээлэл ачаалж байна" : "Checking session"} role="status" className="workspace-skeleton h-10 w-full" /> : sessionError && !user ? <button className="text-xs text-[#667056] underline" onClick={() => void refreshAuth()}>
-      {lang === "mn" ? "Нэвтрэх мэдээллийг дахин шалгах" : "Retry session check"}
+    {loading ? <div aria-label={lang === "mn" ? "Нэвтрэх мэдээлэл ачаалж байна" : "Checking session"} role="status" className="workspace-skeleton h-10 w-full" /> : sessionError && !user ? <button className="text-right text-xs font-medium text-[#667056]" onClick={() => void refreshAuth()}>
+      {lang === "mn" ? "Сервертэй холбогдож чадсангүй." : "Server currently unavailable."}
+      <span className="block underline underline-offset-2">{lang === "mn" ? "Дахин оролдох" : "Try again"}</span>
     </button> : isLoggedIn && user ? <details ref={menu} className="group relative w-full" onKeyDown={e => { if (e.key === "Escape") { close(); menu.current?.querySelector<HTMLElement>("summary")?.focus(); } }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
 
       <summary className="flex h-11 cursor-pointer list-none items-center justify-between gap-2 border border-[#e6dcc3] bg-[#fffaf0] px-3 text-xs font-bold uppercase tracking-[0.1em] transition-colors hover:border-[#d8caa5] hover:bg-white [&::-webkit-details-marker]:hidden">

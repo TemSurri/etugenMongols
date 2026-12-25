@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAboutReveal } from "../shared/animations";
 import { useEffect, useState } from "react";
 import { ImpactVideo } from "./components/ImpactMedia";
-import { GalleryImage, Passage, Photo, PhotoWindow } from "./components/ImpactEditorialCategory";
+import { GalleryImage, Passage, Photo, PhotoStack, PhotoWindow } from "./components/ImpactEditorialCategory";
 import { getImpactCategories } from "./data/impactCategories";
 import { essayContent, impactContent, type Lang } from "./data/impactContent";
 import "./styles/impactGallery.css";
@@ -33,6 +33,18 @@ function ScrollCue({ label }: { label: string }) {
       intro?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }} />;
 }
+
+const gamePhotos = {
+  wrestling: ["rest", "match", "grip"],
+  shagaa: ["targets", "game"],
+  archery: ["archer"],
+} as const;
+
+const heritagePhotos = {
+  "stories-language": ["banner", "field"],
+  "traditional-dress": ["dress"],
+  "ger-craftsmanship": ["raising", "interior"],
+} as const;
 
 export default function OurImpactMain({ lang }: { lang: Lang }) {
   const copy = impactContent[lang];
@@ -90,29 +102,14 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
       <PhotoWindow name="procession" lang={lang}>
         <motion.h2 {...reveal} id="impact-games-title">{games.title}</motion.h2>
       </PhotoWindow>
-      <div className="essay-wrap essay-chapter">
-        <article className="essay-spread essay-bout">
-          <div className="essay-copy">
-            <motion.p {...reveal} className="essay-overview">{essay.games}</motion.p>
-            <Passage story={stories.wrestling} />
-            <div className="essay-wrestlers">
-              <GalleryImage name="rest" lang={lang} />
-              <GalleryImage name="match" lang={lang} order={1} />
-            </div>
-          </div>
-          <GalleryImage name="grip" lang={lang} />
-        </article>
-        <div className="essay-spread essay-play">
-          <div className="essay-game-photos">
-            <GalleryImage name="game" lang={lang} />
-            <GalleryImage name="targets" lang={lang} order={1} />
-          </div>
-          <GalleryImage name="archer" lang={lang} />
-          <div className="essay-copy">
-            <Passage story={stories.shagaa} />
-            <Passage story={stories.archery} />
-          </div>
-        </div>
+      <div className="essay-wrap essay-chapter essay-games-spread">
+        <motion.p {...reveal}>{essay.games}</motion.p>
+        {Object.entries(gamePhotos).map(([id, photos]) => (
+          <motion.figure key={id} {...reveal}>
+            <PhotoStack names={photos} lang={lang} variant={id} />
+            <figcaption>{stories[id].body}</figcaption>
+          </motion.figure>
+        ))}
       </div>
     </section>
 
@@ -120,26 +117,16 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
       <PhotoWindow name="ger" lang={lang}>
         <motion.h2 {...reveal} id="impact-heritage-title">{essay.heritage}</motion.h2>
       </PhotoWindow>
-      <div className="essay-wrap essay-chapter">
-        <div className="essay-history">
-          <motion.p {...reveal} className="essay-overview">{essay.heritageIntro}</motion.p>
-          <div className="essay-columns">
-            <Passage story={stories["stories-language"]} />
-            <Passage story={stories["traditional-dress"]} />
-          </div>
-          <div className="essay-portraits">
-            <GalleryImage name="dress" lang={lang} />
-            <GalleryImage name="banner" lang={lang} order={1} />
-            <GalleryImage name="field" lang={lang} order={2} />
-          </div>
-        </div>
-        <article className="essay-spread essay-home">
-          <Passage story={stories["ger-craftsmanship"]} />
-          <div className="essay-pair">
-            <GalleryImage name="raising" lang={lang} />
-            <GalleryImage name="interior" lang={lang} order={1} />
-          </div>
-        </article>
+      <div className="essay-wrap essay-chapter essay-history">
+        <motion.p {...reveal} className="essay-overview">{essay.heritageIntro}</motion.p>
+        {Object.entries(heritagePhotos).map(([id, photos]) => (
+          <article key={id} className="essay-spread">
+            <Passage story={stories[id]} />
+            <motion.div {...reveal}>
+              <PhotoStack names={photos} lang={lang} variant={id} />
+            </motion.div>
+          </article>
+        ))}
       </div>
     </section>
 
@@ -147,21 +134,16 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
       <PhotoWindow name="gathering" lang={lang}>
         <motion.h2 {...reveal} id="impact-community-title">{essay.community}</motion.h2>
       </PhotoWindow>
-      <div className="essay-wrap essay-chapter">
-        <article className="essay-spread essay-neighbours">
-          <div className="essay-copy">
-            <motion.p {...reveal} className="essay-overview">{essay.communityIntro}</motion.p>
-            <Passage story={essay.neighbours} />
-          </div>
-          <GalleryImage name="winter" lang={lang} />
-        </article>
-        <article className="essay-spread essay-celebrations">
-          <GalleryImage name="stall" lang={lang} />
-          <div className="essay-copy">
-            <Passage story={stories["naadam-customs"]} />
-            <Passage story={essay.stampede} />
-          </div>
-        </article>
+      <div className="essay-community">
+        <div className="essay-wrap essay-chapter essay-neighbours">
+          <motion.p {...reveal} className="essay-overview">{essay.communityIntro}</motion.p>
+          <motion.div {...reveal} className="essay-community-photos">
+            <PhotoStack variant="community" names={["winter", "stall"]} lang={lang} />
+          </motion.div>
+          <Passage story={essay.neighbours} />
+          <Passage story={stories["naadam-customs"]} />
+          <Passage story={essay.stampede} />
+        </div>
       </div>
     </section>
 
@@ -169,19 +151,19 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
       <PhotoWindow name="race" lang={lang}>
         <motion.h2 {...reveal} id="impact-youth-title">{essay.children}</motion.h2>
       </PhotoWindow>
-      <div className="essay-wrap essay-chapter essay-closing">
-        <div className="essay-spread essay-friends">
-          <div className="essay-copy">
-            <motion.p {...reveal} className="essay-overview">{essay.youthIntro}</motion.p>
-            <Passage story={essay.friends} />
-          </div>
-          <GalleryImage name="youth" lang={lang} />
+      <div className="essay-closing">
+        <div className="essay-wrap">
+          <motion.p {...reveal} className="essay-overview">{essay.youthIntro}</motion.p>
         </div>
-        <div className="essay-spread essay-future">
-          <div className="essay-pair">
-            <GalleryImage name="child" lang={lang} />
-            <GalleryImage name="picnic" lang={lang} order={1} />
+        <div className="essay-youth-band">
+          <div className="essay-youth-photos essay-wrap">
+            <GalleryImage name="youth" lang={lang} />
+            <GalleryImage name="child" lang={lang} order={1} />
+            <GalleryImage name="game" lang={lang} order={2} />
           </div>
+        </div>
+        <div className="essay-wrap essay-spread essay-future">
+          <Passage story={essay.friends} />
           <Passage story={essay.future} />
         </div>
       </div>
