@@ -2,7 +2,7 @@ import type { TeamMember } from "../types/teamTypes";
 
 // Canonical profiles in display order. Keep stable IDs and portrait paths.
 // Name components and Cyrillic spellings come from the project and supplied profiles.
-// Achitmaa's family name and fuller Cyrillic forms for Amar/Naraa await confirmation.
+// Fuller Cyrillic forms for Amar/Naraa await confirmation.
 // Bracketed placeholders identify missing content; do not infer or translate it.
 // Keep finalized role titles and biographies unchanged.
 export const FOUNDERS: TeamMember[] = [
@@ -31,8 +31,8 @@ export const FOUNDERS: TeamMember[] = [
     "id": "board-3",
     "name": {
       "givenName": "Achitmaa",
-      "familyName": null,
-      "mn": "Ачитмаа"
+      "familyName": "Jamsran",
+      "mn": "Ачитмаа Жамсран"
     },
     "role": {
       "en": "Treasurer",

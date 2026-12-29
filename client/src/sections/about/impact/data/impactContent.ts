@@ -63,104 +63,118 @@ export const impactContent = {
 export const essayContent = {
   en: {
     scroll: "Scroll to the introduction",
+    opening: "Since 2022, we’ve been organizing programs and events for Calgary’s Mongolian community, helping families find a sense of belonging and keeping the traditions of our homeland alive.",
     intro: [
-      "Etugen Mongols brings Mongolian families together in Calgary, creating a sense of belonging while keeping the traditions of our homeland alive. We welcome people of all backgrounds to discover Mongolia through ",
-      { href: "#impact-dance", text: "dance and music" },
+      "Through ",
+      {
+        href: "#impact-dance",
+        text: "dance and music"
+      },
       ", ",
-      { href: "#impact-games", text: "traditional games" },
+      {
+        href: "#impact-games",
+        text: "traditional games"
+      },
       ", and ",
-      { href: "#impact-heritage", text: "heritage and storytelling" },
-      ". From summer Naadam celebrations to winter Christmas gatherings, we ",
-      { href: "#impact-community", text: "bring our community together" },
-      " through traditions both familiar and newly embraced. For younger generations, we ",
-      { href: "#impact-youth", text: "create spaces to belong" },
-      ", build friendships, and embrace their Mongolian roots while growing up in Canada.",
+      {
+        href: "#impact-heritage",
+        text: "heritage and storytelling"
+      },
+      ", we create opportunities for Mongolians to share their culture with the wider Calgary community. Our ",
+      {
+        href: "#impact-community",
+        text: "community gatherings"
+      },
+      " bring people of different generations and backgrounds together, while giving younger generations ",
+      {
+        href: "#impact-youth",
+        text: "a place to belong"
+      },
+      ", build friendships, and take pride in their heritage."
     ],
     dance: "Dance & Music",
-    danceIntro: "Dance and music are part of every ",
-    danceEvents: "Etugen Mongols event",
-    dancePractice: ". In our programs and rehearsals, we teach children traditional steps and gestures they might rarely see growing up in Calgary. Learning these dances and singing together keeps older traditions alive and gives a new generation a chance to celebrate Mongolian music.",
-    danceImpact: "One of our proudest moments was bringing 55 dancers together for a single performance. Seeing them move in unison gave our community a shared moment of pride in our heritage. Another highlight was celebrating Naadam with a touch of Calgary’s Stampede spirit. Watch both performances here or see more on ",
+    danceIntro: "For many Mongolian children growing up in Canada, opportunities to learn traditional dance and music can be limited. Through rehearsals and ",
+    danceEvents: "public performances",
+    dancePractice: ", we give them the opportunity to learn alongside one another, develop confidence on stage, and express their cultural identity.",
+    danceImpact: "One of our proudest achievements was bringing together 55 dancers for a single performance. Experiences like these allow our performers to celebrate their heritage while introducing audiences across Calgary to the artistry and diversity of Mongolian culture.",
+    moreFilms: "Discover more performances on ",
     danceChannel: "our YouTube channel",
-    games: "Traditional games are central to Mongolian culture. At Etugen Mongols, we bring generations together in Calgary to play and teach one another. Children learn from the people who grew up with these games, and newcomers get to know our community by joining in. Here are a few of the traditions we keep alive together.",
+    games: "Traditional games have brought Mongolian families and communities together for generations. By incorporating them into our events, we give older generations opportunities to pass down their knowledge, younger generations a chance to experience their heritage firsthand, and newcomers an accessible way to participate in Mongolian culture.",
     heritage: "Heritage & Storytelling",
-    heritageIntro: "Mongolia's heritage lives in the stories we tell, the clothing we wear, and the knowledge passed between generations. Etugen Mongols creates opportunities to explore these traditions, helping families preserve their cultural knowledge and inviting others to discover the history behind everyday objects and customs.",
+    heritageIntro: "Living thousands of kilometres from Mongolia makes passing down cultural knowledge especially important. Through storytelling, traditional clothing, and hands-on experiences, we help families preserve the customs they grew up with while inviting people from different backgrounds to better understand Mongolia and its people.",
     community: "Bringing Our Community Together",
-    communityIntro: "Finding a community can make a new city feel like home. Throughout the year, Etugen Mongols brings families together to meet, support one another, and build lasting friendships while celebrating both our Mongolian heritage and our lives in Canada.",
-    neighbours: {
-      title: "A Familiar Face in a New City",
-      body: "For newcomers and longtime residents alike, community gatherings offer opportunities to meet people, exchange experiences, and build relationships that continue beyond our events.",
-    },
-    stampede: {
-      title: "A Touch of Stampede Spirit",
-      body: "Our Naadam celebration took place during the Calgary Stampede. We brought a little of Calgary’s Western spirit to our own gathering, celebrating both our Mongolian roots and the city we call home. One day, we hope to perform at the Calgary Stampede and share Mongolian music and dance with a wider audience.",
-    },
+    communityIntro: "Moving to a new country often means leaving behind familiar faces, friendships, and support networks. Through year-round gatherings, we connect newly arrived families with Mongolians who have called Calgary home for years. Having somewhere to speak a familiar language, exchange experiences, and form lasting friendships can make settling into a new country a little easier.",
     children: "A Place to Belong",
-    explore: {
-      intro: "Join a program, come to our next event, or look back at past celebrations in the gallery.",
-      programs: "Programs",
-      events: "Events",
-      gallery: "Gallery",
-    },
-    youthIntro: "One of the most important things we do at Etugen Mongols is give children a place to belong. Through music, dance, games, stories and celebrations, we bring generations together and help children connect their Mongolian heritage with everyday life in Calgary. A friend they meet at Naadam might be the one they practise a dance with or teach to play shagai.",
-    friends: {
-      title: "Growing Up Together",
-      body: "Through games, performances, and community celebrations, children build friendships and discover traditions alongside their peers, creating memories that connect them to their families and one another.",
-    },
+    youthIntro: "Finding a sense of identity can be challenging for young people today. Between social pressures, the desire to fit in, and the expectations of growing up across two cultures, many young Mongolians can find themselves questioning where they belong.",
+    youthSupport: "Through shared experiences, friendships, and cultural activities, we create spaces where young people can embrace their Mongolian heritage as a natural part of growing up Canadian. We want every child to feel comfortable speaking their language, celebrating their traditions, and being proud of where they come from.",
     future: {
       title: "Carrying Our Traditions Forward",
-      body: "As young people learn, participate, and eventually share their knowledge with others, they become part of the continuing story of Mongolian culture in Calgary.",
+      body: "By involving young people in performances, traditional games, and cultural celebrations, we give them the knowledge and confidence to share these traditions with others. Our goal is to see today's participants become tomorrow's performers, mentors, volunteers, and community leaders."
     },
+    explore: {
+      title: "Explore What We Do",
+      intro: "See upcoming events, browse our programs, or look back at past celebrations in the gallery.",
+      programs: "Programs",
+      events: "Events",
+      gallery: "Gallery"
+    }
   },
   mn: {
     scroll: "Танилцуулга руу гүйлгэх",
+    opening: "Бид 2022 оноос хойш Калгари дахь монголчууддаа зориулан хөтөлбөр, арга хэмжээ зохион байгуулж, гэр бүлүүдэд дотно хүрээлэлтэй болж, эх нутгийнхаа уламжлалыг хадгалахад нь тусалж ирсэн.",
     intro: [
-      "Этүгэн Монголчууд бид Калгарид амьдардаг монгол гэр бүлүүдийг нэгтгэж, эх нутгийнхаа өв уламжлалыг хадгалан, дотно хамт олныг бүрдүүлдэг. Бид хүн бүрийг ",
-      { href: "#impact-dance", text: "бүжиг, дуу хөгжим" },
+      "Бид ",
+      {
+        href: "#impact-dance",
+        text: "бүжиг, дуу хөгжим"
+      },
       ", ",
-      { href: "#impact-games", text: "үндэсний тоглоом наадам" },
+      {
+        href: "#impact-games",
+        text: "үндэсний тоглоом наадам"
+      },
       ", ",
-      { href: "#impact-heritage", text: "өв соёл, аман уламжлалаар" },
-      " дамжуулан Монголтой танилцахыг урьдаг. Зуны наадам, өвлийн Зул сарын баяраар бид хуучин, шинэ уламжлалаараа ",
-      { href: "#impact-community", text: "олноо нэгтгэдэг" },
-      ". Канадад өсөж буй хүүхэд залууст найз нөхөдтэй болж, монгол уг үндсээ танин мэдэх ",
-      { href: "#impact-youth", text: "өөрийн гэсэн орон зайг бүрдүүлдэг" },
-      ".",
+      {
+        href: "#impact-heritage",
+        text: "өв соёл, аман уламжлалаар"
+      },
+      " дамжуулан монголчууддаа соёлоо Калгарийн иргэдтэй хуваалцах боломж олгодог. Манай ",
+      {
+        href: "#impact-community",
+        text: "уулзалт, баяр ёслол"
+      },
+      " өөр өөр нас, гарал үүсэлтэй хүмүүсийг нэгтгэж, хүүхэд залууст ",
+      {
+        href: "#impact-youth",
+        text: "өөрийн гэсэн орон зайтай болж"
+      },
+      ", найз нөхөдтэй болж, өв соёлоороо бахархах боломж олгодог."
     ],
     dance: "Бүжиг, дуу хөгжим",
-    danceIntro: "Этүгэн Монголчуудын зохион байгуулдаг ",
-    danceEvents: "арга хэмжээ бүрийн",
-    dancePractice: " салшгүй хэсэг нь дуу хөгжим, бүжиг юм. Бид хөтөлбөр, бэлтгэлийнхээ үеэр Калгарид өсөж буй хүүхдүүдэд тэр бүр үзэх боломж олддоггүй монгол ардын бүжгийн алхам, хөдөлгөөнийг заадаг. Хамтдаа дуулж бүжиглэхдээ хүүхдүүд монгол дуу хөгжмийн сайхныг мэдэрч, үе дамжсан уламжлалаа өвлөн авдаг.",
-    danceImpact: "Бидний сэтгэлд тод үлдсэн нэгэн үйл явдал бол 55 бүжигчнийг нэгэн тайзнаа нэгтгэсэн тоглолт юм. Тэднийг нэгэн хэмнэлээр бүжиглэхийг хараад бид монгол өв соёлоороо хамтдаа бахархсан. Калгарийн Стампидын өнгө аясыг наадамдаа шингээсэн нь бас нэгэн сайхан дурсамж болсон. Энэ хоёр тоглолтыг эндээс, бусад бичлэгийг ",
+    danceIntro: "Канадад өсөж буй олон монгол хүүхдэд ардын бүжиг, дуу хөгжим сурах боломж тэр бүр олддоггүй. Бид бэлтгэл сургуулилалт, ",
+    danceEvents: "олон нийтийн тоглолт",
+    dancePractice: "оор дамжуулан хүүхдүүдэд үе тэнгийнхэнтэйгээ хамт суралцаж, тайзан дээр өөртөө итгэлтэй болж, өв соёлоо урлагаар илэрхийлэх боломж олгодог.",
+    danceImpact: "Нэг тоглолтод 55 бүжигчнийг нэгтгэж чадсан нь бидний бахархдаг амжилтын нэг юм. Ийм тоглолтоор уран бүтээлчид маань өв соёлоороо бахархаж, Калгарийн үзэгчдэд монгол урлагийн гоо сайхан, олон талт байдлыг таниулдаг.",
+    moreFilms: "Бусад тоглолтыг ",
     danceChannel: "манай YouTube сувгаас үзээрэй",
-    games: "Үндэсний тоглоом наадам бол монгол соёлын салшгүй хэсэг юм. Этүгэн Монголчууд бид Калгарид үе үеийнхнийг хамтдаа тоглож наадан, бие биеэсээ суралцах боломжтой болгодог. Хүүхдүүд ахмад үеэсээ тоглоомын арга ухааныг сурч, шинээр ирсэн хүмүүс хамт тоглонгоо бусадтай танилцдаг. Бидний хамтдаа өвлүүлэн авч яваа уламжлалаас цөөн жишээг доор танилцууллаа.",
+    games: "Үндэсний тоглоом наадам үеийн үед монголчуудыг гэр бүл, хотлоор нь нэгтгэж ирсэн. Бид арга хэмжээндээ эдгээр тоглоомыг оруулснаар ахмад үеийнхэн арга ухаанаа өвлүүлж, хүүхэд залуус өөрсдөө тоглонгоо өв соёлоо таньж, шинээр ирэгсэд ч хялбархан оролцож чаддаг.",
     heritage: "Өв соёл, аман уламжлал",
-    heritageIntro: "Монголчуудын өв соёл бидний ярьдаг түүх, өмсдөг хувцас, үеэс үед уламжлуулдаг мэдлэгт оршдог. Этүгэн Монголчууд бид гэр бүлүүдэд энэ мэдлэгээ өвлүүлэх, зочдод өдөр тутмын эд зүйлс, ёс заншлын цаадах түүхийг таних боломж бүрдүүлдэг.",
+    heritageIntro: "Эх нутгаасаа олон мянган километрийн алсад амьдрахад өв соёлоо үр хүүхдэдээ өвлүүлэх нь онцгой чухал. Түүх хуучлах, үндэсний хувцсаа өмсөх, аливааг өөрсдийн гараар хийж үзэх замаар бид өсөж торнисон орчныхоо ёс заншлыг хадгалж, өөр өөр соёлтой хүмүүст Монгол орон, монголчуудыг илүү сайн таних боломж олгодог.",
     community: "Хамт олноо нэгтгэх нь",
-    communityIntro: "Дотно хамт олонтой болоход шинэ хот өөрийн нутаг шиг санагддаг. Этүгэн Монголчууд бид жилийн турш гэр бүлүүдийг уулзуулж, монгол өв соёл, Канад дахь амьдралынхаа баярт мөчүүдийг хамтдаа тэмдэглэдэг. Эндээс бие биеэ түшсэн нөхөрлөл эхэлдэг.",
-    neighbours: {
-      title: "Шинэ хотод танил дотно хүмүүс",
-      body: "Калгарид шинээр ирсэн ч, олон жил амьдарсан ч бидний уулзалтаар танилцаж, туршлагаа хуваалцаж болно. Энд эхэлсэн нөхөрлөл уулзалтын дараа ч үргэлжилдэг.",
-    },
-    stampede: {
-      title: "Наадамд шингэсэн Стампидын өнгө аяс",
-      body: "Бидний наадам Калгарийн Стампид баяртай нэгэн зэрэг тохиосон юм. Бид наадамдаа Калгарийн ковбой соёлын өнгө аясыг нэмж, монгол өв уламжлал, амьдарч буй хотынхоо онцлогийг хамтад нь тэмдэглэсэн. Цаашдаа бид Калгарийн Стампидын тайзнаа монгол дуу хөгжим, бүжгээ илүү олон хүнд хүргэхийг хүсэж байна.",
-    },
+    communityIntro: "Өөр улсад нүүж ирэхэд танил дотно хүмүүс, найз нөхөд, түшиг тулгуур болсон олон хүн ард үлддэг. Жилийн турш зохион байгуулдаг уулзалтаараа бид шинээр ирсэн айл өрхүүдийг Калгарид олон жил амьдарсан монголчуудтай танилцуулдаг. Эх хэлээрээ ярилцаж, туршлагаа хуваалцаж, дотно найз нөхөдтэй болох газар байхад шинэ оронд дасахад арай хялбар байдаг.",
     children: "Хүүхэд залуусын өөрийн орон зай",
-    explore: {
-      intro: "Манай хөтөлбөрт хамрагдаж, дараагийн арга хэмжээнд хүрэлцэн ирээрэй. Өнгөрсөн баяр наадмын дурсамжаа зургийн цомгоос үзээрэй.",
-      programs: "Хөтөлбөрүүд",
-      events: "Арга хэмжээ",
-      gallery: "Зургийн цомог",
-    },
-    youthIntro: "Хүүхэд бүр өөрийн гэсэн найз нөхөд, дотно хамт олонтой болох нь Этүгэн Монголчууд бидний хувьд нэн чухал. Дуу хөгжим, бүжиг, тоглоом наадам, үлгэр түүх, баяр ёслолоороо бид үе үеийнхнийг нэгтгэж, монгол өв соёлоо Калгарид өсөж буй хүүхдүүдийн өдөр тутмын амьдралын нэг хэсэг болгодог. Наадмаар танилцсан найзтайгаа дараа нь хамт бүжгээ давтаж, эсвэл түүнд шагай няслахыг зааж өгч ч болно.",
-    friends: {
-      title: "Хамтдаа өсөх нь",
-      body: "Хүүхдүүд хамт тоглож, тайзнаа гарч, баяр наадамд оролцохдоо найз нөхөдтэй болж, уламжлалаа хамтдаа таньж, гэр бүл, найзуудтайгаа хуваалцах дурсамж бүтээдэг.",
-    },
+    youthIntro: "Өнөө цагт залууст өөрийгөө таньж мэдэх амаргүй байж болно. Нийгмийн дарамт, бусдаас ялгарахгүй байх хүсэл, хоёр соёлын дунд өсөхөд тулгардаг олон янзын хүлээлтээс болж монгол залуус өөрийгөө хаана харьяалагдах бол гэж эргэлзэх нь бий.",
+    youthSupport: "Хамтдаа өнгөрүүлсэн мөчүүд, нөхөрлөл, соёлын арга хэмжээгээр дамжуулан бид залууст монгол өв соёлоо Канадад өсөж торнихынхоо салшгүй хэсэг гэж мэдрэх орон зайг бүрдүүлдэг. Хүүхэд бүр эх хэлээрээ чөлөөтэй ярьж, ёс заншлаа дагаж, уг гарлаараа бахархдаг байгаасай гэж бид хүсдэг.",
     future: {
       title: "Уламжлалаа үргэлжлүүлэх нь",
-      body: "Хүүхэд залуус өөрсдөө сурч, оролцож, сурсан зүйлээ бусдад заахдаа Калгари дахь монгол соёлын түүхийг үргэлжлүүлдэг.",
+      body: "Хүүхэд залуус урлагийн тоглолт, үндэсний тоглоом наадам, баяр ёслолд оролцохдоо өв уламжлалаа бусдад зааж, хуваалцах мэдлэг, итгэлтэй болдог. Өнөөдрийн оролцогчид маргаашийн уран бүтээлчид, багш зөвлөхүүд, сайн дурынхан, хамт олноо манлайлагчид болоосой гэж бид хүсдэг."
     },
-  },
+    explore: {
+      title: "Бидний үйл ажиллагаа",
+      intro: "Удахгүй болох арга хэмжээнүүд болон манай хөтөлбөрүүдтэй танилцаж, өнгөрсөн баяр наадмын зургуудыг цомгоос үзээрэй.",
+      programs: "Хөтөлбөрүүд",
+      events: "Арга хэмжээ",
+      gallery: "Зургийн цомог"
+    }
+  }
 } as const;

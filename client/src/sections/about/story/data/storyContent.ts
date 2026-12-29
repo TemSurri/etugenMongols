@@ -27,7 +27,7 @@ export const storyContent = {
     viewPrograms: "View Programs",
     meetTeam: "Meet the Team",
     closing:
-      "We officially established Etugen Mongols as a non-profit in 2025.",
+      "From that single day, Etugen Mongols was born — not on paper, but in our shared goals and dreams. Since 2022, we’ve poured our open hearts into it — organizing events, bringing families together, and keeping our kids connected to their roots. As our community grew, so did the need for a true foundation. That's why, in 2025, we officially stepped up to establish our non-profit organization, giving us a lasting way to lead, gather, and pass our heritage on to every generation to come.",
     story: [
       {
         body: "We are first-generation immigrant parents from Mongolia. A few of us arrived in Calgary, Alberta, in 2006, drawn here in part because it felt familiar — a similar climate, mountains and rivers that remind us of our homeland, and vast open fields dotted with livestock that echo our nomadic roots. Above all, it is a country that welcomes not only people from every corner of the world, but the cultures and traditions they bring with them. Here we found our footing, grew our careers, and raised our families far from the land where we were born.",
@@ -45,10 +45,6 @@ export const storyContent = {
         body: 'In June 2011, a group of mothers organized our very first Children’s Day festival, "Mom, Dad and Me," at Bowness Park. With no budget and no grand plan, we simply shared a dream of building a home away from home.',
         imageKey: "children",
       },
-      {
-        body: "From that single day, Etugen Mongols was born — not on paper, but in our shared goals and dreams. For years, we poured our open hearts into it — organizing events, bringing families together, and keeping our kids connected to their roots. As our community grew, so did the need for a true foundation. That's why we officially stepped up to establish our non-profit organization, giving us a lasting way to lead, gather, and pass our heritage on to every generation to come.",
-        imageKey: "landing",
-      },
     ],
   },
   mn: {
@@ -58,7 +54,7 @@ export const storyContent = {
     viewPrograms: "Хөтөлбөрүүд",
     meetTeam: "Багтай танилцах",
     closing:
-      "Бид 2025 онд «Этүгэн Монголчууд» ашгийн бус байгууллагыг албан ёсоор байгуулсан.",
+      "Тэр л мартагдашгүй өдрөөс “Этүгэн Монголчууд” нийгэмлэг албан ёсоор биш ч, бидний нийтлэг зорилго, мөрөөдлөөс үүдэн мэндэлсэн билээ. 2022 оноос хойш бид нийгэмлэгтээ сэтгэл зүрхээ зориулан олон олон арга хэмжээ зохион байгуулж, айл саахалтаараа хуран цуглаж, үр хүүхдээ үндэс угсаатай нь холбох гүүр нь болсоор ирлээ. Бидний хүрээлэл өсөн нэмэгдэхийн хэрээр илүү бат бөх, албан ёсны суурь хэрэгтэйг ухамсарласан. Тийм ч учраас бид 2025 онд ашгийн бус байгууллагаа албан ёсоор байгуулж, үндэс угсаа нэгтнээ манлайлан, цуглуулж, өв уламжлалаа ирээдүй хойч үедээ өвлүүлэн үлдээх өнө удаан замналаа эхлүүлсэн билээ.",
     story: [
       {
         body: "“Амьдралын жигүүр үндэснээс эхтэй гэдгийг үр хүүхдийнхээ ухамсарт оршоохыг бид хүссэн.” Бид бол алс холын Монгол Улсаас амьдралынхаа шинэ хуудсыг нээхээр зорин ирсэн анхны үеийн Канадын монголчууд билээ. 2006 оны тэр нэгэн өдөр Алберта мужийн Калгари хотод анхны цөөн хэдэн монголчууд хөл тавихад эх орныг маань санагдуулам өндөр сүрлэг уул нурууд, өргөн тунгалаг гол мөрөн, нүүдэлчин ахуйн цуурай мэт өргөн уудам тал нутаг найрсаг дулаанаар угтсан юм. Хамгийн гол нь Канад Улс дэлхийн өнцөг булан бүрээс ирсэн хүмүүст элгэмсүү ханддагаас гадна өв соёлыг нь гүнээ хүндэтгэдэг нь бидэнд өрх гэрээ энэ сайхан нутагт шинээр цогцлоох урам зоригийг өгсөн. Энд л бид ажил амьдралынхаа гарааг эхэлж, өсөн дэвжиж ирлээ.",
@@ -75,10 +71,6 @@ export const storyContent = {
       {
         body: "2011 оны 6-р сард хэдэн монгол ээж санаачлан Боунесс цэцэрлэгт хүрээлэнд Хүүхдийн баярын анхны өдөрлөг болох “Ээж, аав, бид гурав” хэмээх арга хэмжээг зохион байгуулсан юм. Том төсөв, төлөвлөгөө байгаагүй ч эх орноосоо хол “эх орноо” бий болгох чин хүсэл, мөрөөдөл маань биднийг нэгтгэсэн билээ.",
         imageKey: "children",
-      },
-      {
-        body: "Тэр л мартагдашгүй өдрөөс “Этүгэн Монголчууд” нийгэмлэг албан ёсоор биш ч, бидний нийтлэг зорилго, мөрөөдлөөс үүдэн мэндэлсэн билээ. Урсах он жилүүдийн турш бид нийгэмлэгтээ сэтгэл зүрхээ зориулан олон олон арга хэмжээ зохион байгуулж, айл саахалтаараа хуран цуглаж, үр хүүхдээ үндэс угсаатай нь холбох гүүр нь болсоор ирлээ. Бидний хүрээлэл өсөн нэмэгдэхийн хэрээр илүү бат бөх, албан ёсны суурь хэрэгтэйг ухамсарласан. Тийм ч учраас бид ашгийн бус байгууллагаа албан ёсоор байгуулж, үндэс угсаа нэгтнээ манлайлан, цуглуулж, өв уламжлалаа ирээдүй хойч үедээ өвлүүлэн үлдээх өнө удаан замналаа эхлүүлсэн билээ.",
-        imageKey: "landing",
       },
     ],
   },

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Lang } from "../context/language";
 import { useDialogFocus } from "./useDialogFocus";
 
-type NoticeKind = "story" | "gallery";
+type NoticeKind = "gallery";
 
 type NoticeCopy = {
   label: string;
@@ -17,12 +17,6 @@ type NoticeCopy = {
 // without touching the pages that display them.
 const NOTICE_COPY: Record<Lang, Record<NoticeKind, NoticeCopy>> = {
   en: {
-    story: {
-      label: "A quick note",
-      title: "Story photos are coming soon",
-      body: "We are still selecting the photographs that will accompany this story.",
-      dismiss: "Continue",
-    },
     gallery: {
       label: "A quick note",
       title: "Our gallery is being prepared",
@@ -31,12 +25,6 @@ const NOTICE_COPY: Record<Lang, Record<NoticeKind, NoticeCopy>> = {
     },
   },
   mn: {
-    story: {
-      label: "Товч мэдээлэл",
-      title: "Түүхийн зургууд удахгүй нэмэгдэнэ",
-      body: "Бид энэ түүхэнд оруулах гэрэл зургуудыг сонгож байна.",
-      dismiss: "Үргэлжлүүлэх",
-    },
     gallery: {
       label: "Товч мэдээлэл",
       title: "Зургийн цомог бэлтгэгдэж байна",

@@ -68,11 +68,14 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
     </div>
     <div id="impact-intro" className="essay-intro" tabIndex={-1}>
       <GalleryImage name="welcome" lang={lang} />
-      <motion.p {...reveal}>
-        {essay.intro.map(part => typeof part === "string" ? part : (
-          <a key={part.href} href={part.href}>{part.text}</a>
-        ))}
-      </motion.p>
+      <motion.div {...reveal} className="essay-intro-copy">
+        <p>
+          {essay.opening}{" "}
+          {essay.intro.map(part => typeof part === "string" ? part : (
+            <a key={part.href} href={part.href}>{part.text}</a>
+          ))}
+        </p>
+      </motion.div>
     </div>
 
     <section id="impact-dance" aria-labelledby="impact-dance-title">
@@ -86,7 +89,7 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
             <div className="essay-track" aria-hidden="true">
               <div className="essay-frame"><Photo name="dancer" lang={lang} /></div>
             </div>
-            <p>{essay.danceImpact}<a href="https://www.youtube.com/@etugenmongols" target="_blank" rel="noopener noreferrer">{essay.danceChannel}</a>.</p>
+            <p>{essay.danceImpact}</p>
           </div>
         </motion.div>
         <div className="essay-films">
@@ -94,6 +97,7 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
             <ImpactVideo youtubeUrl={film.youtubeUrl} title={film.title} editorial lang={lang} />
             <figcaption>{film.body}</figcaption>
           </motion.figure>)}
+          <p>{essay.moreFilms}<a href="https://www.youtube.com/@etugenmongols" target="_blank" rel="noopener noreferrer">{essay.danceChannel}</a>.</p>
         </div>
       </div>
     </section>
@@ -107,7 +111,7 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
         {Object.entries(gamePhotos).map(([id, photos]) => (
           <motion.figure key={id} {...reveal}>
             <PhotoStack names={photos} lang={lang} variant={id} />
-            <figcaption>{stories[id].body}</figcaption>
+            <figcaption><h3>{stories[id].title}</h3>{stories[id].body}</figcaption>
           </motion.figure>
         ))}
       </div>
@@ -140,9 +144,7 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
           <motion.div {...reveal} className="essay-community-photos">
             <PhotoStack variant="community" names={["winter", "stall"]} lang={lang} />
           </motion.div>
-          <Passage story={essay.neighbours} />
           <Passage story={stories["naadam-customs"]} />
-          <Passage story={essay.stampede} />
         </div>
       </div>
     </section>
@@ -153,7 +155,10 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
       </PhotoWindow>
       <div className="essay-closing">
         <div className="essay-wrap">
-          <motion.p {...reveal} className="essay-overview">{essay.youthIntro}</motion.p>
+          <motion.div {...reveal} className="essay-youth-intro">
+            <p>{essay.youthIntro}</p>
+            <p>{essay.youthSupport}</p>
+          </motion.div>
         </div>
         <div className="essay-youth-band">
           <div className="essay-youth-photos essay-wrap">
@@ -162,20 +167,19 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
             <GalleryImage name="game" lang={lang} order={2} />
           </div>
         </div>
-        <div className="essay-wrap essay-spread essay-future">
-          <Passage story={essay.friends} />
+        <div className="essay-wrap essay-future">
           <Passage story={essay.future} />
         </div>
       </div>
     </section>
 
-    <nav className="essay-explore" aria-labelledby="impact-explore">
+    <nav className="essay-explore" aria-label={essay.explore.title}>
       <motion.div {...reveal} className="essay-wrap relative">
-        <p id="impact-explore" className="mb-8 text-xl leading-relaxed text-[#e0e4d8] md:text-2xl">
+        <p className="mb-7 text-[#e0e4d8]">
           {essay.explore.intro}
         </p>
         <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
-          {(["programs", "events", "gallery"] as const).map(page => (
+          {(["events", "programs", "gallery"] as const).map(page => (
             <Link
               key={page}
               to={`/${page}`}

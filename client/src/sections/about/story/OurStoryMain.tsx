@@ -16,8 +16,6 @@ type OurStoryMainProps = {
 function OurStoryMain({ lang }: OurStoryMainProps) {
   const reveal = useAboutReveal();
   const copy = storyContent[lang];
-  const mainStoryRows = copy.story.slice(0, 4);
-  const finalStoryRow = copy.story[4];
 
   return (
     <main
@@ -35,7 +33,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
         </motion.div>
       </section>
 
-      {mainStoryRows.map((item, index) => {
+      {copy.story.map((item, index) => {
         const config = STORY_ROW_CONFIG[index];
 
         return (
@@ -51,45 +49,19 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
         );
       })}
 
-      <section className="bg-[#efefec]">
-        <motion.article
-          {...reveal}
-          className="mx-auto grid max-w-6xl items-center lg:min-h-[34rem] lg:grid-cols-2"
-        >
-          <div className="flex h-full items-center px-6 py-14 text-center md:px-10 lg:px-12 lg:py-18">
-            <p className="mx-auto max-w-lg text-[15px] leading-8 text-[#4e593c] sm:text-base sm:leading-8">
-              {finalStoryRow.body}
-            </p>
-          </div>
-
-          <div className="relative h-[22rem] overflow-hidden sm:h-[28rem] lg:h-full">
-            <img
-              src={aboutMedia.story[finalStoryRow.imageKey]}
-              alt=""
-              width={1200}
-              height={800}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-[#27301d]/10" />
-          </div>
-        </motion.article>
-      </section>
-
-      <section className="story-ornament-section story-ornament--closing bg-[#fffaf0] px-6 py-20 text-center md:px-10">
+      <section className="story-ornament-section story-ornament--closing bg-[#27301d] px-6 py-20 text-center md:px-10">
         <motion.div
           {...reveal}
           className="mx-auto max-w-4xl"
         >
-          <p className="mx-auto max-w-3xl text-xl leading-relaxed text-[#59604d] md:text-2xl">
+          <p className="mx-auto max-w-3xl text-[15px] leading-8 text-[#f3ead2] sm:text-base">
             {copy.closing}
           </p>
 
           <div className="mt-9 flex flex-wrap justify-center gap-4">
             <Link
               to="/about/team"
-              className="inline-flex bg-[#27301d] px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-[#fffaf0] no-underline transition-colors duration-200 hover:bg-[#b39135]"
+              className="inline-flex bg-[#fffaf0] px-8 py-4 text-xs font-bold uppercase tracking-[0.22em] text-[#27301d] no-underline transition-colors duration-200 hover:bg-[#e0c779] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#fffaf0]"
             >
               {copy.meetTeam}
             </Link>

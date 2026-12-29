@@ -92,6 +92,6 @@ export function Passage({ story }: { story: { title: string; body?: string } }) 
   const reveal = useAboutReveal();
   return <motion.div className="essay-passage" {...reveal}>
     <h3>{story.title}</h3>
-    <p>{story.body}</p>
+    {story.body?.split("\n\n").map(paragraph => <p key={paragraph}>{paragraph}</p>)}
   </motion.div>;
 }

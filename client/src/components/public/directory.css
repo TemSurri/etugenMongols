@@ -69,8 +69,7 @@
 .directory-about::after {
   content: "";
   position: absolute;
-  inset: auto 1rem 0 auto;
-  transform: translateY(50%);
+  inset: 1rem 1rem auto auto;
   pointer-events: none;
   width: 5rem;
   aspect-ratio: 1;
