@@ -7,7 +7,7 @@ type StoryRowProps = {
   image: string;
   reverse?: boolean;
   tone?: "cream" | "green";
-  imageLarge?: boolean;
+  showFullImage?: boolean;
   ornament?: "dark" | "light" | null;
 };
 
@@ -16,7 +16,7 @@ export const StoryRow = memo(function StoryRow({
   image,
   reverse = false,
   tone = "cream",
-  imageLarge = false,
+  showFullImage = false,
   ornament = null,
 }: StoryRowProps) {
   const reveal = useAboutReveal();
@@ -27,7 +27,7 @@ export const StoryRow = memo(function StoryRow({
       <motion.article
         {...reveal}
         className={`mx-auto grid max-w-6xl items-center lg:grid-cols-2 ${
-          imageLarge ? "lg:min-h-[39rem]" : "lg:min-h-[32rem]"
+          showFullImage ? "" : "lg:min-h-[32rem]"
         }`}
       >
         <div
@@ -45,18 +45,20 @@ export const StoryRow = memo(function StoryRow({
         </div>
 
         <div
-          className={`relative h-[22rem] overflow-hidden sm:h-[28rem] lg:h-full ${
+          className={`relative overflow-hidden ${
+            showFullImage ? "w-full" : "h-[22rem] sm:h-[28rem] lg:h-full"
+          } ${
             reverse ? "lg:order-1" : "lg:order-2"
           }`}
         >
           <img
             src={image}
             alt=""
-            width={1200}
-            height={800}
+            width={showFullImage ? 1280 : 1200}
+            height={showFullImage ? 960 : 800}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
+            className={showFullImage ? "block h-auto w-full" : "absolute inset-0 h-full w-full object-cover"}
           />
           <div className="absolute inset-0 bg-[#27301d]/10" />
         </div>

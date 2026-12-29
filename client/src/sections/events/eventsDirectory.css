@@ -83,7 +83,6 @@
 }
 .event-feature .event-when,.event-open { color: #f1d38c; }
 .event-open { margin-top: 1.15rem; }
-.event-calendar h2 { font: 400 1.55rem/1.25 Georgia, serif; letter-spacing: -.02em; }
 .event-calendar .calendar-month {
   background: #303824;
   color: #fffaf0;

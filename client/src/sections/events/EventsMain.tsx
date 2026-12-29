@@ -40,7 +40,7 @@ function EventsMain({ lang }: EventsMainProps) {
 
   return (
     <DirectoryLayout title={text.title} aside={<>
-      <section aria-labelledby="about-events-title" className="directory-about -mx-4 -mt-4 p-4 sm:-mx-8 sm:-mt-8 sm:p-8 lg:-mx-6 lg:-mt-6 lg:p-6 xl:-mx-8 xl:-mt-8 xl:p-8">
+      <section aria-labelledby="about-events-title" className="directory-about events-about -mx-4 -mt-4 p-4 sm:-mx-8 sm:-mt-8 sm:p-8 lg:-mx-6 lg:-mt-6 lg:p-6 xl:-mx-8 xl:-mt-8 xl:p-8">
         <h2 id="about-events-title">{text.aboutTitle}</h2>
         <p className="mt-3 text-sm leading-6">{text.aboutBody.split(/(\{naadam\}|\{winter\}|\{contact\})/).map((part, index) => {
           const linkStyle = "font-medium text-[#7d6324] underline underline-offset-4 transition-colors hover:text-[#303824]";

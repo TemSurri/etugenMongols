@@ -96,6 +96,12 @@ export const essayContent = {
       body: "Our Naadam celebration took place during the Calgary Stampede. We brought a little of Calgary’s Western spirit to our own gathering, celebrating both our Mongolian roots and the city we call home. One day, we hope to perform at the Calgary Stampede and share Mongolian music and dance with a wider audience.",
     },
     children: "A Place to Belong",
+    explore: {
+      intro: "Join a program, come to our next event, or look back at past celebrations in the gallery.",
+      programs: "Programs",
+      events: "Events",
+      gallery: "Gallery",
+    },
     youthIntro: "One of the most important things we do at Etugen Mongols is give children a place to belong. Through music, dance, games, stories and celebrations, we bring generations together and help children connect their Mongolian heritage with everyday life in Calgary. A friend they meet at Naadam might be the one they practise a dance with or teach to play shagai.",
     friends: {
       title: "Growing Up Together",
@@ -141,6 +147,12 @@ export const essayContent = {
       body: "Бидний наадам Калгарийн Стампид баяртай нэгэн зэрэг тохиосон юм. Бид наадамдаа Калгарийн ковбой соёлын өнгө аясыг нэмж, монгол өв уламжлал, амьдарч буй хотынхоо онцлогийг хамтад нь тэмдэглэсэн. Цаашдаа бид Калгарийн Стампидын тайзнаа монгол дуу хөгжим, бүжгээ илүү олон хүнд хүргэхийг хүсэж байна.",
     },
     children: "Хүүхэд залуусын өөрийн орон зай",
+    explore: {
+      intro: "Манай хөтөлбөрт хамрагдаж, дараагийн арга хэмжээнд хүрэлцэн ирээрэй. Өнгөрсөн баяр наадмын дурсамжаа зургийн цомгоос үзээрэй.",
+      programs: "Хөтөлбөрүүд",
+      events: "Арга хэмжээ",
+      gallery: "Зургийн цомог",
+    },
     youthIntro: "Хүүхэд бүр өөрийн гэсэн найз нөхөд, дотно хамт олонтой болох нь Этүгэн Монголчууд бидний хувьд нэн чухал. Дуу хөгжим, бүжиг, тоглоом наадам, үлгэр түүх, баяр ёслолоороо бид үе үеийнхнийг нэгтгэж, монгол өв соёлоо Калгарид өсөж буй хүүхдүүдийн өдөр тутмын амьдралын нэг хэсэг болгодог. Наадмаар танилцсан найзтайгаа дараа нь хамт бүжгээ давтаж, эсвэл түүнд шагай няслахыг зааж өгч ч болно.",
     friends: {
       title: "Хамтдаа өсөх нь",

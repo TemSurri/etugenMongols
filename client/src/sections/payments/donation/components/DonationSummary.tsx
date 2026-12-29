@@ -23,24 +23,12 @@ function DonationSummary({
   error,
 }: DonationSummaryProps) {
   return (
-    <section
-      className="
-        mt-12
-        border-t
-        border-[#303824]/15
-        pt-8
-      "
-    >
-      <h2
-        className="
-          text-xl
-          font-normal
-        "
-      >
+    <section>
+      <h2 className="text-lg font-semibold">
         {copy.summaryTitle}
       </h2>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <div
           className="
             flex
@@ -110,14 +98,14 @@ function DonationSummary({
         type="submit"
         disabled={submitting || authLoading}
         className="
-          mt-8
+          mt-5
           inline-flex
           w-full
           items-center
           justify-center
           bg-[#303824]
-          px-7
-          py-4
+          px-2
+          py-3.5
           text-sm
           font-medium
           text-[#fffaf0]
@@ -136,10 +124,10 @@ function DonationSummary({
 
       <p
         className="
-          mt-4
+          mt-3
           text-center
           text-xs
-          text-[#7a806e]
+          text-[#59604d]
         "
       >
         CAD

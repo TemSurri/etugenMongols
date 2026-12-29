@@ -57,7 +57,7 @@ const GalleryCard = memo(function GalleryCard({
     >
       <article>
         <div
-          className={`${frame} relative overflow-hidden bg-[#27301d]/25 shadow-[0_16px_46px_rgba(0,0,0,0.24)] transition duration-300 motion-safe:group-hover:-translate-y-1 group-hover:shadow-[0_22px_60px_rgba(0,0,0,0.3)]`}
+          className={`${frame} relative isolate overflow-hidden bg-[#27301d]/25 shadow-[0_16px_46px_rgba(0,0,0,0.24)]`}
         >
           <img
             src={item.imageSrc}
@@ -67,10 +67,10 @@ const GalleryCard = memo(function GalleryCard({
             loading={index < 3 ? "eager" : "lazy"}
             decoding="async"
             fetchPriority={index < 3 ? "high" : "auto"}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.04]"
+            className="absolute inset-0 block h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:scale-[1.035]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/44 via-transparent to-transparent" />
-          <span className="absolute bottom-3 right-3 bg-[#fffaf0]/92 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#27301d] shadow-sm backdrop-blur-sm">
+          <span className="absolute bottom-3 right-3 bg-[#fffaf0] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#27301d]">
             {viewAlbum} →
           </span>
         </div>

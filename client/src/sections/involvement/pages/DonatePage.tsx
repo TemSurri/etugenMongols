@@ -10,9 +10,7 @@ export default function DonatePage() {
     <>
       <Header lang={lang} setLang={setLang} />
 
-      <main>
-        <DonateMain lang={lang} />
-      </main>
+      <DonateMain lang={lang} />
 
       <Footer />
     </>

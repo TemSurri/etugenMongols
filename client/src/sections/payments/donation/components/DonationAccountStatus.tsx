@@ -32,48 +32,13 @@ function DonationAccountStatus({
 
   if (isLoggedIn && user) {
     return (
-      <section
-        className="
-          mt-10
-          border-l-2
-          border-[#d6ba72]
-          bg-[#303824]/[0.035]
-          px-5
-          py-4
-        "
-      >
-        <p
-          className="
-            text-xs
-            font-medium
-            uppercase
-            tracking-[0.12em]
-            text-[#7d6b38]
-          "
-        >
+      <section className="mb-6 border-l-2 border-[#d6ba72] bg-[#303824]/[0.035] px-5 py-4">
+        <p className="text-xs font-medium uppercase tracking-[0.12em] text-[#7d6b38]">
           {copy.loggedInAs}
         </p>
 
-        <p
-          className="
-            mt-1
-            text-sm
-            font-medium
-            text-[#303824]
-          "
-        >
-          {user.firstName} {user.lastName}
-        </p>
-
-        <p
-          className="
-            mt-0.5
-            text-sm
-            text-[#69705c]
-          "
-        >
-          {user.email}
-        </p>
+        <p className="mt-1 text-sm font-medium text-[#303824]">{user.firstName} {user.lastName}</p>
+        <p className="mt-0.5 text-sm text-[#69705c]">{user.email}</p>
       </section>
     );
   }
@@ -81,12 +46,12 @@ function DonationAccountStatus({
   return (
     <section
       className="
-        mt-10
+        mb-6
         border
         border-[#303824]/10
         bg-[#303824]/[0.035]
         px-5
-        py-5
+        py-3
         sm:flex
         sm:items-center
         sm:justify-between
@@ -120,7 +85,7 @@ function DonationAccountStatus({
         className="
           mt-4
           flex
-          shrink-0
+          flex-wrap
           items-center
           gap-4
           sm:mt-0

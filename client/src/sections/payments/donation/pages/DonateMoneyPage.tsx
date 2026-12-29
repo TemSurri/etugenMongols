@@ -1,23 +1,13 @@
 import { useLanguage } from "../../../../context/useLanguage";
-
-import Footer from "../../../../components/navigation/SiteFooter";
-import Header from "../../../../components/navigation/SiteHeader";
+import { CheckoutPage } from "../../CheckoutLayout";
+import { DONATION_COPY } from "../content/donationCopy";
 import DonateCheckoutSection from "../DonateCheckoutSection";
 
 export default function DonateMoneyPage() {
-  const { lang, setLang } = useLanguage();
-
+  const { lang } = useLanguage();
   return (
-    <div className="relative min-h-svh bg-[#27301d]">
-      <Header lang={lang} setLang={setLang} />
-
-      <main className="relative z-10">
-        <DonateCheckoutSection lang={lang} />
-      </main>
-
-      <footer className="relative z-50 bg-[#27301d]">
-        <Footer />
-      </footer>
-    </div>
+    <CheckoutPage title={DONATION_COPY[lang].donationTitle}>
+      <DonateCheckoutSection lang={lang} />
+    </CheckoutPage>
   );
 }

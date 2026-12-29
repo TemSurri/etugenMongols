@@ -50,18 +50,11 @@ function DonationDetails({
     !isLoggedIn && confirmEmail.trim().length > 0 && !emailsMatch;
 
   return (
-    <section
-      className="
-        mt-12
-        border-t
-        border-[#303824]/15
-        pt-8
-      "
-    >
+    <section className="bg-[#f6f1e6] p-4 shadow-[inset_0_1px_4px_rgba(67,54,26,0.09)] sm:p-5">
       <h2
         className="
-          text-xl
-          font-normal
+          text-lg
+          font-semibold
         "
       >
         {copy.detailsTitle}
@@ -69,7 +62,7 @@ function DonationDetails({
 
       {/* Email */}
 
-      <div className="mt-6">
+      <div className="mt-4">
         <label
           htmlFor="donation-email"
           className="
@@ -96,7 +89,7 @@ function DonationDetails({
             border-[#303824]/20
             bg-white
             px-4
-            py-3.5
+            py-3
             text-sm
             text-[#303824]
             outline-none
@@ -111,7 +104,7 @@ function DonationDetails({
       {/* Confirm email - guests only */}
 
       {!isLoggedIn && (
-        <div className="mt-5">
+        <div className="mt-4">
           <label
             htmlFor="donation-confirm-email"
             className="
@@ -141,7 +134,7 @@ function DonationDetails({
               border
               bg-white
               px-4
-              py-3.5
+              py-3
               text-sm
               text-[#303824]
               outline-none
@@ -178,7 +171,7 @@ function DonationDetails({
 
       <div
         className="
-          mt-5
+          mt-4
           grid
           gap-5
           sm:grid-cols-2
@@ -211,7 +204,7 @@ function DonationDetails({
               border-[#303824]/20
               bg-white
               px-4
-              py-3.5
+              py-3
               text-sm
               text-[#303824]
               outline-none
@@ -250,7 +243,7 @@ function DonationDetails({
               border-[#303824]/20
               bg-white
               px-4
-              py-3.5
+              py-3
               text-sm
               text-[#303824]
               outline-none
@@ -267,7 +260,7 @@ function DonationDetails({
 
       <label
         className="
-          mt-5
+          mt-4
           flex
           cursor-pointer
           items-start
@@ -293,7 +286,7 @@ function DonationDetails({
 
       {/* Optional message */}
 
-      <div className="mt-7">
+      <div className="mt-4">
         <label
           htmlFor="donation-message"
           className="
@@ -321,7 +314,7 @@ function DonationDetails({
             border-[#303824]/20
             bg-white
             px-4
-            py-3.5
+            py-3
             text-sm
             leading-7
             text-[#303824]

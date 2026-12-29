@@ -69,10 +69,11 @@ export default function VolunteerForm({ lang }: { lang: Lang }) {
             <textarea name="desc" required rows={4} maxLength={300} value={description}
               onChange={event => {
                 const field = event.currentTarget;
-                field.setCustomValidity(field.value && !field.value.trim() ? t("Describe your interests.", "Сонирхлоо бичнэ үү.") : "");
-                setDescription(field.value);
+                const next = field.value.slice(0, field.maxLength);
+                field.setCustomValidity(next && !next.trim() ? t("Describe your interests.", "Сонирхлоо бичнэ үү.") : "");
+                setDescription(next);
               }}
-              className={inputClass + " resize-y"} />
+              className={inputClass + " h-[160px] resize-none"} />
             <span className="mt-2 block text-right text-xs text-[#59604d]">{description.length}/300</span>
           </label>
         </fieldset>

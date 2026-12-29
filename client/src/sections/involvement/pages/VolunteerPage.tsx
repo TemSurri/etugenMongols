@@ -10,9 +10,7 @@ export default function VolunteerPage() {
     <>
       <Header lang={lang} setLang={setLang} />
 
-      <main>
-        <VolunteerMain lang={lang} />
-      </main>
+      <VolunteerMain lang={lang} />
 
       <Footer />
     </>

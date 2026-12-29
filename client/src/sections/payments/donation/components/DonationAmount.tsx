@@ -27,29 +27,8 @@ function DonationAmount({
   onQuickAmountSelect,
 }: DonationAmountProps) {
   return (
-    <section>
-      <h1
-        className="
-          text-3xl
-          font-normal
-          leading-[1.08]
-          tracking-tight
-          sm:text-4xl
-          md:text-5xl
-        "
-      >
-        {copy.donationTitle}
-      </h1>
-
-      <label
-        htmlFor="donation-amount"
-        className="
-          mt-8
-          block
-          text-sm
-          font-medium
-        "
-      >
+    <section className="bg-white p-4 shadow-[0_1px_3px_rgba(48,56,36,0.08),0_4px_12px_rgba(48,56,36,0.04)] sm:p-5">
+      <label htmlFor="donation-amount" className="block text-lg font-semibold">
         {copy.amountLabel}
       </label>
 

@@ -45,7 +45,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
             image={aboutMedia.story[item.imageKey]}
             reverse={config.reverse}
             tone={config.tone}
-            imageLarge={config.imageLarge}
+            showFullImage={item.imageKey === "founding"}
             ornament={config.ornament}
           />
         );
@@ -82,10 +82,7 @@ function OurStoryMain({ lang }: OurStoryMainProps) {
           {...reveal}
           className="mx-auto max-w-4xl"
         >
-          <h2 className="text-3xl font-normal leading-tight text-[#27301d] md:text-5xl">
-            {copy.purposeTitle}
-          </h2>
-          <p className="mx-auto mt-6 max-w-3xl text-xl leading-relaxed text-[#59604d] md:text-2xl">
+          <p className="mx-auto max-w-3xl text-xl leading-relaxed text-[#59604d] md:text-2xl">
             {copy.closing}
           </p>
 

@@ -20,7 +20,7 @@ function ProgramsMain({ lang }: { lang: Lang }) {
   const [beforeEvents, afterEvents] = copy.plansBody.split("{events}");
   return <DirectoryLayout title={copy.title} aside={
     <section aria-labelledby="about-programs-title">
-      <div className="directory-about -mx-4 -mt-4 p-4 sm:-mx-8 sm:-mt-8 sm:p-8 lg:-mx-6 lg:-mt-6 lg:p-6 xl:-mx-8 xl:-mt-8 xl:p-8">
+      <div className="directory-about programs-about -mx-4 -mt-4 p-4 sm:-mx-8 sm:-mt-8 sm:p-8 lg:-mx-6 lg:-mt-6 lg:p-6 xl:-mx-8 xl:-mt-8 xl:p-8">
         <h2 id="about-programs-title">{copy.plansTitle}</h2>
         <p className="mt-3 text-sm leading-6 text-[#59604d]">
           {beforeEvents}<Link to="/events" className="font-medium text-[#7d6324] underline underline-offset-4 transition-colors hover:text-[#303824]">{copy.eventsLabel}</Link>{afterEvents}

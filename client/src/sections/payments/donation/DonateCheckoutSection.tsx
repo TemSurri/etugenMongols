@@ -20,7 +20,7 @@ import DonationDetails from "./components/DonationDetails";
 
 import DonationSummary from "./components/DonationSummary";
 
-import DonationImages from "./components/DonationImages";
+import { CheckoutLayout } from "../CheckoutLayout";
 
 import DonationExistingPayment from "./components/DonationExistingPayment";
 
@@ -245,95 +245,54 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
         )
       : null;
 
+  const account = (
+    <DonationAccountStatus copy={copy} loading={authLoading} isLoggedIn={isLoggedIn} user={user} />
+  );
+
   return (
     <>
-      <section
-        className="
-          min-h-svh
-          bg-[#fffaf0]
-          text-[#303824]
-        "
-      >
-        <div
-          className="
-            grid
-            min-h-svh
-            items-start
-            lg:grid-cols-[minmax(0,1fr)_minmax(360px,0.72fr)]
-          "
+      <form onSubmit={handleSubmit} noValidate>
+        <CheckoutLayout
+          account={!isLoggedIn && account}
+          summary={
+            <DonationSummary
+              copy={copy}
+              formattedAmount={formattedAmount}
+              submitting={submitting}
+              authLoading={authLoading}
+              error={error}
+            />
+          }
         >
-          <div
-            className="
-              min-w-0
-              px-6
-              pb-20
-              pt-32
-              sm:px-8
-              sm:pt-36
-              md:px-10
-              lg:px-14
-              lg:pb-24
-              lg:pt-40
-              xl:px-20
-            "
-          >
-            <form
-              onSubmit={handleSubmit}
-              noValidate
-              className="
-                mx-auto
-                w-full
-                max-w-[700px]
-              "
-            >
-              <div ref={amountSectionRef}>
-                <DonationAmount
-                  copy={copy}
-                  amount={amount}
-                  numericAmount={numericAmount}
-                  error={amountError}
-                  onAmountChange={handleAmountChange}
-                  onQuickAmountSelect={handleQuickAmountSelect}
-                />
-              </div>
-
-              <DonationAccountStatus
-                copy={copy}
-                loading={authLoading}
-                isLoggedIn={isLoggedIn}
-                user={user}
-              />
-
-              <DonationDetails
-                copy={copy}
-                email={email}
-                confirmEmail={confirmEmail}
-                firstName={firstName}
-                lastName={lastName}
-                anonymous={anonymous}
-                message={message}
-                isLoggedIn={isLoggedIn}
-                onEmailChange={setEmail}
-                onConfirmEmailChange={setConfirmEmail}
-                onFirstNameChange={setFirstName}
-                onLastNameChange={setLastName}
-                onAnonymousChange={setAnonymous}
-                onMessageChange={setMessage}
-              />
-
-              <DonationSummary
-                copy={copy}
-                formattedAmount={formattedAmount}
-                submitting={submitting}
-                authLoading={authLoading}
-                error={error}
-              />
-            </form>
+          <div ref={amountSectionRef} className="mb-6">
+            <DonationAmount
+              copy={copy}
+              amount={amount}
+              numericAmount={numericAmount}
+              error={amountError}
+              onAmountChange={handleAmountChange}
+              onQuickAmountSelect={handleQuickAmountSelect}
+            />
           </div>
-
-          <DonationImages />
-        </div>
-      </section>
+          {isLoggedIn && account}
+          <DonationDetails
+            copy={copy}
+            email={email}
+            confirmEmail={confirmEmail}
+            firstName={firstName}
+            lastName={lastName}
+            anonymous={anonymous}
+            message={message}
+            isLoggedIn={isLoggedIn}
+            onEmailChange={setEmail}
+            onConfirmEmailChange={setConfirmEmail}
+            onFirstNameChange={setFirstName}
+            onLastNameChange={setLastName}
+            onAnonymousChange={setAnonymous}
+            onMessageChange={setMessage}
+          />
+        </CheckoutLayout>
+      </form>
 
       {paymentPortal}
     </>

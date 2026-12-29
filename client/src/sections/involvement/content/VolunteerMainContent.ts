@@ -3,29 +3,14 @@ export type { Lang } from "../../../context/language";
 export const COPY = {
   en: {
     heading: "Get involved",
-
-    body: "Volunteers play an important role in bringing our community events and cultural activities to life. Whether you can offer a few hours or contribute a particular skill, your time helps us create welcoming, organized, and meaningful experiences for the community.",
-
+    body: "At Etugen Mongols, we welcome anyone who would like to lend a hand during our community events and cultural celebrations. From setting up and welcoming guests to assisting with activities, performances and event preparations, there are many ways to get involved.",
+    profile: "Submit your volunteer profile below and tell us a little about yourself. Feel free to include your age, gender, skills, experience and anything you would particularly enjoy helping with. When an opportunity matches your interests and our needs, we may reach out to you!",
     applyButton: "Apply to volunteer",
-
-    galleryText:
-      "Curious what volunteering looks like? Visit our gallery to see some of the preparation, practice, and behind-the-scenes work that goes into our events.",
-
-    galleryButton: "View gallery",
-
   },
-
   mn: {
     heading: "Бидэнтэй нэгдээрэй",
-
-    body: "Сайн дурын ажилтнууд манай олон нийтийн арга хэмжээ болон соёлын үйл ажиллагааг хэрэгжүүлэхэд чухал үүрэг гүйцэтгэдэг. Та хэдхэн цагийн турш туслах эсвэл өөрийн тодорхой ур чадвараар хувь нэмэр оруулснаар олон нийтэд зориулсан тав тухтай, зохион байгуулалттай, утга учиртай үйл ажиллагааг бий болгоход тусална.",
-
-    applyButton: "Хүсэлт илгээх",
-
-    galleryText:
-      "Сайн дурын ажил ямар байдгийг сонирхож байна уу? Манай галерейгаас арга хэмжээний бэлтгэл, дадлага болон тайзны ард өрнөдөг ажлуудыг үзээрэй.",
-
-    galleryButton: "Галерей үзэх",
-
+    body: "Этүгэн Монголчуудын зохион байгуулдаг олон нийтийн арга хэмжээ, соёлын баярт гар бие оролцохыг хүссэн хүн бүрд манай үүд хаалга нээлттэй. Талбайгаа засаж, зочдоо угтахаас эхлээд тоглоом наадгай, урлагийн тоглолт болон арга хэмжээний бэлтгэлд туслах олон боломж бий.",
+    profile: "Доорх маягтыг бөглөж, өөрийнхөө тухай товч танилцуулаарай. Хүсвэл нас, хүйс, ур чадвар, туршлага болон ямар ажилд туслах дуртайгаа бичиж болно. Таны сонирхол, бидний хэрэгцээнд нийцсэн боломж гарвал бид тантай холбогдож магадгүй!",
+    applyButton: "Сайн дурын ажилд бүртгүүлэх",
   },
 } as const;

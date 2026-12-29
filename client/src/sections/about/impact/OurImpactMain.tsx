@@ -168,5 +168,24 @@ export default function OurImpactMain({ lang }: { lang: Lang }) {
         </div>
       </div>
     </section>
+
+    <nav className="essay-explore" aria-labelledby="impact-explore">
+      <motion.div {...reveal} className="essay-wrap relative">
+        <p id="impact-explore" className="mb-8 text-xl leading-relaxed text-[#e0e4d8] md:text-2xl">
+          {essay.explore.intro}
+        </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+          {(["programs", "events", "gallery"] as const).map(page => (
+            <Link
+              key={page}
+              to={`/${page}`}
+              className="inline-flex min-h-14 items-center justify-center border border-white bg-white px-8 py-5 text-xs font-bold uppercase tracking-[0.22em] text-[#27301d] transition-colors duration-300 hover:bg-transparent hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              {essay.explore[page]}
+            </Link>
+          ))}
+        </div>
+      </motion.div>
+    </nav>
   </main>;
 }

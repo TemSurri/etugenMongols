@@ -5,6 +5,7 @@ import { motion, type Variants } from "framer-motion";
 import { memo } from "react";
 import { Link } from "react-router-dom";
 import StableImageReveal from "../../components/media/StableImageReveal";
+import { lightAction } from "./InvolvementFormPage";
 import { involvementMedia } from "./media";
 
 type DonateProps = {
@@ -14,8 +15,6 @@ type DonateProps = {
 /* -------------------------------------------------------------------------- */
 /*                                  Config                                    */
 /* -------------------------------------------------------------------------- */
-
-const DONATION_EMAIL = "info@etugen-mongols.ca";
 
 const COLORS = {
   green: "#303824",
@@ -131,6 +130,7 @@ function Donate({ lang }: DonateProps) {
                 to="/payments/donate-money"
                 className="
                   inline-flex
+                  min-h-12
                   items-center
                   justify-center
                   bg-[#303824]
@@ -276,26 +276,9 @@ function Donate({ lang }: DonateProps) {
                 {copy.itemsNote}
               </p>
 
-              <a
-                href={`mailto:${DONATION_EMAIL}`}
-                className="
-                  mt-4
-                  block
-                  w-fit
-                  break-all
-                  text-sm
-                  font-medium
-                  text-[#fffaf0]
-                  underline
-                  decoration-[#d6ba72]
-                  underline-offset-4
-                  transition-colors
-                  duration-200
-                  hover:text-[#d6ba72]
-                "
-              >
-                {DONATION_EMAIL}
-              </a>
+              <Link to="/contact?type=GENERAL" className={lightAction + " mt-7"}>
+                {copy.contactButton}
+              </Link>
             </div>
           </div>
         </motion.section>

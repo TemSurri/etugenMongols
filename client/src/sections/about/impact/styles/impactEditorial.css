@@ -405,6 +405,26 @@
 
 /* The three photographs bridge the cream introduction and olive closing. */
 .essay-closing { background: #27301d; }
+.essay-explore {
+  position: relative;
+  background: #27301d;
+}
+.essay-explore .essay-wrap {
+  border-top: 1px solid #fffaf033;
+  padding-block: clamp(3rem, 6vw, 5rem);
+}
+.essay-explore::before {
+  content: "";
+  position: absolute;
+  inset: 0 5% 0 auto;
+  width: min(30%, 18rem);
+  background: url("../../shared/assets/ornaments/ornament.svg") right center / contain no-repeat;
+  opacity: .15;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .essay-explore p { max-width: 65%; }
+}
 .essay-closing > .essay-wrap:first-child { width: 100%; padding-inline: 5%; background: #fffaf0; }
 .essay-closing .essay-overview { margin: auto; max-width: 78ch; text-align: center; padding-block: var(--space) var(--gap); }
 .essay-youth-band { background: linear-gradient(#fffaf0 50%, #27301d 50%); }

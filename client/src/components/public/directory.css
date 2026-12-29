@@ -10,6 +10,16 @@
   text-shadow: 0 2px 8px #151a0e;
 }
 .directory-main { container-type: inline-size; }
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  .directory-sidebar {
+    animation: directory-sidebar-in 300ms cubic-bezier(.22, 1, .36, 1) 150ms backwards;
+  }
+  .directory-sidebar:focus-within { animation: none; }
+}
+@keyframes directory-sidebar-in {
+  from { opacity: 0; transform: translateX(2rem); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .program-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -32,12 +42,13 @@
 }
 .program-support { --support-image: url("/images/gallery/naadam2026/cover-low.webp"); }
 #published-programs-title { margin-bottom: 0; }
+#past-events-title { font-size: clamp(1.55rem, 4cqi, 2rem); }
 .directory-heading {
   display: flex;
   align-items: center;
   gap: 1rem;
   margin-bottom: 1rem;
-  font: 400 clamp(1.55rem, 4cqi, 2rem)/1.2 Georgia, serif;
+  font: 400 clamp(1.75rem, 4.6cqi, 2.35rem)/1.2 Georgia, serif;
   letter-spacing: -.025em;
 }
 .directory-heading::after { content: ""; flex: 1; border-top: 1px solid #b49b6870; }
@@ -58,15 +69,23 @@
 .directory-about::after {
   content: "";
   position: absolute;
-  inset: 1rem 1rem auto auto;
+  inset: auto 1rem 0 auto;
+  transform: translateY(50%);
+  pointer-events: none;
   width: 5rem;
-  height: 7rem;
-  background: url("../../sections/about/shared/assets/ornaments/ulzii.svg") center / contain no-repeat;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
   opacity: .13;
   z-index: -1;
 }
-.directory-about h2 {
-  font: 400 1.55rem/1.25 Georgia, serif;
+.events-about::after {
+  background-image: url("../../sections/about/shared/assets/ornaments/round-scroll.svg");
+}
+.programs-about::after {
+  background-image: url("../../sections/about/shared/assets/ornaments/round-bars.svg");
+}
+.directory-about h2,.event-calendar h2 {
+  font: 400 1.375rem/1.25 Georgia, serif;
   letter-spacing: -.02em;
 }
 .directory-notice,.directory-support {
