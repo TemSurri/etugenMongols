@@ -1,0 +1,48 @@
+.involvement-title,
+.involvement-subtitle {
+  font: 400 clamp(2rem, 3.6vw, 3rem)/1.08 Georgia, "Times New Roman", serif;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+
+.involvement-subtitle {
+  font-size: clamp(1.55rem, 2.35vw, 2rem);
+  line-height: 1.13;
+  letter-spacing: -.025em;
+}
+
+.involvement-intro {
+  position: relative;
+  isolation: isolate;
+}
+
+.involvement-intro::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  right: clamp(1rem, 3vw, 3rem);
+  bottom: clamp(1rem, 2vw, 2rem);
+  width: clamp(4.5rem, 9vw, 9rem);
+  aspect-ratio: 1;
+  background: url("../about/shared/assets/ornaments/ornament.svg") center / contain no-repeat;
+  opacity: .35;
+}
+
+.involvement-intro-light::after { opacity: .2; }
+
+.involvement-wallpaper {
+  position: relative;
+  isolation: isolate;
+}
+
+.involvement-wallpaper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("../about/shared/assets/ornaments/ornament.svg") center top / clamp(5rem, 7vw, 8rem) auto repeat;
+  opacity: .16;
+  mask-image: radial-gradient(ellipse at center, transparent 15%, #0004 52%, #000 90%);
+}

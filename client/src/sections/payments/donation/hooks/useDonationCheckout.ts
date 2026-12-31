@@ -52,7 +52,6 @@ export function useDonationCheckout(copy: DonationCopy) {
     handleCancelActivePayment,
   } = payment;
   return {
-    user,
     authLoading,
     isLoggedIn,
 

@@ -1,49 +1,48 @@
 import type { ReactNode } from "react";
 import Footer from "../../components/navigation/SiteFooter";
 import Header from "../../components/navigation/SiteHeader";
-import { WorkspaceShell } from "../../components/workspace/WorkspaceShell";
 import { useLanguage } from "../../context/useLanguage";
+import { siteMedia } from "../../media/siteMedia";
+import { paymentMedia } from "./media";
 
 type CheckoutPageProps = {
   title: string;
-  description?: string;
   actions?: ReactNode;
   children: ReactNode;
 };
 
-export function CheckoutPage({ children, ...header }: CheckoutPageProps) {
+export function CheckoutPage({ children, title, actions }: CheckoutPageProps) {
   const { lang, setLang } = useLanguage();
   return (
     <>
       <Header lang={lang} setLang={setLang} />
-      <main>
-        <WorkspaceShell {...header}>
-          <div className="workspace-panel p-4 sm:p-7 [overflow-wrap:anywhere]">
-            {children}
-          </div>
-        </WorkspaceShell>
+      <main className="workspace relative isolate min-h-svh bg-[#182010] px-3 pt-24 pb-10 text-[#27301d] sm:px-6 sm:pt-32">
+        <img src={siteMedia.homeSlideshow[0]} alt="" className="fixed inset-0 -z-10 h-full w-full object-cover opacity-30" />
+        {actions && <div className="mx-auto mb-3 max-w-[560px]">{actions}</div>}
+        <div className="workspace-panel mx-auto max-w-[560px] rounded-sm px-4 pt-4 pb-6 sm:px-8 sm:pt-5 sm:pb-8">
+          <header className="mb-5 text-center">
+            <img src={paymentMedia.logo} alt="Etugen Mongols" width={56} height={56} className="mx-auto size-14 object-contain" />
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-balance sm:text-3xl">{title}</h1>
+          </header>
+          {children}
+        </div>
       </main>
-      <Footer />
+      <div className="relative bg-white">
+        <Footer />
+      </div>
     </>
   );
 }
 
-type CheckoutLayoutProps = {
-  account: ReactNode;
-  children: ReactNode;
-  summary: ReactNode;
-};
+export const checkoutInput = "mt-1.5 block w-full min-w-0 rounded-sm border border-[#303824]/25 bg-white px-3 py-2 text-sm font-normal text-[#303824] transition-colors focus:border-[#937638] aria-invalid:border-red-700";
 
-export function CheckoutLayout({ account, children, summary }: CheckoutLayoutProps) {
+export const checkoutInset = "-mx-2 rounded-lg! bg-[#f3eee2] px-2 py-4 sm:-mx-4 sm:px-4";
+
+export function CheckoutLayout({ children, summary }: { children: ReactNode; summary: ReactNode }) {
   return (
-    <>
-      {account}
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
-        <div className="min-w-0">{children}</div>
-        <div className="min-w-0 border-t-2 border-[#c5a359] bg-[#f4efdf] p-4 sm:p-6 lg:sticky lg:top-28">
-          {summary}
-        </div>
-      </div>
-    </>
+    <div className="space-y-5">
+      {children}
+      {summary}
+    </div>
   );
 }

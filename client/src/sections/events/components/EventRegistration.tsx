@@ -4,7 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { WorkspaceDialog } from "../../../components/workspace/WorkspaceDialog";
 import type { ApiEvent, Lang } from "../types";
 import { initiativeTitle } from "../../initiatives/format";
-import { canRegisterForEvent } from "../model/eventRegistration";
+import { canRegisterForEvent, remainingSpotsLabel } from "../model/eventRegistration";
 
 const TRANSFER_EMAIL = "info@etugen-mongols";
 // Only offer online checkout when the published initiative has usable pricing and capacity.
@@ -24,6 +24,7 @@ export default function EventRegistration({ event, lang }: { event: ApiEvent; la
   const [clipboard, setClipboard] = useState<"idle" | "copied" | "failed">("idle");
   const t = (en: string, mn: string) => lang === "mn" ? mn : en;
   const available = canRegisterForEvent(event);
+  const spotsLabel = remainingSpotsLabel(event.availableSpots, lang);
   const supportsETransfer = event.type === "EVENT";
   const cost = event.registrationCost == null ? null : event.registrationCost === 0 ? t("Free", "Үнэгүй") : new Intl.NumberFormat(lang === "mn" ? "mn-MN" : "en-CA", { style: "currency", currency: "CAD", currencyDisplay: "code" }).format(event.registrationCost / 100);
   const copyEmail = async () => {
@@ -32,7 +33,7 @@ export default function EventRegistration({ event, lang }: { event: ApiEvent; la
   };
   return <div className="mt-7 border-t border-white/15 pt-5">
     {cost && <p className="mb-4 text-base text-white">{t("Registration cost", "Бүртгэлийн төлбөр")}: {cost}</p>}
-    {available && event.availableSpots !== null && <p className="mb-3 text-sm font-medium text-white">{lang === "mn" ? "Сул орон тоо: " + event.availableSpots : event.availableSpots + (event.availableSpots === 1 ? " spot remaining" : " spots remaining")}</p>}
+    {available && spotsLabel && <p className="mb-3 text-sm font-medium text-white">{spotsLabel}</p>}
     {available ? <button type="button" onClick={() => { setClipboard("idle"); setOpen(true); }} className="min-h-11 bg-[#e0c56f] px-6 py-3 text-sm font-semibold text-[#27301d] transition-colors hover:bg-[#f0daa0]">
       {t("Register", "Бүртгүүлэх")}
     </button> : <p className="text-sm text-white/80">{t("Registration is not currently available.", "Бүртгэл одоогоор нээлттэй биш байна.")}</p>}

@@ -1,5 +1,7 @@
 import { memo } from "react";
+import { Plus } from "lucide-react";
 
+import { checkoutInput } from "../../CheckoutLayout";
 import type { DonationCopy } from "../types/donationTypes";
 
 type DonationDetailsProps = {
@@ -49,300 +51,52 @@ function DonationDetails({
   const showEmailMismatch =
     !isLoggedIn && confirmEmail.trim().length > 0 && !emailsMatch;
 
+
   return (
-    <section className="bg-[#f6f1e6] p-4 shadow-[inset_0_1px_4px_rgba(67,54,26,0.09)] sm:p-5">
-      <h2
-        className="
-          text-lg
-          font-semibold
-        "
-      >
-        {copy.detailsTitle}
-      </h2>
-
-      {/* Email */}
-
-      <div className="mt-4">
-        <label
-          htmlFor="donation-email"
-          className="
-            block
-            text-sm
-            font-medium
-          "
-        >
-          {copy.emailLabel}
-        </label>
-
-        <input
-          id="donation-email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(event) => onEmailChange(event.target.value)}
-          placeholder={copy.emailPlaceholder}
-          className="
-            mt-2
-            w-full
-            border
-            border-[#303824]/20
-            bg-white
-            px-4
-            py-3
-            text-sm
-            text-[#303824]
-            outline-none
-            transition-colors
-            duration-150
-            placeholder:text-[#8b907f]
-            focus:border-[#303824]/55
-          "
-        />
-      </div>
-
-      {/* Confirm email - guests only */}
-
+    <section className="space-y-3">
+      <h2 className="text-lg font-semibold">{copy.detailsTitle}</h2>
+      <label className="block text-sm font-medium">
+        {copy.emailLabel}
+        <input id="donation-email" type="email" autoComplete="email" required value={email}
+          onChange={event => onEmailChange(event.target.value)} className={checkoutInput} />
+      </label>
       {!isLoggedIn && (
-        <div className="mt-4">
-          <label
-            htmlFor="donation-confirm-email"
-            className="
-              block
-              text-sm
-              font-medium
-            "
-          >
+        <div>
+          <label className="block text-sm font-medium">
             {copy.confirmEmailLabel}
+            <input id="donation-confirm-email" type="email" autoComplete="off" required value={confirmEmail}
+              onChange={event => onConfirmEmailChange(event.target.value)}
+              aria-invalid={showEmailMismatch} aria-describedby={showEmailMismatch ? "donation-confirm-email-error" : undefined}
+              className={checkoutInput} />
           </label>
-
-          <input
-            id="donation-confirm-email"
-            type="email"
-            autoComplete="off"
-            required
-            value={confirmEmail}
-            onChange={(event) => onConfirmEmailChange(event.target.value)}
-            placeholder={copy.confirmEmailPlaceholder}
-            aria-invalid={showEmailMismatch ? "true" : "false"}
-            aria-describedby={
-              showEmailMismatch ? "donation-confirm-email-error" : undefined
-            }
-            className={`
-              mt-2
-              w-full
-              border
-              bg-white
-              px-4
-              py-3
-              text-sm
-              text-[#303824]
-              outline-none
-              transition-colors
-              duration-150
-              placeholder:text-[#8b907f]
-
-              ${
-                showEmailMismatch
-                  ? "border-red-700/60 focus:border-red-700/80"
-                  : "border-[#303824]/20 focus:border-[#303824]/55"
-              }
-            `}
-          />
-
-          {showEmailMismatch && (
-            <p
-              id="donation-confirm-email-error"
-              role="alert"
-              className="
-                mt-2
-                text-sm
-                font-medium
-                text-red-700
-              "
-            >
-              {copy.emailsDoNotMatch}
-            </p>
-          )}
+          {showEmailMismatch && <p id="donation-confirm-email-error" role="alert" className="mt-2 text-sm text-red-700">{copy.emailsDoNotMatch}</p>}
         </div>
       )}
-
-      {/* Name */}
-
-      <div
-        className="
-          mt-4
-          grid
-          gap-5
-          sm:grid-cols-2
-        "
-      >
-        <div>
-          <label
-            htmlFor="donation-first-name"
-            className="
-              block
-              text-sm
-              font-medium
-            "
-          >
-            {copy.firstNameLabel}
-          </label>
-
-          <input
-            id="donation-first-name"
-            type="text"
-            autoComplete="given-name"
-            required
-            value={firstName}
-            onChange={(event) => onFirstNameChange(event.target.value)}
-            placeholder={copy.firstNamePlaceholder}
-            className="
-              mt-2
-              w-full
-              border
-              border-[#303824]/20
-              bg-white
-              px-4
-              py-3
-              text-sm
-              text-[#303824]
-              outline-none
-              transition-colors
-              duration-150
-              placeholder:text-[#8b907f]
-              focus:border-[#303824]/55
-            "
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="donation-last-name"
-            className="
-              block
-              text-sm
-              font-medium
-            "
-          >
-            {copy.lastNameLabel}
-          </label>
-
-          <input
-            id="donation-last-name"
-            type="text"
-            autoComplete="family-name"
-            required
-            value={lastName}
-            onChange={(event) => onLastNameChange(event.target.value)}
-            placeholder={copy.lastNamePlaceholder}
-            className="
-              mt-2
-              w-full
-              border
-              border-[#303824]/20
-              bg-white
-              px-4
-              py-3
-              text-sm
-              text-[#303824]
-              outline-none
-              transition-colors
-              duration-150
-              placeholder:text-[#8b907f]
-              focus:border-[#303824]/55
-            "
-          />
-        </div>
-      </div>
-
-      {/* Anonymous */}
-
-      <label
-        className="
-          mt-4
-          flex
-          cursor-pointer
-          items-start
-          gap-3
-          text-sm
-          text-[#59604d]
-        "
-      >
-        <input
-          type="checkbox"
-          checked={anonymous}
-          onChange={(event) => onAnonymousChange(event.target.checked)}
-          className="
-            mt-0.5
-            h-4
-            w-4
-            accent-[#303824]
-          "
-        />
-
-        <span>{copy.anonymousLabel}</span>
+      <label className="block text-sm font-medium">
+        {copy.firstNameLabel}
+        <input id="donation-first-name" type="text" autoComplete="given-name" required value={firstName}
+          onChange={event => onFirstNameChange(event.target.value)} className={checkoutInput} />
       </label>
-
-      {/* Optional message */}
-
-      <div className="mt-4">
-        <label
-          htmlFor="donation-message"
-          className="
-            block
-            text-sm
-            font-medium
-          "
-        >
+      <label className="block text-sm font-medium">
+        {copy.lastNameLabel}
+        <input id="donation-last-name" type="text" autoComplete="family-name" required value={lastName}
+          onChange={event => onLastNameChange(event.target.value)} className={checkoutInput} />
+      </label>
+      <label className="flex min-h-7 cursor-pointer items-center gap-3 text-sm">
+        <input type="checkbox" checked={anonymous} onChange={event => onAnonymousChange(event.target.checked)}
+          className="size-4 accent-[#303824]" />
+        {copy.anonymousLabel}
+      </label>
+      <details className="group">
+        <summary className="inline-flex min-h-8 cursor-pointer items-center gap-2 text-sm font-semibold hover:text-[#80621f]">
+          <Plus aria-hidden="true" size={15} className="motion-safe:transition-transform group-open:rotate-45" />
           {copy.messageLabel}
-        </label>
-
-        <textarea
-          id="donation-message"
-          value={message}
-          onChange={(event) => onMessageChange(event.target.value)}
-          placeholder={copy.messagePlaceholder}
-          rows={5}
-          maxLength={500}
-          className="
-            mt-2
-            min-h-[140px]
-            w-full
-            resize-none
-            border
-            border-[#303824]/20
-            bg-white
-            px-4
-            py-3
-            text-sm
-            leading-7
-            text-[#303824]
-            outline-none
-            transition-colors
-            duration-150
-            placeholder:text-[#8b907f]
-            focus:border-[#303824]/55
-          "
-        />
-
-        <div
-          className="
-            mt-2
-            flex
-            justify-end
-          "
-        >
-          <span
-            className="
-              text-xs
-              text-[#8b907f]
-            "
-          >
-            {message.length}/500
-          </span>
-        </div>
-      </div>
+        </summary>
+        <textarea id="donation-message" aria-label={copy.messageTitle} value={message}
+          onChange={event => onMessageChange(event.target.value)} placeholder={copy.messagePlaceholder}
+          rows={3} maxLength={500} className={checkoutInput + " resize-y"} />
+        <p className="mt-1 text-right text-xs text-[#59604d]">{message.length}/500</p>
+      </details>
     </section>
   );
 }

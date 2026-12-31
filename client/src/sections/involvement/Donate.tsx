@@ -80,6 +80,7 @@ function Donate({ lang }: DonateProps) {
         <motion.section
           variants={sectionMotion}
           className="
+            involvement-intro involvement-intro-light
             order-1
             flex
             bg-[#fffaf0]
@@ -99,16 +100,7 @@ function Donate({ lang }: DonateProps) {
           "
         >
           <div className="mx-auto w-full max-w-[620px]">
-            <h1
-              className="
-                text-3xl
-                font-normal
-                leading-[1.08]
-                tracking-tight
-                sm:text-4xl
-                md:text-5xl
-              "
-            >
+            <h1 className="involvement-title">
               {copy.heading}
             </h1>
 
@@ -240,15 +232,7 @@ function Donate({ lang }: DonateProps) {
           "
         >
           <div className="mx-auto w-full max-w-[660px]">
-            <h2
-              className="
-                text-2xl
-                font-normal
-                leading-tight
-                tracking-tight
-                md:text-3xl
-              "
-            >
+            <h2 className="involvement-subtitle">
               {copy.itemsTitle}
             </h2>
 

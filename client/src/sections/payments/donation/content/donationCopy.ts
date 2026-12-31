@@ -2,14 +2,12 @@ import type { DonationCopy, Lang } from "../types/donationTypes";
 
 export const DONATION_COPY: Record<Lang, DonationCopy> = {
   en: {
-    donationTitle: "Your donation",
+    donationTitle: "Make a donation",
 
     amountLabel: "Donation amount",
+    otherAmount: "Other",
 
     amountPlaceholder: "Enter amount",
-
-    amountDescription:
-      "Choose a preset amount or enter your own amount. Amounts may have a maximum of 2 decimal places.",
 
     amountDecimalPlaces:
       "Please enter an amount with no more than 2 digits after the decimal, for example $25.50.",
@@ -30,21 +28,13 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     lastNamePlaceholder: "Enter your last name",
 
-    anonymousLabel: "I wish to remain anonymous",
+    anonymousLabel: "Make my donation anonymous",
 
     messageTitle: "Message",
 
-    messageDescription:
-      "If you have something specific in mind for your donation, let us know here. You can tell us about a program, event, cultural activity, or other area you would especially like your contribution to support. You can also use this space to leave any other information you would like us to know.",
+    messageLabel: "Add a message (optional)",
 
-    messageLabel: "Anything you'd like us to know? (optional)",
-
-    messagePlaceholder:
-      "Tell us if there's something you'd especially like your donation to support, such as a particular event, program, or cultural activity. You can also leave any other information you'd like us to know.",
-
-    summaryTitle: "Summary",
-
-    donationSummary: "Donation",
+    messagePlaceholder: "Is there a program or event you’d like to support?",
 
     total: "Total",
 
@@ -56,17 +46,6 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     duplicateRequest: "This request is already being handled. No new payment was started. Please wait before trying again.",
     error: "We could not check your payment. Please try again shortly.",
-
-    loggedInAs: "Donating as",
-
-    accountTitle: "Have an Etugen account?",
-
-    accountDescription:
-      "Sign in to automatically fill your information and make future donations easier.",
-
-    login: "Sign in",
-
-    createAccount: "Create account",
 
     existingPaymentTitle: "You already have a payment in progress",
 
@@ -161,14 +140,12 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
   },
 
   mn: {
-    donationTitle: "Таны хандив",
+    donationTitle: "Хандив өгөх",
 
     amountLabel: "Хандивын хэмжээ",
+    otherAmount: "Бусад",
 
     amountPlaceholder: "Дүн оруулна уу",
-
-    amountDescription:
-      "Доорх дүнгээс сонгох эсвэл хүссэн дүнгээ өөрөө оруулна уу. Аравтын бутархайн дараа хамгийн ихдээ 2 орон оруулж болно.",
 
     amountDecimalPlaces:
       "Дүнг аравтын бутархайн дараа хамгийн ихдээ 2 оронтой оруулна уу. Жишээ нь: $25.50.",
@@ -193,17 +170,9 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     messageTitle: "Зурвас",
 
-    messageDescription:
-      "Хэрэв та хандиваа тодорхой зүйлд зориулахыг хүсэж байвал энд бичиж болно. Та дэмжихийг хүссэн хөтөлбөр, арга хэмжээ, соёлын үйл ажиллагаа эсвэл бусад чиглэлийг бидэнд хэлээрэй. Мөн бидэнд мэдэгдэхийг хүссэн бусад мэдээллээ энд үлдээж болно.",
+    messageLabel: "Зурвас нэмэх (заавал биш)",
 
-    messageLabel: "Бидэнд хэлэх зүйл байна уу? (сонголттой)",
-
-    messagePlaceholder:
-      "Хандиваа тодорхой арга хэмжээ, хөтөлбөр, соёлын үйл ажиллагаа эсвэл бусад зүйлд түлхүү зориулахыг хүсэж байвал энд бичнэ үү. Мөн бидэнд мэдэгдэх бусад мэдээллээ үлдээж болно.",
-
-    summaryTitle: "Дүн",
-
-    donationSummary: "Хандив",
+    messagePlaceholder: "Та ямар нэгэн хөтөлбөр, арга хэмжээг дэмжихийг хүсэж байна уу?",
 
     total: "Нийт",
 
@@ -215,17 +184,6 @@ export const DONATION_COPY: Record<Lang, DonationCopy> = {
 
     duplicateRequest: "Энэ хүсэлтийг боловсруулж байна. Шинэ төлбөр үүсгээгүй. Түр хүлээгээд дахин оролдоно уу.",
     error: "Төлбөрийг шалгаж чадсангүй. Түр хүлээгээд дахин оролдоно уу.",
-
-    loggedInAs: "Хандив өгч буй хэрэглэгч",
-
-    accountTitle: "Etugen бүртгэлтэй юу?",
-
-    accountDescription:
-      "Нэвтэрснээр таны мэдээлэл автоматаар бөглөгдөж, дараагийн хандив илүү хялбар болно.",
-
-    login: "Нэвтрэх",
-
-    createAccount: "Бүртгүүлэх",
 
     existingPaymentTitle: "Танд үргэлжилж буй төлбөр байна",
 

@@ -9,6 +9,7 @@ export type DonationCopy = {
   donationTitle: string;
 
   amountLabel: string;
+  otherAmount: string;
 
   amountMinimum: string;
 
@@ -38,15 +39,9 @@ export type DonationCopy = {
 
   messageTitle: string;
 
-  messageDescription: string;
-
   messageLabel: string;
 
   messagePlaceholder: string;
-
-  summaryTitle: string;
-
-  donationSummary: string;
 
   total: string;
 
@@ -59,17 +54,6 @@ export type DonationCopy = {
   error: string;
   duplicateRequest: string;
 
-  loggedInAs: string;
-
-  accountTitle: string;
-
-  accountDescription: string;
-
-  login: string;
-
-  createAccount: string;
-
-  amountDescription: string;
   amountDecimalPlaces: string;
 
   /*

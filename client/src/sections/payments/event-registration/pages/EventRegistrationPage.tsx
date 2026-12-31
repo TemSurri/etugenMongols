@@ -28,12 +28,12 @@ export default function EventRegistrationPage({ program = false }: { program?: b
   const ready = state?.slug === slug && state?.program === program;
   const back = `/${program ? "programs" : "events"}/${encodeURIComponent(slug ?? "")}`;
   const t = (en: string, mn: string) => lang === "mn" ? mn : en;
+  const name = ready && state?.item ? initiativeTitle(state.item, lang) : undefined;
   return (
     <CheckoutPage
-      title={t("Your registration", "Таны бүртгэл")}
-      description={ready && state?.item ? initiativeTitle(state.item, lang) : undefined}
+      title={name ? t(`Your registration for ${name}`, `«${name}» дахь таны бүртгэл`) : t("Your registration", "Таны бүртгэл")}
       actions={
-        <Link className="inline-flex items-center gap-2 text-sm font-medium text-white underline decoration-[#e0c779] underline-offset-4 hover:text-[#e0c779]" to={back}>
+        <Link className="inline-flex items-center py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:text-[#e0c779]" to={back}>
           {t("Back to details", "Мэдээлэл рүү буцах")}
         </Link>
       }

@@ -1,11 +1,12 @@
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import FormThanks from "./FormThanks";
 import { RequestLabel } from "../../components/RequestLabel";
 import type { Lang } from "../../context/language";
 import { tr } from "../admin/model/adminUi";
 import { applyToVolunteer } from "./volunteerApi";
 
-const inputClass = "mt-2 block w-full min-w-0 border border-[#27301d]/25 bg-white px-3.5 py-3 text-[15px] font-normal text-[#27301d] transition-colors hover:border-[#27301d]/45 focus:border-[#927322] disabled:opacity-60";
+const inputClass = "mt-1.5 block w-full min-w-0 border border-[#27301d]/25 bg-white/80 px-3 py-2 text-[15px] font-normal leading-5 text-[#27301d] transition-colors hover:border-[#27301d]/45 focus:border-[#927322] disabled:opacity-60";
 
 export default function VolunteerForm({ lang }: { lang: Lang }) {
   const t = (en: string, mn: string) => tr(lang, en, mn);
@@ -40,31 +41,26 @@ export default function VolunteerForm({ lang }: { lang: Lang }) {
     }
   }
 
-  return <div className="my-auto">
-    <h2 className="text-2xl font-normal leading-tight tracking-tight md:text-3xl">
-      {t("Volunteer application", "Сайн дурын ажилтны хүсэлт")}
+  return <div className="mx-auto max-w-xl">
+    <h2 className="involvement-subtitle mb-5">
+      {t("Volunteer profile", "Сайн дурын ажилтны танилцуулга")}
     </h2>
+    <div className="@container border border-[#b79c64]/60 bg-[#fffdf8] p-4 shadow-[inset_0_2px_5px_#30382408] sm:p-5">
     {state === "sent" ? (
-      <div role="status" className="mt-6 flex items-start gap-3 border-l-2 border-[#526543] bg-[#e9eddf] p-5">
-        <CheckCircle2 aria-hidden="true" className="shrink-0" />
-        <div>
-          <h3 className="font-semibold">{t("Application received", "Хүсэлтийг хүлээн авлаа")}</h3>
-          <p className="mt-1 text-sm leading-6">{t("Thank you for offering your time. Our team will review your application.", "Цаг заваа зориулахыг хүссэн танд баярлалаа. Манай баг таны хүсэлттэй танилцана.")}</p>
-        </div>
-      </div>
+      <FormThanks lang={lang} message={t("We’ve received your volunteer profile. We’ll be in touch if we find an opportunity that matches your interests.", "Таны танилцуулгыг хүлээн авлаа. Таны сонирхолд нийцсэн сайн дурын ажил гарвал бид тантай холбогдоно.")} />
     ) : (
       <form onSubmit={submit} aria-busy={sending}>
-        <p className="mt-2 border-b border-[#303824]/15 pb-5 text-sm leading-6 text-[#59604d]">
+        <p className="text-sm leading-5 text-[#505a44]">
           {t("Tell us how you’d like to help and how we can reach you. All fields are required.", "Хэрхэн туслахыг хүсэж байгаагаа болон холбоо барих мэдээллээ бичнэ үү. Бүх талбарыг бөглөнө үү.")}
         </p>
-        <fieldset disabled={sending} className="my-5 grid gap-5 text-sm font-medium sm:grid-cols-2">
+        <fieldset disabled={sending} className="my-4 grid grid-cols-2 gap-3 text-sm font-medium">
           {fields.map(([name, label, type, autoComplete]) => (
-            <label key={name} className="min-w-0">{label}
+            <label key={name} className={type === "text" ? "min-w-0" : "col-span-2 min-w-0 @[26rem]:col-span-1"}>{label}
               <input required name={name} type={type} autoComplete={autoComplete} maxLength={32}
                 pattern={type === "email" ? undefined : ".*\\S.*"} className={inputClass} />
             </label>
           ))}
-          <label className="min-w-0 sm:col-span-2">
+          <label className="col-span-2 min-w-0">
             {t("How would you like to help?", "Та хэрхэн туслахыг хүсэж байна вэ?")}
             <textarea name="desc" required rows={4} maxLength={300} value={description}
               onChange={event => {
@@ -73,18 +69,19 @@ export default function VolunteerForm({ lang }: { lang: Lang }) {
                 field.setCustomValidity(next && !next.trim() ? t("Describe your interests.", "Сонирхлоо бичнэ үү.") : "");
                 setDescription(next);
               }}
-              className={inputClass + " h-[160px] resize-none"} />
+              className={inputClass + " h-28 resize-none"} />
             <span className="mt-2 block text-right text-xs text-[#59604d]">{description.length}/300</span>
           </label>
         </fieldset>
         {state === "error" && <p role="alert" className="mb-4 text-sm text-[#8b4a42]">
-          {t("We couldn’t confirm your application. Check your details and try again.", "Хүсэлтийг баталгаажуулж чадсангүй. Мэдээллээ шалгаад дахин оролдоно уу.")}
+          {t("We couldn’t confirm your volunteer profile. Check your details and try again.", "Таны танилцуулгыг баталгаажуулж чадсангүй. Мэдээллээ шалгаад дахин оролдоно уу.")}
         </p>}
-        <button disabled={sending} className="inline-flex min-h-12 w-full items-center justify-center gap-3 bg-[#303824] px-6 py-3 text-sm font-semibold text-[#fffaf0] transition-colors hover:bg-[#435035] disabled:opacity-70 sm:w-auto">
-          <RequestLabel busy={sending} idle={t("Submit application", "Хүсэлт илгээх")} pending={t("Submitting…", "Илгээж байна…")} />
+        <button disabled={sending} className="inline-flex min-h-10 items-center justify-center gap-3 bg-[#303824] px-5 py-2 text-sm font-semibold text-[#fffaf0] transition-colors hover:bg-[#435035] disabled:opacity-70">
+          <RequestLabel busy={sending} idle={t("Submit profile", "Танилцуулга илгээх")} pending={t("Submitting…", "Илгээж байна…")} />
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       </form>
     )}
+    </div>
   </div>;
 }

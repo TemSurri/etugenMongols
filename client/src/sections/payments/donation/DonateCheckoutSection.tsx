@@ -14,8 +14,6 @@ import { useDonationCheckout } from "./hooks/useDonationCheckout";
 
 import DonationAmount from "./components/DonationAmount";
 
-import DonationAccountStatus from "./components/DonationAccountStatus";
-
 import DonationDetails from "./components/DonationDetails";
 
 import DonationSummary from "./components/DonationSummary";
@@ -66,7 +64,6 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
     setLastName,
     setMessage,
     submitting,
-    user,
   } = useDonationCheckout(copy);
 
   const modalOpen = Boolean(activePayment || existingPayment || submitting);
@@ -245,15 +242,10 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
         )
       : null;
 
-  const account = (
-    <DonationAccountStatus copy={copy} loading={authLoading} isLoggedIn={isLoggedIn} user={user} />
-  );
-
   return (
     <>
       <form onSubmit={handleSubmit} noValidate>
         <CheckoutLayout
-          account={!isLoggedIn && account}
           summary={
             <DonationSummary
               copy={copy}
@@ -264,7 +256,7 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
             />
           }
         >
-          <div ref={amountSectionRef} className="mb-6">
+          <div ref={amountSectionRef}>
             <DonationAmount
               copy={copy}
               amount={amount}
@@ -274,7 +266,6 @@ function DonateCheckoutSection({ lang }: DonateCheckoutSectionProps) {
               onQuickAmountSelect={handleQuickAmountSelect}
             />
           </div>
-          {isLoggedIn && account}
           <DonationDetails
             copy={copy}
             email={email}
